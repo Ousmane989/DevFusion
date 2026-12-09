@@ -169,6 +169,52 @@ function appliquerModif(auto, lignes) {
   });
 }
 
+/**
+ * Restes à payer de chaque élève (page « Reliquats ») : mensualités échues non soldées
+ * (avances comprises), reliquat des années précédentes, fournitures, uniforme, blouson
+ * et frais d'inscription. Seuls les élèves qui doivent encore quelque chose sont renvoyés,
+ * du plus gros reste au plus petit.
+ */
+async function restesAPayer({ classeId } = {}) {
+  const annee = await anneeActive();
+  if (!annee) return [];
+  const tous = moisAnnee(annee);
+  // Tous les élèves inscrits de l'année (la situation du dernier mois les contient tous)
+  const base = await situationMois(tous[tous.length - 1], { classeId });
+  if (!base.length) return [];
+  const parInsc = new Map(base.map((x) => [x.inscription_id, {
+    inscription_id: x.inscription_id, eleve_id: x.eleve_id, matricule: x.matricule, nom: x.nom, prenom: x.prenom,
+    whatsapp: x.whatsapp, parent: x.parent, parents: x.parents, classe_id: x.classe_id, classe: x.classe, ordre: x.ordre,
+    mois: [], autres: [],
+  }]));
+  // Mensualités échues : mois impayés ou payés en partie (avance)
+  for (const m of moisEchus(annee)) {
+    for (const s of await situationMois(m, { classeId })) {
+      const r = parInsc.get(s.inscription_id);
+      if (r && s.reste > 0) r.mois.push({ mois: m, du: s.du, verse: Math.min(s.verse, s.du), reste: s.reste });
+    }
+  }
+  const ids = [...parInsc.keys()];
+  const annexes = await fraisAnnexes(ids);
+  const insc = await query(
+    `SELECT i.id, i.frais_inscription AS du,
+            COALESCE(SUM(p.montant) FILTER (WHERE p.type = 'inscription' AND NOT p.annule), 0) AS verse
+       FROM inscriptions i LEFT JOIN paiements p ON p.inscription_id = i.id WHERE i.id = ANY($1) GROUP BY i.id`, [ids]);
+  for (const x of insc) {
+    const r = parInsc.get(x.id);
+    if (x.du - x.verse > 0) r.autres.push({ type: 'inscription', libelle: 'Frais d\'inscription', du: x.du, verse: x.verse, reste: x.du - x.verse });
+  }
+  for (const [id, a] of annexes) {
+    for (const [type, v] of Object.entries(a)) if (v.reste > 0) parInsc.get(id).autres.push({ type, ...v });
+  }
+  return [...parInsc.values()].map((r) => {
+    const totalMois = r.mois.reduce((t, x) => t + x.reste, 0);
+    const totalAutres = r.autres.reduce((t, x) => t + x.reste, 0);
+    return { ...r, total_mois: totalMois, total_autres: totalAutres, total: totalMois + totalAutres,
+      avances: r.mois.filter((x) => x.verse > 0).length, reliquat: (r.autres.find((x) => x.type === 'reliquat') || {}).reste || 0 };
+  }).filter((r) => r.total > 0).sort((a, b) => b.total - a.total || a.ordre - b.ordre || a.nom.localeCompare(b.nom));
+}
+
 /** Impayés (reste > 0) pour un mois, ou pour tous les mois échus si mois est vide. */
 async function impayes({ mois, classeId, classes } = {}) {
   const annee = await anneeActive();
@@ -234,4 +280,4 @@ async function resumeMois(mois, opts = {}) {
   };
 }
 
-module.exports = { anneeActive, anneeActiveRequise, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, statutDe, situationMois, impayes, soldeInscription, resumeMois };
+module.exports = { anneeActive, anneeActiveRequise, restesAPayer, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, statutDe, situationMois, impayes, soldeInscription, resumeMois };

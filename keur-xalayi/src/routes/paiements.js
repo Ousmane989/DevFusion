@@ -268,6 +268,17 @@ router.post('/factures/whatsapp', ah(async (req, res) => {
   res.json({ messages: envoyes, sans_numero: envoyes.sansNumero || 0 });
 }));
 
+// ---- Page « Reliquats » : tous les élèves qui ont encore un reste à payer ----
+router.get('/restes', ah(async (req, res) => {
+  let liste = await finance.restesAPayer({ classeId: vide(req.query.classe_id) });
+  const q = String(req.query.q || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (q) {
+    const sa = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    liste = liste.filter((x) => [`${x.prenom} ${x.nom}`, `${x.nom} ${x.prenom}`, x.matricule, x.parents, x.whatsapp].some((t) => sa(t).includes(q)));
+  }
+  res.json({ liste, total: liste.reduce((t, x) => t + x.total, 0) });
+}));
+
 // ---- Page « Reçus » : un reçu par ligne (il peut couvrir plusieurs mois), filtré par mois payé ----
 router.get('/recus', ah(async (req, res) => {
   const { mois, classe_id, q } = req.query;

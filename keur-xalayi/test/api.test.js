@@ -170,6 +170,24 @@ test('contacts des parents : export Excel et PDF, réservé à la directrice', a
   assert.ok([401, 403].includes((await appel('ens', '/api/exports/contacts.pdf')).statut));
 });
 
+test('reliquats : avances (mois payés en partie), reliquat et autres frais, total par élève', async () => {
+  const d = (await appel('dir', '/api/paiements/restes')).donnees;
+  assert.ok(d.liste.length > 0);
+  for (const x of d.liste) {
+    assert.ok(x.total > 0);
+    assert.strictEqual(x.total, x.mois.reduce((t, m) => t + m.reste, 0) + x.autres.reduce((t, a) => t + a.reste, 0));
+  }
+  // L'élève de test a un reliquat et des mois payés en partie : il est dans la liste avec le détail
+  const moi = d.liste.find((x) => x.eleve_id === eleveId);
+  assert.ok(moi, 'élève de test présent');
+  const fiche = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  assert.strictEqual(moi.reliquat, fiche.solde.annexes.reliquat.reste);
+  const echusImpayes = fiche.solde.mois.filter((m) => m.echu && m.reste > 0).reduce((t, m) => t + m.reste, 0);
+  assert.strictEqual(moi.total_mois, echusImpayes);
+  assert.ok((await appel('dir', '/api/paiements/restes?q=' + encodeURIComponent(moi.nom))).donnees.liste.some((x) => x.eleve_id === eleveId));
+  for (const f of ['restes.xlsx', 'restes.pdf']) assert.strictEqual((await appel('dir', `/api/exports/${f}`)).statut, 200, f);
+});
+
 test('journal des paiements : recherche par prénom puis nom, sans accents', async () => {
   const tous = (await appel('dir', '/api/paiements')).donnees.paiements;
   assert.ok(tous.length > 0);
