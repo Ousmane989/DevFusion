@@ -7,7 +7,7 @@ export async function afficher(el, params) {
   el.innerHTML = `
     <div class="entete-page"><h1>Impayés</h1></div>
     <div class="filtres">
-      <select id="mois">${options(moisInfo.echus.map((m) => [m, nomMois(m)]).reverse(), params.mois || '', { vide: 'Tous les mois échus' })}</select>
+      <select id="mois">${options(moisInfo.passes.map((m) => [m, nomMois(m)]).reverse(), params.mois || '', { vide: 'Tous les mois passés' })}</select>
       <select id="classe">${options(classes.map((c) => [c.id, c.nom]), params.classe_id || '', { vide: 'Toutes les classes' })}</select>
       <select id="vue">${options([['detail', 'Détail (une ligne par mois)'], ['eleve', 'Regroupé par élève']], 'eleve')}</select>
     </div>

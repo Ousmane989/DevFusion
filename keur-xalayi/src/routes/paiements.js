@@ -78,7 +78,7 @@ router.get('/impayes', ah(async (req, res) => {
 // ---- Mois disponibles de l'année active ----
 router.get('/mois', ah(async (req, res) => {
   const annee = await finance.anneeActiveRequise();
-  res.json({ mois: finance.moisAnnee(annee), echus: finance.moisEchus(annee) });
+  res.json({ mois: finance.moisAnnee(annee), echus: finance.moisEchus(annee), passes: finance.moisPasses(annee) });
 }));
 
 /**

@@ -23,6 +23,15 @@ function moisAnnee(annee) {
 }
 
 /** Mois exigibles à ce jour (de début d'année jusqu'au mois courant inclus). */
+/**
+ * Mois passés (avant le mois en cours) : ce sont eux qui sont dus. Le mois en cours se paie
+ * avant le 05 du mois suivant, il n'est donc pas encore en retard ; les mois à venir non plus.
+ */
+function moisPasses(annee, jour = aujourdhui()) {
+  const cur = debutMois(jour);
+  return moisAnnee(annee).filter((m) => m < cur);
+}
+
 function moisEchus(annee, jour = aujourdhui()) {
   const cur = debutMois(jour);
   return moisAnnee(annee).filter((m) => m <= cur);
@@ -212,7 +221,7 @@ async function restesAPayer({ classeId } = {}) {
     mois: [], autres: [],
   }]));
   // Mensualités échues : mois impayés ou payés en partie (avance)
-  for (const m of moisEchus(annee)) {
+  for (const m of moisPasses(annee)) {
     for (const s of await situationMois(m, { classeId })) {
       const r = parInsc.get(s.inscription_id);
       if (r && s.reste > 0) r.mois.push({ mois: m, du: s.du, verse: Math.min(s.verse, s.du), reste: s.reste });
@@ -243,7 +252,7 @@ async function restesAPayer({ classeId } = {}) {
 async function impayes({ mois, classeId, classes } = {}) {
   const annee = await anneeActive();
   if (!annee) return [];
-  const liste = mois ? [mois] : moisEchus(annee);
+  const liste = mois ? [mois] : moisPasses(annee);
   const res = [];
   for (const m of liste) {
     const s = await situationMois(m, { classeId, classes });
@@ -277,7 +286,7 @@ async function soldeInscription(inscriptionId) {
     const du = duMois(insc, m, p);
     const exigible = m >= debut && (!fin || m <= fin);
     return {
-      mois: m, du: exigible ? du : 0, verse, exigible, echu: exigible && m <= courant,
+      mois: m, du: exigible ? du : 0, verse, exigible, echu: exigible && m < courant, // mois passés seulement
       reste: exigible ? Math.max(0, du - verse) : 0,
       statut: exigible ? statutDe(du, verse) : 'non_concerne',
     };
@@ -306,4 +315,4 @@ async function resumeMois(mois, opts = {}) {
   };
 }
 
-module.exports = { duMois, anneeActive, anneeActiveRequise, restesAPayer, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, statutDe, situationMois, impayes, soldeInscription, resumeMois };
+module.exports = { duMois, anneeActive, anneeActiveRequise, restesAPayer, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, moisPasses, statutDe, situationMois, impayes, soldeInscription, resumeMois };

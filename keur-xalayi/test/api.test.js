@@ -246,6 +246,11 @@ test('reliquats : avances (mois payés en partie), reliquat et autres frais, tot
   assert.strictEqual(moi.total_mois, echusImpayes);
   assert.ok((await appel('dir', '/api/paiements/restes?q=' + encodeURIComponent(moi.nom))).donnees.liste.some((x) => x.eleve_id === eleveId));
   for (const f of ['restes.xlsx', 'restes.pdf']) assert.strictEqual((await appel('dir', `/api/exports/${f}`)).statut, 200, f);
+  // Seuls les mois passés sont dus : ni le mois en cours, ni les mois à venir
+  const ceMois = new Date().toISOString().slice(0, 7) + '-01';
+  assert.ok(d.liste.every((x) => x.mois.every((m) => m.mois < ceMois)), 'reliquats : mois passés seulement');
+  const imp = (await appel('dir', '/api/paiements/impayes')).donnees;
+  assert.ok((imp.liste || imp).every((x) => x.mois < ceMois), 'impayés : mois passés seulement');
 });
 
 test('journal des paiements : recherche par prénom puis nom, sans accents', async () => {

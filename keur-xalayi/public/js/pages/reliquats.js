@@ -13,7 +13,7 @@ export async function afficher(el, params) {
   el.innerHTML = `
     <div class="entete-page"><h1>Reliquats</h1></div>
     <p class="muted" style="margin-top:-.4rem">Tous les élèves qui doivent encore de l'argent : mois payés en partie (avance donnée, reste à payer)
-      ou pas encore payés, reliquat des années précédentes, fournitures, uniforme, blouson, frais d'inscription. Les mois à venir ne sont pas comptés.</p>
+      ou pas encore payés, reliquat des années précédentes, fournitures, uniforme, blouson, frais d'inscription. Seuls les mois passés comptent (le mois en cours se paie avant le 05 du mois suivant) ; un reste non payé reste affiché ici et sur les factures suivantes.</p>
     <div class="filtres">
       <input class="recherche" type="search" id="q" placeholder="🔍 Élève, parent, matricule ou téléphone" value="${e(params.q || '')}">
       <select id="classe">${options(classes.map((c) => [c.id, c.nom]), params.classe_id || '', { vide: 'Toutes les classes' })}</select>
