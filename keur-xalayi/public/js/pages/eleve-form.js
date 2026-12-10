@@ -1,5 +1,5 @@
 // Formulaire d'inscription / modification d'un élève.
-import { get, post, put, e, champ, options, champTel, activerTels, lireForm, toast, erreur, reduireImage, aujourdhui, argent } from '../ui.js';
+import { get, post, put, e, champ, options, champTel, activerTels, lireForm, toast, erreur, reduireImage, aujourdhui, argent, texteFormule } from '../ui.js';
 
 export async function afficher(el, { id, attente, finaliser }) {
   const [classes, fiche] = await Promise.all([get('/classes'), id ? get(`/eleves/${id}`) : null]);
@@ -60,6 +60,8 @@ export async function afficher(el, { id, attente, finaliser }) {
           <div></div>
           ${champ('Frais d\'inscription', `<input type="number" min="0" step="any" name="frais_inscription" id="frais" value="${insc ? insc.frais_inscription : ''}">`, { aide: 'Rempli automatiquement selon la classe, modifiable.' })}
           ${champ('Mensualité', `<input type="number" min="0" step="any" name="mensualite" id="mens" value="${insc ? insc.mensualite : ''}">`, { aide: 'Montant mensuel normal.' })}
+          ${champ('Formule de paiement', `<select name="formule" id="formule">${options([['etalement', 'Étalement'], ['normale', 'Sans étalement']], insc ? insc.formule : 'etalement')}</select>`, { aide: '<span id="texte-formule"></span>' })}
+          <div id="zone-etalee">${champ('Mensualité étalée', `<input type="number" min="0" step="any" name="mensualite_etalement" id="menset" value="${insc && insc.mensualite_etalement !== null ? insc.mensualite_etalement : ''}">`, { aide: 'Montant des mois de l\'étalement (ex. de décembre à mai).' })}</div>
           ${champ('Réduction mensuelle', `<input type="number" min="0" step="any" name="reduction" id="red" value="${insc ? insc.reduction : 0}">`, { aide: '<span id="net"></span>' })}
           ${champ('Fournitures', `<input type="number" min="0" step="any" name="fournitures" id="fourn" value="${insc ? insc.fournitures : ''}">`, { aide: 'Selon le niveau, modifiable.' })}
           ${champ('Uniforme', `<input type="number" min="0" step="any" name="uniforme" id="unif" value="${insc ? insc.uniforme : ''}">`, { aide: 'Selon le niveau, modifiable.' })}
@@ -115,6 +117,16 @@ export async function afficher(el, { id, attente, finaliser }) {
     if (zm) zm.classList.toggle('cache', !(red > 0));
     const mc = el.querySelector('#motif-choix'); const ma = el.querySelector('#motif-autre');
     if (mc && ma) ma.classList.toggle('cache', mc.value !== 'autre');
+    // Formule de paiement : texte en clair ; l'étalement n'est possible qu'avec une mensualité étalée
+    const fo = el.querySelector('#formule');
+    if (fo) {
+      const menset = el.querySelector('#menset').value;
+      const etalement = fo.value === 'etalement';
+      el.querySelector('#zone-etalee').classList.toggle('cache', !etalement);
+      el.querySelector('#texte-formule').textContent = etalement && menset === ''
+        ? 'Indiquez la mensualité étalée.'
+        : texteFormule({ formule: fo.value, mensualite: mens, mensualite_etalement: Number(menset), reduction: red });
+    }
   };
   if (selClasse) {
     selClasse.onchange = () => {
@@ -125,10 +137,21 @@ export async function afficher(el, { id, attente, finaliser }) {
         el.querySelector('#fourn').value = c.fournitures_effectif;
         el.querySelector('#unif').value = c.uniforme_effectif;
         el.querySelector('#blous').value = c.blouson_effectif;
+        // Étalement proposé d'office quand le niveau en a un ; sinon sans étalement
+        el.querySelector('#menset').value = c.mensualite_etalement_effective ?? '';
+        el.querySelector('#formule').value = c.mensualite_etalement_effective !== null && c.mensualite_etalement_effective !== undefined ? 'etalement' : 'normale';
       }
       maj();
     };
-    ['#mens', '#red', '#motif-choix'].forEach((s) => { const x = el.querySelector(s); if (x) x.addEventListener('input', maj); });
+    ['#mens', '#red', '#motif-choix', '#formule', '#menset'].forEach((s) => { const x = el.querySelector(s); if (x) x.addEventListener('input', maj); });
+    // Passage à l'étalement : mensualité étalée du niveau proposée si elle n'est pas encore remplie
+    el.querySelector('#formule').addEventListener('change', () => {
+      const c = classes.find((x) => String(x.id) === selClasse.value);
+      const me = el.querySelector('#menset');
+      if (el.querySelector('#formule').value === 'etalement' && me.value === '' && c && c.mensualite_etalement_effective !== null) {
+        me.value = c.mensualite_etalement_effective; maj();
+      }
+    });
   }
   maj();
 
@@ -139,6 +162,7 @@ export async function afficher(el, { id, attente, finaliser }) {
     if (!d.whatsapp && !id && !attente) return erreur(new Error('Le numéro WhatsApp du parent est obligatoire.'));
     if (attente && !id) d.en_attente = true;
     if (finaliser) d.finaliser = true;
+    if (d.formule === 'etalement' && (d.mensualite_etalement === undefined || d.mensualite_etalement === '')) return erreur(new Error('Indiquez la mensualité étalée, ou choisissez « Sans étalement ».'));
     d.photo = photo;
     d.reduction_motif = d.reduction_motif_choix === 'autre' ? d.reduction_motif_autre : d.reduction_motif_choix;
     delete d.reduction_motif_choix; delete d.reduction_motif_autre;

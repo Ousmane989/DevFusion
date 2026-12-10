@@ -167,7 +167,22 @@ const MODES_PAIEMENT = {
   bankily: 'Bankily', masrvi: 'Masrvi', sedad: 'Sedad',
 };
 
+/**
+ * Formule de paiement en clair : « 12 000 FCFA par mois, jusqu'en juin » ou
+ * « 12 000 FCFA jusqu'en novembre, puis 14 000 FCFA de décembre à mai ».
+ */
+function texteFormule(insc, p, devise = 'FCFA') {
+  const mois = (n) => MOIS[(Number(n) + 11) % 12];
+  const red = insc.reduction || 0;
+  if (insc.formule === 'etalement') {
+    return `${montant(insc.mensualite - red, devise)} jusqu'en ${mois(p.etalement_debut - 1)}, puis ${montant((insc.mensualite_etalement ?? insc.mensualite) - red, devise)} `
+      + `de ${mois(p.etalement_debut)} à ${mois(p.etalement_fin)} (étalement)`;
+  }
+  return `${montant(insc.mensualite - red, devise)} par mois, jusqu'en ${mois(p.dernier_mois_paye)}`;
+}
+
 module.exports = {
+  texteFormule,
   salutation, heureLocale, HEURE_BONSOIR,
   HttpError, ah, MOIS, nomMois, deMois, aujourdhui, debutMois, ajouterMois, moisEntre,
   dateFr, montant, normaliserTel, numeroValide, PAYS, FRAIS_ANNEXES, objetPaiement, remplir, exiger, vide, MODES_PAIEMENT,

@@ -6,7 +6,7 @@
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
 const { one } = require('../db');
-const { dateFr, nomMois, deMois, montant, MODES_PAIEMENT, objetPaiement, aujourdhui } = require('../utils');
+const { dateFr, nomMois, deMois, montant, MODES_PAIEMENT, objetPaiement, aujourdhui, texteFormule } = require('../utils');
 const { lignesFacture, fraisAnnexes } = require('./finance');
 
 const COULEURS = {
@@ -312,7 +312,6 @@ async function factureInscription(inscriptionId) {
   const total = insc.frais_inscription;
   const verse = Math.min(insc.verse, total);
   const reste = Math.max(0, total - verse);
-  const mensuel = insc.mensualite - insc.reduction;
   const devise = p.devise === 'FCFA' ? 'francs CFA' : 'ouguiyas';
 
   const buf = await produire({ size: 'A5', margin: 30 }, (doc) => {
@@ -360,10 +359,10 @@ async function factureInscription(inscriptionId) {
 
     // Rappel des conditions de la scolarité
     const conditions = [
-      `Mensualité : ${montant(mensuel, p.devise)} par mois`
-        + (insc.reduction > 0 ? ` (au lieu de ${montant(insc.mensualite, p.devise)}, réduction : ${insc.reduction_motif || '—'})` : ''),
+      `Mensualité : ${texteFormule(insc, p, p.devise)}`
+        + (insc.reduction > 0 ? ` (réduction de ${montant(insc.reduction, p.devise)} par mois : ${insc.reduction_motif || '—'})` : ''),
       // Même règle que les rappels et les factures du mois : avant le jour limite du mois suivant.
-      `Chaque mensualité (d'octobre à juillet) est à payer avant le ${String(p.date_limite_jour).padStart(2, '0')} du mois suivant.`,
+      `Chaque mensualité est à payer avant le ${String(p.date_limite_jour).padStart(2, '0')} du mois suivant.`,
     ];
     doc.roundedRect(l, y, largeur, 40, 6).lineWidth(0.8).strokeColor(COULEURS.accent).stroke();
     doc.fillColor(COULEURS.texte).font('Helvetica').fontSize(8.5).text(conditions.join('\n'), l + 10, y + 8, { width: largeur - 20 });

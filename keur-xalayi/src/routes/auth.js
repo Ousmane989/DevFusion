@@ -103,7 +103,8 @@ router.post('/deconnexion', (req, res) => {
 });
 
 router.get('/moi', authentifier, ah(async (req, res) => {
-  const p = await one('SELECT nom_ecole, logo, devise, nb_periodes, libelle_periode, indicatif_defaut FROM parametres WHERE id = 1');
+  const p = await one(`SELECT nom_ecole, logo, devise, nb_periodes, libelle_periode, indicatif_defaut,
+                             etalement_debut, etalement_fin, dernier_mois_paye FROM parametres WHERE id = 1`);
   const annee = await one('SELECT * FROM annees_scolaires WHERE active');
   res.json({ utilisateur: req.user, ecole: p, annee });
 }));

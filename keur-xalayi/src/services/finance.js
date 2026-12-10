@@ -28,6 +28,29 @@ function moisEchus(annee, jour = aujourdhui()) {
   return moisAnnee(annee).filter((m) => m <= cur);
 }
 
+/** Rang d'un mois dans l'année scolaire : septembre = 0, octobre = 1… août = 11. */
+const rangMois = (n) => (Number(n) + 3) % 12;
+
+/**
+ * Montant dû pour un mois (réduction déduite), selon la formule de l'inscription :
+ * normale (la mensualité jusqu'au dernier mois payé, juin) ou étalement (la mensualité,
+ * puis la mensualité étalée du début à la fin de l'étalement, rien après).
+ * Même règle que la fonction SQL du_mois().
+ * @param {{formule, mensualite, mensualite_etalement, reduction}} insc
+ * @param {string} mois AAAA-MM-01
+ * @param {{etalement_debut, etalement_fin, dernier_mois_paye}} p paramètres de l'école
+ */
+function duMois(insc, mois, p) {
+  const r = rangMois(String(mois).slice(5, 7));
+  let base;
+  if (insc.formule === 'etalement') {
+    if (r < rangMois(p.etalement_debut)) base = insc.mensualite;
+    else if (r <= rangMois(p.etalement_fin)) base = insc.mensualite_etalement ?? insc.mensualite;
+    else base = 0;
+  } else base = r <= rangMois(p.dernier_mois_paye) ? insc.mensualite : 0;
+  return Math.max(0, base - (insc.reduction || 0));
+}
+
 function statutDe(du, verse) {
   if (du <= 0 || verse >= du) return 'paye';
   if (verse > 0) return 'partiel';
@@ -51,7 +74,8 @@ async function situationMois(mois, opts = {}) {
             COALESCE(NULLIF(e.tuteur_nom,''), NULLIF(e.pere_nom,''), NULLIF(e.mere_nom,''), 'Parent') AS parent,
             NULLIF(concat_ws(' / ', NULLIF(trim(e.pere_nom),''), NULLIF(trim(e.mere_nom),''), NULLIF(trim(e.tuteur_nom),'')), '') AS parents,
             c.id AS classe_id, c.nom AS classe, n.ordre,
-            (i.mensualite - i.reduction) AS du, i.reduction, i.reduction_motif,
+            du_mois(i.formule, i.mensualite, i.mensualite_etalement, i.reduction, $1::date) AS du, i.reduction, i.reduction_motif,
+            i.formule, i.mensualite, i.mensualite_etalement,
             COALESCE(SUM(p.montant), 0) AS verse
        FROM inscriptions i
        JOIN eleves e ON e.id = i.eleve_id
@@ -243,13 +267,14 @@ async function soldeInscription(inscriptionId) {
   const insFrais = await one(
     `SELECT COALESCE(SUM(montant),0) AS verse FROM paiements WHERE inscription_id = $1 AND type = 'inscription' AND NOT annule`,
     [inscriptionId]);
-  const du = insc.mensualite - insc.reduction;
+  const p = await one('SELECT etalement_debut, etalement_fin, dernier_mois_paye FROM parametres WHERE id = 1');
   const debut = debutMois(insc.date_inscription);
   // Élève parti : plus rien n'est dû après le mois de son départ.
   const fin = insc.date_sortie && insc.decision === 'parti' ? debutMois(insc.date_sortie) : null;
   const courant = debutMois(aujourdhui());
   const mois = moisEntre(insc.date_debut, insc.date_fin).map((m) => {
     const verse = parMois[m] || 0;
+    const du = duMois(insc, m, p);
     const exigible = m >= debut && (!fin || m <= fin);
     return {
       mois: m, du: exigible ? du : 0, verse, exigible, echu: exigible && m <= courant,
@@ -280,4 +305,4 @@ async function resumeMois(mois, opts = {}) {
   };
 }
 
-module.exports = { anneeActive, anneeActiveRequise, restesAPayer, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, statutDe, situationMois, impayes, soldeInscription, resumeMois };
+module.exports = { duMois, anneeActive, anneeActiveRequise, restesAPayer, facturesMois, lignesFacture, fraisAnnexes, moisAnnee, moisEchus, statutDe, situationMois, impayes, soldeInscription, resumeMois };

@@ -162,7 +162,7 @@ router.get('/:id/photo', ah(async (req, res) => {
 async function tarifClasse(c, classeId) {
   const cl = await c.one(
     `SELECT c.*, COALESCE(c.frais_inscription, n.frais_inscription) AS frais, COALESCE(c.mensualite, n.mensualite) AS mens,
-            n.fournitures AS fourn, n.uniforme AS unif, n.blouson AS blous, a.active FROM classes c JOIN niveaux n ON n.id = c.niveau_id JOIN annees_scolaires a ON a.id = c.annee_id WHERE c.id = $1`,
+            n.fournitures AS fourn, n.uniforme AS unif, n.blouson AS blous, n.mensualite_etalement AS mens_et, a.active FROM classes c JOIN niveaux n ON n.id = c.niveau_id JOIN annees_scolaires a ON a.id = c.annee_id WHERE c.id = $1`,
     [classeId]);
   if (!cl) throw new HttpError(404, 'Classe introuvable.');
   return cl;
@@ -181,7 +181,12 @@ function montantsInscription(body, cl) {
     if (!Number.isFinite(x) || x < 0 || x > 1e9) throw new HttpError(400, 'Montants invalides.');
     return x;
   };
+  // Formule : étalement (si le niveau le propose ou si une mensualité étalée est donnée), sinon normale
+  const menset = vide(body.mensualite_etalement) !== null ? Number(body.mensualite_etalement) : cl.mens_et;
+  if (menset !== null && menset !== undefined && !(menset >= 0)) throw new HttpError(400, 'Montants invalides.');
+  const formule = body.formule === 'etalement' && menset !== null && menset !== undefined ? 'etalement' : 'normale';
   return {
+    formule, menset: menset ?? null,
     frais, mens, red, motif: red > 0 ? body.reduction_motif : null,
     fourn: autre('fournitures', cl.fourn || 0), unif: autre('uniforme', cl.unif || 0), blous: autre('blouson', cl.blous || 0), reliquat: autre('reliquat', 0),
   };
@@ -240,9 +245,9 @@ router.post('/', gestion, ah(async (req, res) => {
       `INSERT INTO eleves (${cols.join(',')}) VALUES (${cols.map((_, i) => '$' + (i + 1)).join(',')}) RETURNING id, matricule`, vals);
     const insc = await c.one(
       `INSERT INTO inscriptions (eleve_id, annee_id, classe_id, date_inscription, frais_inscription, mensualite, reduction, reduction_motif,
-                                 fournitures, uniforme, blouson, reliquat)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-      [eleve.id, cl.annee_id, cl.id, dateInsc, m.frais, m.mens, m.red, m.motif, m.fourn, m.unif, m.blous, m.reliquat]);
+                                 fournitures, uniforme, blouson, reliquat, formule, mensualite_etalement)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+      [eleve.id, cl.annee_id, cl.id, dateInsc, m.frais, m.mens, m.red, m.motif, m.fourn, m.unif, m.blous, m.reliquat, m.formule, m.menset]);
     return { ...eleve, inscription_id: insc.id };
   });
   res.status(201).json(r);
@@ -256,8 +261,9 @@ const LIBELLES = {
   remarques: 'Remarques', classe: 'Classe', date_inscription: 'Date d\'inscription', frais_inscription: 'Frais d\'inscription',
   mensualite: 'Mensualité', reduction: 'Réduction', reduction_motif: 'Motif de la réduction', fournitures: 'Fournitures',
   uniforme: 'Uniforme', blouson: 'Blouson', reliquat: 'Reliquat', cas_social: 'Cas social', cas_social_note: 'Note cas social',
+  formule: 'Formule de paiement', mensualite_etalement: 'Mensualité étalée',
 };
-const lisible = (v) => (typeof v === 'boolean' ? (v ? 'Oui' : 'Non') : v);
+const lisible = (v) => (typeof v === 'boolean' ? (v ? 'Oui' : 'Non') : v === 'etalement' ? 'Étalement' : v === 'normale' ? 'Sans étalement' : v);
 const pareil = (a, b) => String(a ?? '') === String(b ?? '') || (a !== null && b !== null && a !== '' && b !== '' && Number(a) === Number(b));
 
 router.put('/:id', gestion, ah(async (req, res) => {
@@ -277,7 +283,7 @@ router.put('/:id', gestion, ah(async (req, res) => {
     }
     const insc = await c.one(
       `SELECT i.* FROM inscriptions i JOIN annees_scolaires a ON a.id = i.annee_id WHERE i.eleve_id = $1 AND a.active`, [req.params.id]);
-    const champsInsc = ['classe_id', 'mensualite', 'reduction', 'frais_inscription', 'fournitures', 'uniforme', 'blouson', 'reliquat'];
+    const champsInsc = ['classe_id', 'mensualite', 'reduction', 'frais_inscription', 'fournitures', 'uniforme', 'blouson', 'reliquat', 'formule', 'mensualite_etalement'];
     if (insc && champsInsc.some((k) => req.body[k] !== undefined)) {
       const cl = await tarifClasse(c, req.body.classe_id || insc.classe_id);
       if (!cl.active) throw new HttpError(400, 'Cette classe n\'appartient pas à l\'année active.');
@@ -290,11 +296,14 @@ router.put('/:id', gestion, ah(async (req, res) => {
         uniforme: req.body.uniforme ?? insc.uniforme,
         blouson: req.body.blouson ?? insc.blouson,
         reliquat: req.body.reliquat ?? insc.reliquat,
+        formule: req.body.formule ?? insc.formule,
+        mensualite_etalement: req.body.mensualite_etalement !== undefined ? req.body.mensualite_etalement : insc.mensualite_etalement ?? cl.mens_et,
       }, cl);
       await c.query(
         `UPDATE inscriptions SET classe_id = $1, frais_inscription = $2, mensualite = $3, reduction = $4, reduction_motif = $5,
-                date_inscription = COALESCE($6, date_inscription), fournitures = $7, uniforme = $8, reliquat = $9, blouson = $10 WHERE id = $11`,
-        [cl.id, m.frais, m.mens, m.red, m.motif, vide(req.body.date_inscription), m.fourn, m.unif, m.reliquat, m.blous, insc.id]);
+                date_inscription = COALESCE($6, date_inscription), fournitures = $7, uniforme = $8, reliquat = $9, blouson = $10,
+                formule = $12, mensualite_etalement = $13 WHERE id = $11`,
+        [cl.id, m.frais, m.mens, m.red, m.motif, vide(req.body.date_inscription), m.fourn, m.unif, m.reliquat, m.blous, insc.id, m.formule, m.menset]);
     }
     // Finaliser l'inscription d'un élève « en attente » : il rejoint sa classe (en dernier sur la liste)
     if (req.body.finaliser === true && avantEleve.statut === 'en_attente') {
@@ -316,8 +325,8 @@ router.put('/:id', gestion, ah(async (req, res) => {
     if (avantEleve.statut === 'en_attente' && apresEleve.statut === 'actif') changements.push({ champ: 'Inscription', avant: 'En attente', apres: 'Finalisée' });
     if (avantEleve.photo !== apresEleve.photo) changements.push({ champ: 'Photo', avant: avantEleve.photo ? 'oui' : 'non', apres: apresEleve.photo ? 'nouvelle' : 'retirée' });
     if (avantInsc && apresInsc) {
-      for (const k of ['classe', 'date_inscription', 'frais_inscription', 'mensualite', 'reduction', 'reduction_motif', 'fournitures', 'uniforme', 'blouson', 'reliquat']) {
-        if (!pareil(avantInsc[k], apresInsc[k])) changements.push({ champ: LIBELLES[k], avant: avantInsc[k], apres: apresInsc[k] });
+      for (const k of ['classe', 'date_inscription', 'frais_inscription', 'mensualite', 'formule', 'mensualite_etalement', 'reduction', 'reduction_motif', 'fournitures', 'uniforme', 'blouson', 'reliquat']) {
+        if (!pareil(avantInsc[k], apresInsc[k])) changements.push({ champ: LIBELLES[k], avant: lisible(avantInsc[k]), apres: lisible(apresInsc[k]) });
       }
     }
     if (changements.length) {

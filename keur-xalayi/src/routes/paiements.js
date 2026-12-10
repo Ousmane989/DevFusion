@@ -118,10 +118,11 @@ router.post('/', ah(async (req, res) => {
       const moisValides = finance.moisAnnee(annee);
       const horsAnnee = moisListe.find((m) => !moisValides.includes(m));
       if (horsAnnee) throw new HttpError(400, `${nomMois(horsAnnee)} ne fait pas partie de l'année scolaire de cette inscription.`);
-      const du = centimes(insc.mensualite - insc.reduction);
+      const reglages = await c.one('SELECT etalement_debut, etalement_fin, dernier_mois_paye FROM parametres WHERE id = 1');
       let restant = centimes(total);
       for (let k = 0; k < moisListe.length; k++) {
         const m = moisListe[k];
+        const du = centimes(finance.duMois(insc, m, reglages));
         const deja = await c.one(
           `SELECT COALESCE(SUM(montant),0) AS v FROM paiements WHERE inscription_id = $1 AND type = 'mensualite' AND mois = $2 AND NOT annule`,
           [insc.id, m]);

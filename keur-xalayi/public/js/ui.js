@@ -133,6 +133,16 @@ export function aujourdhui() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 export const moisCourant = () => aujourdhui().slice(0, 7) + '-01';
+/** Formule de paiement en clair (même texte que sur la facture d'inscription). */
+export function texteFormule(insc) {
+  const p = ctx.ecole || {};
+  const mois = (n) => MOIS[(Number(n) + 11) % 12];
+  const red = insc.reduction || 0;
+  if (insc.formule === 'etalement') {
+    return `${argent(insc.mensualite - red)} jusqu'en ${mois(p.etalement_debut - 1)}, puis ${argent((insc.mensualite_etalement ?? insc.mensualite) - red)} de ${mois(p.etalement_debut)} à ${mois(p.etalement_fin)}`;
+  }
+  return `${argent(insc.mensualite - red)} par mois, jusqu'en ${mois(p.dernier_mois_paye || 6)}`;
+}
 /** « Bonjour » avant 14 h, « Bonsoir » ensuite (le serveur fait de même à l'envoi). */
 export const salutation = (d = new Date()) => (d.getHours() >= 14 || d.getHours() < 4 ? 'Bonsoir' : 'Bonjour');
 /** Remplace le « Bonjour » / « Bonsoir » du début d'un message selon l'heure. */

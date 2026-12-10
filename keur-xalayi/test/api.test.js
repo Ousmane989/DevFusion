@@ -170,6 +170,37 @@ test('contacts des parents : export Excel et PDF, réservé à la directrice', a
   assert.ok([401, 403].includes((await appel('ens', '/api/exports/contacts.pdf')).statut));
 });
 
+test('formules de paiement : étalement (déc. → mai) ou sans étalement (jusqu\'en juin), rien en juillet', async () => {
+  const fiche0 = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  const { mensualite: mens, reduction: red } = fiche0.inscription;
+  const duDe = (f, mm) => f.solde.mois.find((m) => m.mois.slice(5, 7) === mm);
+  // Sans étalement : la mensualité d'octobre à juin, rien en juillet
+  let r = await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { formule: 'normale' } });
+  assert.strictEqual(r.statut, 200, JSON.stringify(r.donnees));
+  let f = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  const exige = (mm) => duDe(f, mm) && duDe(f, mm).exigible;
+  if (exige('06')) assert.strictEqual(duDe(f, '06').du, mens - red);
+  if (exige('07')) assert.strictEqual(duDe(f, '07').du, 0, 'rien en juillet');
+  // Étalement : la mensualité jusqu'en novembre, puis la mensualité étalée de décembre à mai, rien en juin
+  r = await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { formule: 'etalement', mensualite_etalement: mens + 2000, motif_modification: 'Étalement' } });
+  assert.strictEqual(r.statut, 200, JSON.stringify(r.donnees));
+  f = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  assert.strictEqual(f.inscription.formule, 'etalement');
+  if (exige('11')) assert.strictEqual(duDe(f, '11').du, mens - red);
+  for (const mm of ['12', '01', '05']) if (exige(mm)) assert.strictEqual(duDe(f, mm).du, mens + 2000 - red, mm);
+  if (exige('06')) assert.strictEqual(duDe(f, '06').du, 0, 'rien en juin avec l\'étalement');
+  // Même calcul côté base de données (situation du mois)
+  const dec = f.solde.mois.find((m) => m.mois.slice(5, 7) === '12');
+  if (dec && dec.exigible) {
+    const s = (await appel('dir', `/api/paiements/statut?mois=${dec.mois}`)).donnees.liste.find((x) => x.eleve_id === eleveId);
+    assert.strictEqual(s.du, mens + 2000 - red);
+  }
+  const h = (await appel('dir', `/api/eleves/${eleveId}/modifications`)).donnees;
+  assert.ok(h[0].changements.some((c) => c.champ === 'Formule de paiement' && c.apres === 'Étalement'), JSON.stringify(h[0]));
+  // Retour à la formule normale pour la suite des tests
+  await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { formule: 'normale' } });
+});
+
 test('reliquats : avances (mois payés en partie), reliquat et autres frais, total par élève', async () => {
   const d = (await appel('dir', '/api/paiements/restes')).donnees;
   assert.ok(d.liste.length > 0);

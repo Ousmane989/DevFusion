@@ -1,7 +1,11 @@
 // Fiche élève : identité, parents, paiements mois par mois, présences, historique.
-import { get, post, e, avatar, dateFr, argent, nomMois, badge, estRole, tableau, champ, options, formulaire, confirmer, toast, erreur, ouvrir, imprimer, moisCourant, MODES, modale, aujourdhui, resultatEnvoi, ctx, objetPaiement, supprimerEleves, salutation } from '../ui.js';
+import { get, post, e, avatar, dateFr, argent, nomMois, badge, estRole, tableau, champ, options, formulaire, confirmer, toast, erreur, ouvrir, imprimer, moisCourant, MODES, modale, aujourdhui, resultatEnvoi, ctx, objetPaiement, supprimerEleves, salutation, texteFormule } from '../ui.js';
 import { encaisser, envoyerRecu } from './_paiement.js';
 import { modifierFacture, envoyerFactureInscription } from '../facture-edition.js';
+
+/** Mensualité affichée : « 12 000 FCFA », ou « 12 000 → 14 000 FCFA » avec l'étalement. */
+const montantMensuel = (i) => (i.formule === 'etalement' && i.mensualite_etalement !== null
+  ? `${argent(i.mensualite - i.reduction).replace(/\s*FCFA$/, '')} → ${argent(i.mensualite_etalement - i.reduction)}` : argent(i.mensualite - i.reduction));
 
 export async function afficher(el, { id, nouveau, payer }) {
   const d = await get(`/eleves/${id}`);
@@ -67,8 +71,8 @@ export async function afficher(el, { id, nouveau, payer }) {
       return `
         <div class="grille g3" style="margin-bottom:1rem">
           <div class="kpi" style="--couleur:var(--danger)"><div class="lib">Reste dû à ce jour</div><div class="val">${argent(s.totalReste)}</div></div>
-          <div class="kpi" style="--couleur:var(--secondaire)"><div class="lib">Mensualité</div><div class="val">${argent(insc.mensualite - insc.reduction)}</div>
-            <div class="det">${insc.reduction > 0 ? `Réduction de ${argent(insc.reduction)} — ${e(insc.reduction_motif)}` : 'Sans réduction'}</div></div>
+          <div class="kpi" style="--couleur:var(--secondaire)"><div class="lib">Mensualité${insc.formule === 'etalement' ? ' — étalement' : ''}</div><div class="val">${montantMensuel(insc)}</div>
+            <div class="det">${e(texteFormule(insc))}${insc.reduction > 0 ? ` · réduction de ${argent(insc.reduction)} — ${e(insc.reduction_motif)}` : ''}</div></div>
           <div class="kpi" style="--couleur:var(--primaire)"><div class="lib">Frais d'inscription</div><div class="val">${argent(s.inscriptionFrais.verse)} / ${argent(s.inscriptionFrais.du)}</div>
             <div class="det">${s.inscriptionFrais.reste > 0 ? `Reste ${argent(s.inscriptionFrais.reste)}` : 'Réglés ✔'}</div></div>
           ${Object.values(s.annexes || {}).filter((a) => a.du > 0).map((a) => `<div class="kpi" style="--couleur:var(--accent)"><div class="lib">${e(a.libelle)}</div>
@@ -110,7 +114,7 @@ export async function afficher(el, { id, nouveau, payer }) {
     historique: () => `<div class="carte"><h2>Scolarité à ${e(ctx.ecole.nom_ecole)}</h2>${tableau([
       { titre: 'Année', rendu: (i) => e(i.annee) + (i.active ? ' ' + badge('ok', 'En cours') : '') },
       { titre: 'Classe', rendu: (i) => e(i.classe) },
-      ...(gestion ? [{ titre: 'Mensualité', classe: 'num', rendu: (i) => argent(i.mensualite - i.reduction) }] : []),
+      ...(gestion ? [{ titre: 'Mensualité', classe: 'num', rendu: (i) => montantMensuel(i) }] : []),
       { titre: 'Décision', rendu: (i) => ({ en_cours: 'En cours', admis: 'Admis(e)', redouble: 'Redouble', parti: 'Parti(e)' }[i.decision]) },
     ], d.inscriptions, { vide: 'Aucune inscription.' })}</div>
       ${gestion ? '<div class="carte"><h2>✏️ Modifications de la fiche</h2><div id="modifs" class="muted">Chargement…</div></div>' : ''}`,
@@ -172,7 +176,7 @@ export async function afficher(el, { id, nouveau, payer }) {
         <span class="muted">Matricule ${e(v.matricule)}</span></p>
       <div class="grille g2" style="margin-bottom:.8rem">
         <div class="kpi" style="--couleur:var(--primaire)"><div class="lib">Frais d'inscription</div><div class="val">${argent(fi.du)}</div></div>
-        <div class="kpi" style="--couleur:var(--secondaire)"><div class="lib">Mensualité</div><div class="val">${argent(insc.mensualite - insc.reduction)}</div></div>
+        <div class="kpi" style="--couleur:var(--secondaire)"><div class="lib">Mensualité</div><div class="val">${montantMensuel(insc)}</div><div class="det">${e(texteFormule(insc))}</div></div>
       </div>
       <button class="btn bloc" data-facture style="font-size:1.1rem;padding:.9rem">🖨️ Imprimer la facture d'inscription</button>
       <div class="grille g2" style="margin-top:.6rem">

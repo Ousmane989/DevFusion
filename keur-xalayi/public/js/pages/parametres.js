@@ -1,6 +1,6 @@
 // Paramètres : école, logo, devise, tarifs par niveau, notes, messages,
 // WhatsApp et sauvegardes.
-import { get, post, put, del, e, options, champ, champTel, optionsIndicatifs, activerTels, lireForm, tableau, dateHeure, toast, erreur, reduireImage, formulaire, confirmer, resultatEnvoi } from '../ui.js';
+import { get, post, put, del, e, options, champ, champTel, optionsIndicatifs, activerTels, lireForm, tableau, dateHeure, toast, erreur, reduireImage, formulaire, confirmer, resultatEnvoi, MOIS, ctx } from '../ui.js';
 import { rafraichirContexte } from '../app.js';
 
 const NIVEAUX_CODES = ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
@@ -53,12 +53,24 @@ export async function afficher(el, params) {
     },
 
     async tarifs() {
-      const niveaux = await get('/parametres/niveaux');
+      const [niveaux, p] = await Promise.all([get('/parametres/niveaux'), get('/parametres')]);
+      const optMois = MOIS.map((m, i) => [i + 1, m]);
       zone.innerHTML = `<div class="alerte info">Tarifs par défaut de chaque niveau. Une classe peut avoir son propre tarif (page Classes) et chaque élève une réduction (fiche élève).</div>
+        <form class="carte" id="f-etal"><h2>Formules de paiement</h2>
+          <p class="petit muted" style="margin-top:-.3rem"><b>Sans étalement</b> : la mensualité chaque mois jusqu'au dernier mois payé.
+            <b>Étalement</b> : la mensualité, puis la « mensualité étalée » (colonne du tableau) du début à la fin de l'étalement, et plus rien ensuite.
+            Chaque élève a sa formule (fiche élève → Modifier).</p>
+          <div class="grille g3">
+            ${champ('Dernier mois payé (sans étalement)', `<select name="dernier_mois_paye">${options(optMois, p.dernier_mois_paye)}</select>`)}
+            ${champ('Début de l\'étalement', `<select name="etalement_debut">${options(optMois, p.etalement_debut)}</select>`)}
+            ${champ('Fin de l\'étalement', `<select name="etalement_fin">${options(optMois, p.etalement_fin)}</select>`)}
+          </div>
+          <div class="ligne fin"><button class="btn">💾 Enregistrer</button></div></form>
         ${tableau([
     { titre: 'Niveau', rendu: (n) => `<b>${e(n.nom)}</b> <span class="petit muted">${n.cycle === 'maternelle' ? 'maternelle' : 'primaire'}</span>` },
     { titre: 'Frais d\'inscription', rendu: (n) => `<input type="number" min="0" step="any" data-frais="${n.id}" value="${n.frais_inscription}" style="max-width:160px">` },
     { titre: 'Mensualité', rendu: (n) => `<input type="number" min="0" step="any" data-mens="${n.id}" value="${n.mensualite}" style="max-width:140px">` },
+    { titre: 'Mensualité étalée', rendu: (n) => `<input type="number" min="0" step="any" data-menset="${n.id}" value="${n.mensualite_etalement ?? ''}" placeholder="pas d'étalement" style="max-width:140px">` },
     { titre: 'Fournitures', rendu: (n) => `<input type="number" min="0" step="any" data-fourn="${n.id}" value="${n.fournitures}" style="max-width:140px">` },
     { titre: 'Uniforme', rendu: (n) => `<input type="number" min="0" step="any" data-unif="${n.id}" value="${n.uniforme}" style="max-width:140px">` },
     { titre: 'Blouson', rendu: (n) => `<input type="number" min="0" step="any" data-blous="${n.id}" value="${n.blouson}" style="max-width:140px">` },
@@ -74,13 +86,27 @@ export async function afficher(el, params) {
             const fournitures = Number(zone.querySelector(`[data-fourn="${n.id}"]`).value || 0);
             const uniforme = Number(zone.querySelector(`[data-unif="${n.id}"]`).value || 0);
             const blouson = Number(zone.querySelector(`[data-blous="${n.id}"]`).value || 0);
+            const vEt = zone.querySelector(`[data-menset="${n.id}"]`).value;
+            const menset = vEt === '' ? null : Number(vEt);
             const appliquer = zone.querySelector('#appliquer').checked;
-            if (frais !== n.frais_inscription || mens !== n.mensualite || fournitures !== n.fournitures || uniforme !== n.uniforme || blouson !== n.blouson || appliquer) {
-              await put(`/parametres/niveaux/${n.id}`, { frais_inscription: frais, mensualite: mens, fournitures, uniforme, blouson, appliquer_inscriptions: appliquer });
+            if (frais !== n.frais_inscription || mens !== n.mensualite || fournitures !== n.fournitures || uniforme !== n.uniforme || blouson !== n.blouson
+              || menset !== n.mensualite_etalement || appliquer) {
+              await put(`/parametres/niveaux/${n.id}`, { frais_inscription: frais, mensualite: mens, mensualite_etalement: menset, fournitures, uniforme, blouson, appliquer_inscriptions: appliquer });
             }
           }
           toast('Tarifs enregistrés.', 'succes');
           vues.tarifs();
+        } catch (err) { erreur(err); }
+      };
+      const fe = zone.querySelector('#f-etal');
+      fe.onsubmit = async (ev) => {
+        ev.preventDefault();
+        try {
+          const d = lireForm(fe);
+          Object.keys(d).forEach((k) => { d[k] = Number(d[k]); });
+          await put('/parametres', d);
+          Object.assign(ctx.ecole, d);
+          toast('Formules enregistrées.', 'succes');
         } catch (err) { erreur(err); }
       };
     },

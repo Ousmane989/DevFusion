@@ -497,3 +497,27 @@ BEGIN
     ALTER TABLE eleves ADD CONSTRAINT eleves_statut_check CHECK (statut IN ('actif','archive','en_attente'));
   END IF;
 END $$;
+
+-- ---------- Formules de paiement : normale ou étalement ----------
+-- Normale : la mensualité chaque mois jusqu'au « dernier mois payé » (juin), rien après.
+-- Étalement : la mensualité jusqu'au mois de début d'étalement (novembre), puis une mensualité
+-- plus forte du début à la fin de l'étalement (décembre → mai), rien après.
+ALTER TABLE parametres ADD COLUMN IF NOT EXISTS etalement_debut   SMALLINT NOT NULL DEFAULT 12 CHECK (etalement_debut BETWEEN 1 AND 12);
+ALTER TABLE parametres ADD COLUMN IF NOT EXISTS etalement_fin     SMALLINT NOT NULL DEFAULT 5  CHECK (etalement_fin BETWEEN 1 AND 12);
+ALTER TABLE parametres ADD COLUMN IF NOT EXISTS dernier_mois_paye SMALLINT NOT NULL DEFAULT 6  CHECK (dernier_mois_paye BETWEEN 1 AND 12);
+ALTER TABLE niveaux ADD COLUMN IF NOT EXISTS mensualite_etalement NUMERIC(12,2);          -- NULL : pas d'étalement pour ce niveau
+ALTER TABLE inscriptions ADD COLUMN IF NOT EXISTS formule TEXT NOT NULL DEFAULT 'normale' CHECK (formule IN ('normale','etalement'));
+ALTER TABLE inscriptions ADD COLUMN IF NOT EXISTS mensualite_etalement NUMERIC(12,2);     -- mensualité des mois étalés
+
+-- Montant dû pour le mois m (réduction déduite). Les mois sont comparés dans l'ordre de l'année
+-- scolaire (septembre = 0, octobre = 1… août = 11). Même règle que finance.duMois() en JavaScript.
+CREATE OR REPLACE FUNCTION du_mois(f TEXT, mens NUMERIC, mens_et NUMERIC, red NUMERIC, m DATE) RETURNS NUMERIC
+LANGUAGE sql STABLE AS $$
+  SELECT GREATEST(0, CASE
+           WHEN f = 'etalement' THEN CASE WHEN x.om < x.od THEN mens WHEN x.om <= x.ofin THEN COALESCE(mens_et, mens) ELSE 0 END
+           WHEN x.om <= x.odp THEN mens
+           ELSE 0 END - red)
+    FROM (SELECT mod(EXTRACT(MONTH FROM m)::int + 3, 12) AS om, mod(p.etalement_debut + 3, 12) AS od,
+                 mod(p.etalement_fin + 3, 12) AS ofin, mod(p.dernier_mois_paye + 3, 12) AS odp
+            FROM parametres p WHERE p.id = 1) x
+$$;

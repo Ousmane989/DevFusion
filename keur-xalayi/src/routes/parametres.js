@@ -15,7 +15,7 @@ const CHAMPS = ['nom_ecole', 'slogan', 'logo', 'adresse', 'telephone', 'email', 
   'rappel_auto', 'rappel_jour', 'rappel_heure', 'rappel_impayes_seulement', 'date_limite_jour',
   'second_rappel_actif', 'second_rappel_delai', 'modele_rappel', 'modele_second_rappel', 'modele_absence',
   'modele_recu', 'modele_bulletin', 'notif_absence_auto', 'nb_periodes', 'libelle_periode',
-  'directrice_nom', 'ville', 'entete_certificat'];
+  'directrice_nom', 'ville', 'entete_certificat', 'etalement_debut', 'etalement_fin', 'dernier_mois_paye'];
 
 router.get('/', ah(async (req, res) => {
   const p = await one('SELECT * FROM parametres WHERE id = 1');
@@ -57,20 +57,25 @@ router.get('/niveaux', ah(async (req, res) => {
 
 router.put('/niveaux/:id', autoriser('directeur'), ah(async (req, res) => {
   const { frais_inscription, mensualite } = req.body;
+  // Mensualité étalée du niveau (vide : pas d'étalement proposé)
+  const etalee = req.body.mensualite_etalement === undefined || req.body.mensualite_etalement === null || req.body.mensualite_etalement === ''
+    ? null : Number(req.body.mensualite_etalement);
+  if (etalee !== null && !(etalee >= 0)) throw new HttpError(400, 'Montants invalides.');
   const fournitures = Number(req.body.fournitures ?? 0); const uniforme = Number(req.body.uniforme ?? 0);
   const blouson = Number(req.body.blouson ?? 0);
   if (![frais_inscription, mensualite, fournitures, uniforme, blouson].every((x) => Number.isFinite(Number(x)) && Number(x) >= 0)) {
     throw new HttpError(400, 'Montants invalides.');
   }
-  const r = await one('UPDATE niveaux SET frais_inscription = $1, mensualite = $2, fournitures = $3, uniforme = $4, blouson = $5 WHERE id = $6 RETURNING *',
-    [frais_inscription, mensualite, fournitures, uniforme, blouson, req.params.id]);
+  const r = await one(`UPDATE niveaux SET frais_inscription = $1, mensualite = $2, fournitures = $3, uniforme = $4, blouson = $5,
+                       mensualite_etalement = $7 WHERE id = $6 RETURNING *`,
+    [frais_inscription, mensualite, fournitures, uniforme, blouson, req.params.id, etalee]);
   if (req.body.appliquer_inscriptions) {
     // Met à jour les inscriptions de l'année active des classes sans tarif propre.
     await query(
-      `UPDATE inscriptions i SET mensualite = $1, reduction = LEAST(i.reduction, $1)
+      `UPDATE inscriptions i SET mensualite = $1, reduction = LEAST(i.reduction, $1), mensualite_etalement = $3
          FROM classes c, annees_scolaires a
         WHERE c.id = i.classe_id AND a.id = i.annee_id AND a.active AND c.niveau_id = $2 AND c.mensualite IS NULL`,
-      [mensualite, req.params.id]);
+      [mensualite, req.params.id, etalee]);
     // Fournitures, uniforme et blouson : tarif du niveau pour tous les élèves de l'année active.
     await query(
       `UPDATE inscriptions i SET fournitures = $1, uniforme = $2, blouson = $3
