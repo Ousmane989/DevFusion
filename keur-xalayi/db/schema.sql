@@ -512,7 +512,9 @@ ALTER TABLE inscriptions ADD COLUMN IF NOT EXISTS mensualite_etalement NUMERIC(1
 -- Montant dû pour le mois m (réduction déduite). Les mois sont comparés dans l'ordre de l'année
 -- scolaire (septembre = 0, octobre = 1… août = 11). Même règle que finance.duMois() en JavaScript.
 CREATE OR REPLACE FUNCTION du_mois(f TEXT, mens NUMERIC, mens_et NUMERIC, red NUMERIC, m DATE) RETURNS NUMERIC
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE
+SET search_path FROM CURRENT -- trouve « parametres » quel que soit le schéma de la session qui l'appelle
+AS $$
   SELECT GREATEST(0, CASE
            WHEN f = 'etalement' THEN CASE WHEN x.om < x.od THEN mens WHEN x.om <= x.ofin THEN COALESCE(mens_et, mens) ELSE 0 END
            WHEN x.om <= x.odp THEN mens
