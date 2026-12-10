@@ -1,6 +1,6 @@
 // Fenêtre d'encaissement d'un paiement (partagée par la fiche élève,
 // la page Paiements et la page Impayés), puis reçu PDF / WhatsApp.
-import { get, post, e, champ, options, formulaire, modale, argent, nomMois, aujourdhui, MODES, modesDuPays, toast, erreur, ouvrir, imprimer, resultatEnvoi, texteFormule } from '../ui.js';
+import { get, post, e, champ, options, formulaire, modale, argent, nomMois, aujourdhui, MODES, modesDuPays, toast, erreur, ouvrir, imprimer, resultatEnvoi, texteFormule, moisCourant } from '../ui.js';
 
 /**
  * @param {number} eleveId
@@ -30,8 +30,9 @@ export async function encaisser(eleveId, apres, moisPreselection = []) {
     ['autre', 'Autre (cantine, sortie…)'],
   ], 'mensualite')}</select>`)}
     <div id="zone-mois">${champ('Mois payé(s)', `<div class="grille g3" style="gap:.2rem .8rem">${moisDispo.map((m) => `
-      <label class="case petit"><input type="checkbox" name="mois" data-multiple value="${m.mois}" data-reste="${m.reste}" ${presel.includes(m.mois) ? 'checked' : ''} ${m.reste <= 0 ? 'disabled' : ''}>
-      ${e(nomMois(m.mois))} ${m.reste <= 0 ? '✔' : m.verse > 0 ? `<span class="muted">(reste ${argent(m.reste)})</span>` : ''}</label>`).join('')}</div>`, { aide: 'Cochez un ou plusieurs mois : le montant est réparti automatiquement.' })}</div>
+      <label class="case petit"><input type="checkbox" name="mois" data-multiple value="${m.mois}" data-reste="${m.reste}" data-nom="${e(nomMois(m.mois))}" ${presel.includes(m.mois) ? 'checked' : ''} ${m.reste <= 0 ? 'disabled' : ''}>
+      ${e(nomMois(m.mois))} ${m.reste <= 0 ? '✔' : m.verse > 0 ? `<span class="muted">(reste ${argent(m.reste)})</span>` : ''}</label>`).join('')}</div>`, { aide: 'Cochez des mois, <b>ou tapez directement le montant donné</b> : il est réparti sur les mois en retard d\'abord, puis sur les mois à venir (avance).' })}
+      <div id="repartition" class="petit" style="margin:-.3rem 0 .6rem"></div></div>
     <div id="zone-objet" class="cache">${champ('Objet', '<input name="remarque" placeholder="Ex. tenue scolaire">')}</div>
     <div id="zone-reliquat" class="cache alerte info" style="display:block">
       <b>Reliquat</b> : tapez dans « Montant » ce que le parent donne aujourd'hui, et ici ce qu'il lui restera à payer.
@@ -64,11 +65,46 @@ export async function encaisser(eleveId, apres, moisPreselection = []) {
     if (type === 'mensualite') {
       const total = [...f.querySelectorAll('input[name=mois]:checked')].reduce((s, c) => s + Number(c.dataset.reste), 0);
       f.querySelector('#montant').value = total || '';
+      apercu();
     } else if (type === 'inscription') f.querySelector('#montant').value = solde.inscriptionFrais.reste || '';
     else if (type === 'reliquat') { f.querySelector('#montant').value = ''; resteReliquat(); }
     else if (solde.annexes && solde.annexes[type]) f.querySelector('#montant').value = solde.annexes[type].reste || '';
     else f.querySelector('#montant').value = '';
   };
+  // Montant libre (arriérés, avance) : les mois sont cochés dans l'ordre jusqu'à couvrir le montant,
+  // le dernier pouvant être payé en partie — même répartition que celle faite à l'enregistrement.
+  const casesMois = () => [...f.querySelectorAll('input[name=mois]')];
+  function repartir() {
+    if (f.querySelector('#type').value !== 'mensualite') return;
+    let r = Number(f.querySelector('#montant').value || 0);
+    for (const c of casesMois()) {
+      c.checked = false;
+      if (r > 0 && !c.disabled && Number(c.dataset.reste) > 0) { c.checked = true; r -= Number(c.dataset.reste); }
+    }
+    apercu();
+  }
+  // Ce que le montant paie, mois par mois (soldé, en partie, ou en avance)
+  function apercu() {
+    const zone = m.el.querySelector('#repartition');
+    const coches = casesMois().filter((c) => c.checked);
+    let r = Number(f.querySelector('#montant').value || 0);
+    if (!coches.length || !(r > 0)) { zone.innerHTML = ''; return; }
+    const lignes = coches.map((c, i) => {
+      const reste = Number(c.dataset.reste);
+      const part = i === coches.length - 1 ? r : Math.min(r, reste);
+      r -= part;
+      const etat = part > reste ? `<b style="color:var(--danger)">trop : il ne reste que ${argent(reste)}</b>`
+        : part < reste ? `en partie, il restera ${argent(reste - part)}` : 'soldé ✔';
+      return `<li>${e(c.dataset.nom)} : <b>${argent(part)}</b> — ${etat}${c.value > moisCourant() ? ' <span class="badge info">avance</span>' : c.value < moisCourant() ? ' <span class="badge attention">arriéré</span>' : ''}</li>`;
+    });
+    const totalAnnee = casesMois().reduce((t, c) => t + (c.disabled ? 0 : Number(c.dataset.reste)), 0);
+    const trop = Number(f.querySelector('#montant').value) > totalAnnee;
+    zone.innerHTML = `<div class="alerte ${trop ? 'danger' : 'info'}" style="display:block;margin:0"><b>Répartition :</b>
+      <ul style="margin:.2rem 0 0;padding-left:1.1rem">${lignes.join('')}</ul>
+      ${trop ? `Le montant dépasse tout ce qui reste à payer sur l'année (${argent(totalAnnee)}).` : ''}</div>`;
+  }
+  f.querySelector('#montant').addEventListener('input', repartir);
+
   // Reste du reliquat proposé (reste actuel − montant donné), modifiable à la main
   let resteTouche = false;
   function resteReliquat() {

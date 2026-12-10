@@ -246,7 +246,10 @@ function dessinerRecu(doc, p, numero, lignes, reliquat) {
     const pas = lignes.length > 8 ? 15 : 18; // lignes resserrées quand l'année entière est payée d'un coup
     for (const li of lignes) {
       const objet = objetPaiement(li.type, li.mois, li.remarque);
-      const libelle = objet + (li.annule ? ' (annulé)' : '');
+      // Mois en retard ou payé d'avance, par rapport au mois du paiement
+      const moisPaie = String(li.date_paiement).slice(0, 7) + '-01';
+      const quand = li.type !== 'mensualite' || !li.mois ? '' : li.mois < moisPaie ? ' (arriéré)' : li.mois > moisPaie ? ' (avance)' : '';
+      const libelle = objet + quand + (li.annule ? ' (annulé)' : '');
       doc.fillColor(li.annule ? COULEURS.gris : COULEURS.texte).font('Helvetica').fontSize(9.5);
       const hauteur = doc.heightOfString(texteImprimable(libelle), { width: largeur - 120 });
       doc.text(libelle, l + 8, y, { width: largeur - 120 })
