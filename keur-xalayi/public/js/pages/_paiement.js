@@ -1,6 +1,6 @@
 // Fenêtre d'encaissement d'un paiement (partagée par la fiche élève,
 // la page Paiements et la page Impayés), puis reçu PDF / WhatsApp.
-import { get, post, e, champ, options, formulaire, modale, argent, nomMois, aujourdhui, MODES, modesDuPays, toast, erreur, ouvrir, imprimer, resultatEnvoi } from '../ui.js';
+import { get, post, e, champ, options, formulaire, modale, argent, nomMois, aujourdhui, MODES, modesDuPays, toast, erreur, ouvrir, imprimer, resultatEnvoi, texteFormule } from '../ui.js';
 
 /**
  * @param {number} eleveId
@@ -17,19 +17,27 @@ export async function encaisser(eleveId, apres, moisPreselection = []) {
 
   const contenu = `
     <div class="alerte info"><div><b>${e(fiche.eleve.prenom)} ${e(fiche.eleve.nom)}</b> — ${e(fiche.inscription.classe)}<br>
-      Mensualité : ${argent(fiche.inscription.mensualite - fiche.inscription.reduction)}${fiche.inscription.reduction > 0 ? ` (réduction ${argent(fiche.inscription.reduction)} : ${e(fiche.inscription.reduction_motif)})` : ''}
+      Mensualité : ${e(texteFormule(fiche.inscription))}${fiche.inscription.reduction > 0 ? ` (réduction ${argent(fiche.inscription.reduction)} : ${e(fiche.inscription.reduction_motif)})` : ''}
       · Reste dû à ce jour : <b>${argent(solde.totalReste)}</b></div></div>
     ${champ('Type de paiement', `<select name="type" id="type">${options([
     ['mensualite', 'Mensualité'],
-    ['inscription', `Frais d'inscription (reste ${argent(solde.inscriptionFrais.reste)})`],
-    // Reliquat, fournitures, uniforme : proposés seulement s'il reste quelque chose à payer
-    ...Object.entries(solde.annexes || {}).filter(([, a]) => a.reste > 0).map(([t, a]) => [t, `${a.libelle} (reste ${argent(a.reste)})`]),
+    // Frais d'inscription : seulement s'il en reste à payer (pas s'ils sont réglés, même hors application)
+    ...(solde.inscriptionFrais.reste > 0 ? [['inscription', `Frais d'inscription (reste ${argent(solde.inscriptionFrais.reste)})`]] : []),
+    // Reliquat : toujours proposé (montant donné et reste saisis à la main)
+    ['reliquat', solde.annexes && solde.annexes.reliquat && solde.annexes.reliquat.reste > 0 ? `Reliquat (reste ${argent(solde.annexes.reliquat.reste)})` : 'Reliquat'],
+    // Fournitures, uniforme, blouson : proposés seulement s'il reste quelque chose à payer
+    ...Object.entries(solde.annexes || {}).filter(([t, a]) => t !== 'reliquat' && a.reste > 0).map(([t, a]) => [t, `${a.libelle} (reste ${argent(a.reste)})`]),
     ['autre', 'Autre (cantine, sortie…)'],
   ], 'mensualite')}</select>`)}
     <div id="zone-mois">${champ('Mois payé(s)', `<div class="grille g3" style="gap:.2rem .8rem">${moisDispo.map((m) => `
       <label class="case petit"><input type="checkbox" name="mois" data-multiple value="${m.mois}" data-reste="${m.reste}" ${presel.includes(m.mois) ? 'checked' : ''} ${m.reste <= 0 ? 'disabled' : ''}>
       ${e(nomMois(m.mois))} ${m.reste <= 0 ? '✔' : m.verse > 0 ? `<span class="muted">(reste ${argent(m.reste)})</span>` : ''}</label>`).join('')}</div>`, { aide: 'Cochez un ou plusieurs mois : le montant est réparti automatiquement.' })}</div>
     <div id="zone-objet" class="cache">${champ('Objet', '<input name="remarque" placeholder="Ex. tenue scolaire">')}</div>
+    <div id="zone-reliquat" class="cache alerte info" style="display:block">
+      <b>Reliquat</b> : tapez dans « Montant » ce que le parent donne aujourd'hui, et ici ce qu'il lui restera à payer.
+      Les deux figureront sur le reçu.
+      ${champ('Reste à payer après ce paiement', '<input type="number" name="reliquat_reste" id="reliquat-reste" min="0" step="any" inputmode="decimal" placeholder="0 si tout est payé">')}
+    </div>
     <div class="grille g2">
       ${champ('Montant', '<input type="number" name="montant" id="montant" min="1" step="any" required inputmode="decimal">', { requis: true })}
       ${champ('Date', `<input type="date" name="date_paiement" value="${aujourdhui()}" max="${aujourdhui()}">`)}
@@ -51,13 +59,26 @@ export async function encaisser(eleveId, apres, moisPreselection = []) {
     const type = f.querySelector('#type').value;
     m.el.querySelector('#zone-mois').classList.toggle('cache', type !== 'mensualite');
     m.el.querySelector('#zone-objet').classList.toggle('cache', type !== 'autre');
+    m.el.querySelector('#zone-reliquat').classList.toggle('cache', type !== 'reliquat');
+    f.querySelector('#reliquat-reste').disabled = type !== 'reliquat'; // pas envoyé pour un autre type
     if (type === 'mensualite') {
       const total = [...f.querySelectorAll('input[name=mois]:checked')].reduce((s, c) => s + Number(c.dataset.reste), 0);
       f.querySelector('#montant').value = total || '';
     } else if (type === 'inscription') f.querySelector('#montant').value = solde.inscriptionFrais.reste || '';
+    else if (type === 'reliquat') { f.querySelector('#montant').value = ''; resteReliquat(); }
     else if (solde.annexes && solde.annexes[type]) f.querySelector('#montant').value = solde.annexes[type].reste || '';
     else f.querySelector('#montant').value = '';
   };
+  // Reste du reliquat proposé (reste actuel − montant donné), modifiable à la main
+  let resteTouche = false;
+  function resteReliquat() {
+    if (resteTouche || f.querySelector('#type').value !== 'reliquat') return;
+    const actuel = solde.annexes && solde.annexes.reliquat ? solde.annexes.reliquat.reste : 0;
+    const donne = Number(f.querySelector('#montant').value || 0);
+    f.querySelector('#reliquat-reste').value = actuel ? Math.max(0, actuel - donne) : '';
+  }
+  f.querySelector('#montant').addEventListener('input', resteReliquat);
+  f.querySelector('#reliquat-reste').addEventListener('input', () => { resteTouche = true; });
   f.querySelector('#type').onchange = calc;
   f.querySelectorAll('input[name=mois]').forEach((c) => { c.onchange = calc; });
   calc();

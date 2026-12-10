@@ -54,13 +54,13 @@ export async function afficher(el, params) {
         { titre: 'Classe', rendu: (x) => e(x.classe) },
         { titre: 'Inscrit le', rendu: (x) => dateFr(x.date_inscription) },
         { titre: 'Frais d\'inscription', classe: 'num', rendu: (x) => {
-          const reste = Math.max(0, x.frais_inscription - x.verse_inscription);
+          const reste = x.inscription_reglee ? 0 : Math.max(0, x.frais_inscription - x.verse_inscription);
           return `${argent(x.frais_inscription)}<div class="petit ${reste ? '' : 'muted'}">${reste ? `<span style="color:var(--danger)">reste ${argent(reste)}</span>` : 'réglés ✔'}</div>`;
         } },
         { titre: '', rendu: (x) => `<div class="ligne" style="flex-wrap:nowrap;gap:.3rem">
             <button class="btn petit clair" data-fact="${x.id}" title="Imprimer la facture d'inscription">🧾</button>
             <button class="btn petit vert" data-wa="${x.id}" title="Envoyer la facture d'inscription par WhatsApp">📲</button>
-            ${x.frais_inscription - x.verse_inscription > 0 ? `<button class="btn petit" data-payer="${x.id}" style="white-space:nowrap">💰 Encaisser</button>` : ''}</div>` },
+            ${!x.inscription_reglee && x.frais_inscription - x.verse_inscription > 0 ? `<button class="btn petit" data-payer="${x.id}" style="white-space:nowrap">💰 Encaisser</button>` : ''}</div>` },
       ], d.nouveaux, { vide: 'Aucune nouvelle inscription sur cette période.' });
       zN.querySelectorAll('[data-fact]').forEach((b) => { b.onclick = () => imprimer(`/eleves/${b.dataset.fact}/facture-inscription.pdf`); });
       zN.querySelectorAll('[data-wa]').forEach((b) => { b.onclick = () => envoyerFactureInscription(b.dataset.wa); });

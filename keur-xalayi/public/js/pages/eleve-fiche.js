@@ -73,8 +73,8 @@ export async function afficher(el, { id, nouveau, payer }) {
           <div class="kpi" style="--couleur:var(--danger)"><div class="lib">Reste dû à ce jour</div><div class="val">${argent(s.totalReste)}</div></div>
           <div class="kpi" style="--couleur:var(--secondaire)"><div class="lib">Mensualité${insc.formule === 'etalement' ? ' — étalement' : ''}</div><div class="val">${montantMensuel(insc)}</div>
             <div class="det">${e(texteFormule(insc))}${insc.reduction > 0 ? ` · réduction de ${argent(insc.reduction)} — ${e(insc.reduction_motif)}` : ''}</div></div>
-          <div class="kpi" style="--couleur:var(--primaire)"><div class="lib">Frais d'inscription</div><div class="val">${argent(s.inscriptionFrais.verse)} / ${argent(s.inscriptionFrais.du)}</div>
-            <div class="det">${s.inscriptionFrais.reste > 0 ? `Reste ${argent(s.inscriptionFrais.reste)}` : 'Réglés ✔'}</div></div>
+          <div class="kpi" style="--couleur:var(--primaire)"><div class="lib">Frais d'inscription</div><div class="val">${s.inscriptionFrais.reglee ? argent(s.inscriptionFrais.du) : `${argent(s.inscriptionFrais.verse)} / ${argent(s.inscriptionFrais.du)}`}</div>
+            <div class="det">${s.inscriptionFrais.reglee ? 'Réglés ✔ (hors application)' : s.inscriptionFrais.reste > 0 ? `Reste ${argent(s.inscriptionFrais.reste)}` : 'Réglés ✔'}</div></div>
           ${Object.values(s.annexes || {}).filter((a) => a.du > 0).map((a) => `<div class="kpi" style="--couleur:var(--accent)"><div class="lib">${e(a.libelle)}</div>
             <div class="val">${argent(a.verse)} / ${argent(a.du)}</div><div class="det">${a.reste > 0 ? `Reste ${argent(a.reste)}` : 'Réglé ✔'}</div></div>`).join('')}
         </div>

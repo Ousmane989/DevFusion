@@ -523,3 +523,7 @@ AS $$
                  mod(p.etalement_fin + 3, 12) AS ofin, mod(p.dernier_mois_paye + 3, 12) AS odp
             FROM parametres p WHERE p.id = 1) x
 $$;
+
+-- ---------- Frais d'inscription réglés hors de l'application (cahier, avant sa mise en service) ----------
+-- Ils ne sont plus dus, sans être comptés dans l'argent encaissé ni avoir de reçu.
+ALTER TABLE inscriptions ADD COLUMN IF NOT EXISTS inscription_reglee BOOLEAN NOT NULL DEFAULT FALSE;

@@ -221,12 +221,12 @@ async function restesAPayer({ classeId } = {}) {
   const ids = [...parInsc.keys()];
   const annexes = await fraisAnnexes(ids);
   const insc = await query(
-    `SELECT i.id, i.frais_inscription AS du,
+    `SELECT i.id, i.frais_inscription AS du, i.inscription_reglee,
             COALESCE(SUM(p.montant) FILTER (WHERE p.type = 'inscription' AND NOT p.annule), 0) AS verse
        FROM inscriptions i LEFT JOIN paiements p ON p.inscription_id = i.id WHERE i.id = ANY($1) GROUP BY i.id`, [ids]);
   for (const x of insc) {
     const r = parInsc.get(x.id);
-    if (x.du - x.verse > 0) r.autres.push({ type: 'inscription', libelle: 'Frais d\'inscription', du: x.du, verse: x.verse, reste: x.du - x.verse });
+    if (!x.inscription_reglee && x.du - x.verse > 0) r.autres.push({ type: 'inscription', libelle: 'Frais d\'inscription', du: x.du, verse: x.verse, reste: x.du - x.verse });
   }
   for (const [id, a] of annexes) {
     for (const [type, v] of Object.entries(a)) if (v.reste > 0) parInsc.get(id).autres.push({ type, ...v });
@@ -286,7 +286,8 @@ async function soldeInscription(inscriptionId) {
   const annexes = await fraisAnnexes([insc.id]);
   return {
     inscription: insc, mois, totalReste,
-    inscriptionFrais: { du: insc.frais_inscription, verse: insFrais.verse, reste: Math.max(0, insc.frais_inscription - insFrais.verse) },
+    inscriptionFrais: { du: insc.frais_inscription, verse: insFrais.verse, reglee: insc.inscription_reglee,
+      reste: insc.inscription_reglee ? 0 : Math.max(0, insc.frais_inscription - insFrais.verse) },
     annexes: annexes.get(insc.id) || {}, // { reliquat: { du, verse, reste }, fournitures: …, uniforme: … }
   };
 }

@@ -139,7 +139,21 @@ router.post('/', ah(async (req, res) => {
       }
       if (restant > 0) throw new HttpError(400, 'Le montant dépasse le total dû pour les mois choisis.');
     } else {
-      if (FRAIS_ANNEXES[type]) {
+      if (type === 'reliquat' && vide(req.body.reliquat_reste) !== null) {
+        const reste = Number(req.body.reliquat_reste);
+        if (!Number.isFinite(reste) || reste < 0 || reste > 1e9) throw new HttpError(400, 'Reste du reliquat invalide.');
+        const deja = await c.one(
+          `SELECT COALESCE(SUM(montant),0) AS v FROM paiements WHERE inscription_id = $1 AND type = 'reliquat' AND NOT annule`, [insc.id]);
+        const nouveau = (centimes(deja.v) + centimes(total) + centimes(reste)) / 100;
+        if (centimes(nouveau) !== centimes(insc.reliquat)) {
+          await c.query('UPDATE inscriptions SET reliquat = $1 WHERE id = $2', [nouveau, insc.id]);
+          await c.query('INSERT INTO modifications_eleves (eleve_id, utilisateur_id, changements, motif) VALUES ($1,$2,$3,$4)',
+            [insc.eleve_id, req.user.id, JSON.stringify([{ champ: 'Reliquat', avant: insc.reliquat, apres: nouveau }]),
+              `Reliquat saisi à l'encaissement : ${montant(total)} donné, reste ${montant(reste)}`]);
+        }
+      }
+      const resteSaisi = type === 'reliquat' && vide(req.body.reliquat_reste) !== null; // reliquat ajusté juste au-dessus
+      if (FRAIS_ANNEXES[type] && !resteSaisi) {
         // Reliquat, fournitures, uniforme : pas plus que ce qui reste dû.
         const a = (await finance.fraisAnnexes([insc.id])).get(insc.id)[type];
         if (centimes(total) > centimes(a.reste)) {

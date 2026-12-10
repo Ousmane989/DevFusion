@@ -201,6 +201,35 @@ test('formules de paiement : étalement (déc. → mai) ou sans étalement (jusq
   await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { formule: 'normale' } });
 });
 
+test('inscription réglée hors application, puis reliquat saisi à la main (donné + reste) et figurant sur le reçu', async () => {
+  // Frais d'inscription marqués « réglés » : plus dus, sans paiement ajouté
+  const avantPaie = (await appel('dir', '/api/paiements')).donnees.paiements.length;
+  let r = await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { inscription_reglee: true } });
+  assert.strictEqual(r.statut, 200, JSON.stringify(r.donnees));
+  let f = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  assert.strictEqual(f.solde.inscriptionFrais.reste, 0);
+  assert.strictEqual(f.solde.inscriptionFrais.reglee, true);
+  assert.strictEqual((await appel('dir', '/api/paiements')).donnees.paiements.length, avantPaie, 'aucun paiement ajouté');
+  const restes = (await appel('dir', '/api/paiements/restes')).donnees.liste.find((x) => x.eleve_id === eleveId);
+  assert.ok(!restes || !restes.autres.some((a) => a.type === 'inscription'));
+  // Reliquat : le parent donne 3 000, il restera 4 000 => reliquat = déjà versé + 3 000 + 4 000
+  const deja = f.solde.annexes.reliquat.verse;
+  const reliquat0 = f.solde.annexes.reliquat.du;
+  const p = await appel('dir', '/api/paiements', { methode: 'POST', corps: { inscription_id: f.inscription.id, type: 'reliquat', montant: 3000, reliquat_reste: 4000, mode: 'especes' } });
+  assert.strictEqual(p.statut, 201, JSON.stringify(p.donnees));
+  f = (await appel('dir', `/api/eleves/${eleveId}`)).donnees;
+  assert.deepStrictEqual([f.solde.annexes.reliquat.du, f.solde.annexes.reliquat.verse, f.solde.annexes.reliquat.reste], [deja + 7000, deja + 3000, 4000]);
+  const h = (await appel('dir', `/api/eleves/${eleveId}/modifications`)).donnees;
+  assert.ok(h[0].changements.some((c) => c.champ === 'Reliquat'), JSON.stringify(h[0]));
+  // Le reçu indique le reliquat restant
+  const buf = (await appel('dir', `/api/paiements/recu/${p.donnees.numero_recu}.pdf`)).donnees;
+  assert.strictEqual(buf.subarray(0, 4).toString(), '%PDF');
+  // Nettoyage : paiement annulé, reliquat et inscription remis comme avant
+  const paie = (await appel('dir', `/api/paiements?q=${p.donnees.numero_recu}`)).donnees.paiements[0];
+  await appel('dir', `/api/paiements/${paie.id}/annuler`, { methode: 'POST', corps: { motif: 'test' } });
+  await appel('dir', `/api/eleves/${eleveId}`, { methode: 'PUT', corps: { inscription_reglee: false, reliquat: reliquat0 } });
+});
+
 test('reliquats : avances (mois payés en partie), reliquat et autres frais, total par élève', async () => {
   const d = (await appel('dir', '/api/paiements/restes')).donnees;
   assert.ok(d.liste.length > 0);

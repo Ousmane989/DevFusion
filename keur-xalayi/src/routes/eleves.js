@@ -95,7 +95,7 @@ function masquerTarifs(ligne) { TARIFS.forEach((k) => delete ligne[k]); return l
 router.get('/inscriptions/resume', gestion, ah(async (req, res) => {
   const jours = Math.min(366, Math.max(1, Number(req.query.jours) || 30));
   const champs = `e.id, e.matricule, e.nom, e.prenom, e.sexe, e.whatsapp, e.created_at, c.nom AS classe, i.id AS inscription_id,
-            i.date_inscription, i.frais_inscription, i.mensualite, i.reduction,
+            i.date_inscription, i.frais_inscription, i.mensualite, i.reduction, i.inscription_reglee,
             COALESCE(NULLIF(concat_ws(' / ', NULLIF(trim(e.pere_nom),''), NULLIF(trim(e.mere_nom),''), NULLIF(trim(e.tuteur_nom),'')), ''), '—') AS parents,
             COALESCE(SUM(p.montant) FILTER (WHERE NOT p.annule), 0) AS verse,
             COALESCE(SUM(p.montant) FILTER (WHERE NOT p.annule AND p.type = 'inscription'), 0) AS verse_inscription,
@@ -206,7 +206,7 @@ router.get('/:id/facture-inscription.pdf', gestion, ah(async (req, res) => {
 // ---- Envoyer la facture d'inscription au parent par WhatsApp ----
 router.post('/:id/facture-inscription/whatsapp', gestion, ah(async (req, res) => {
   const e = await one(
-    `SELECT e.id, e.nom, e.prenom, e.whatsapp, c.nom AS classe, i.frais_inscription,
+    `SELECT e.id, e.nom, e.prenom, e.whatsapp, c.nom AS classe, i.frais_inscription, i.inscription_reglee,
             COALESCE(NULLIF(e.tuteur_nom,''), NULLIF(e.pere_nom,''), NULLIF(e.mere_nom,''), 'Parent') AS parent,
             (SELECT COALESCE(SUM(p.montant),0) FROM paiements p WHERE p.inscription_id = i.id AND p.type = 'inscription' AND NOT p.annule) AS verse
        FROM eleves e JOIN inscriptions i ON i.eleve_id = e.id JOIN annees_scolaires a ON a.id = i.annee_id JOIN classes c ON c.id = i.classe_id
@@ -214,7 +214,7 @@ router.post('/:id/facture-inscription/whatsapp', gestion, ah(async (req, res) =>
   if (!e) throw new HttpError(404, 'Aucune inscription pour cet élève.');
   if (!e.whatsapp) throw new HttpError(400, 'Le numéro WhatsApp du parent n\'est pas renseigné : complétez-le sur la fiche de l\'élève.');
   const p = await one('SELECT nom_ecole, devise FROM parametres WHERE id = 1');
-  const reste = Math.max(0, e.frais_inscription - e.verse);
+  const reste = e.inscription_reglee ? 0 : Math.max(0, e.frais_inscription - e.verse);
   const texte = remplir(reste > 0
     ? 'Bonjour {nom_parent}, voici la facture d\'inscription de {nom_eleve} ({classe}). Reste à payer : {montant}. Merci ! École {ecole}.'
     : 'Bonjour {nom_parent}, voici la facture d\'inscription de {nom_eleve} ({classe}) : les frais d\'inscription sont réglés. Merci ! École {ecole}.',
@@ -248,6 +248,9 @@ router.post('/', gestion, ah(async (req, res) => {
                                  fournitures, uniforme, blouson, reliquat, formule, mensualite_etalement)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
       [eleve.id, cl.annee_id, cl.id, dateInsc, m.frais, m.mens, m.red, m.motif, m.fourn, m.unif, m.blous, m.reliquat, m.formule, m.menset]);
+    if (req.body.inscription_reglee === true || req.body.inscription_reglee === 'true') {
+      await c.query('UPDATE inscriptions SET inscription_reglee = TRUE WHERE id = $1', [insc.id]);
+    }
     return { ...eleve, inscription_id: insc.id };
   });
   res.status(201).json(r);
@@ -261,7 +264,7 @@ const LIBELLES = {
   remarques: 'Remarques', classe: 'Classe', date_inscription: 'Date d\'inscription', frais_inscription: 'Frais d\'inscription',
   mensualite: 'Mensualité', reduction: 'Réduction', reduction_motif: 'Motif de la réduction', fournitures: 'Fournitures',
   uniforme: 'Uniforme', blouson: 'Blouson', reliquat: 'Reliquat', cas_social: 'Cas social', cas_social_note: 'Note cas social',
-  formule: 'Formule de paiement', mensualite_etalement: 'Mensualité étalée',
+  formule: 'Formule de paiement', mensualite_etalement: 'Mensualité étalée', inscription_reglee: 'Inscription réglée hors application',
 };
 const lisible = (v) => (typeof v === 'boolean' ? (v ? 'Oui' : 'Non') : v === 'etalement' ? 'Étalement' : v === 'normale' ? 'Sans étalement' : v);
 const pareil = (a, b) => String(a ?? '') === String(b ?? '') || (a !== null && b !== null && a !== '' && b !== '' && Number(a) === Number(b));
@@ -283,6 +286,9 @@ router.put('/:id', gestion, ah(async (req, res) => {
     }
     const insc = await c.one(
       `SELECT i.* FROM inscriptions i JOIN annees_scolaires a ON a.id = i.annee_id WHERE i.eleve_id = $1 AND a.active`, [req.params.id]);
+    if (insc && req.body.inscription_reglee !== undefined) {
+      await c.query('UPDATE inscriptions SET inscription_reglee = $1 WHERE id = $2', [req.body.inscription_reglee === true || req.body.inscription_reglee === 'true', insc.id]);
+    }
     const champsInsc = ['classe_id', 'mensualite', 'reduction', 'frais_inscription', 'fournitures', 'uniforme', 'blouson', 'reliquat', 'formule', 'mensualite_etalement'];
     if (insc && champsInsc.some((k) => req.body[k] !== undefined)) {
       const cl = await tarifClasse(c, req.body.classe_id || insc.classe_id);
@@ -325,7 +331,7 @@ router.put('/:id', gestion, ah(async (req, res) => {
     if (avantEleve.statut === 'en_attente' && apresEleve.statut === 'actif') changements.push({ champ: 'Inscription', avant: 'En attente', apres: 'Finalisée' });
     if (avantEleve.photo !== apresEleve.photo) changements.push({ champ: 'Photo', avant: avantEleve.photo ? 'oui' : 'non', apres: apresEleve.photo ? 'nouvelle' : 'retirée' });
     if (avantInsc && apresInsc) {
-      for (const k of ['classe', 'date_inscription', 'frais_inscription', 'mensualite', 'formule', 'mensualite_etalement', 'reduction', 'reduction_motif', 'fournitures', 'uniforme', 'blouson', 'reliquat']) {
+      for (const k of ['classe', 'date_inscription', 'frais_inscription', 'inscription_reglee', 'mensualite', 'formule', 'mensualite_etalement', 'reduction', 'reduction_motif', 'fournitures', 'uniforme', 'blouson', 'reliquat']) {
         if (!pareil(avantInsc[k], apresInsc[k])) changements.push({ champ: LIBELLES[k], avant: lisible(avantInsc[k]), apres: lisible(apresInsc[k]) });
       }
     }

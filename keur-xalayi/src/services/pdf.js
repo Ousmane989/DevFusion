@@ -268,7 +268,7 @@ function dessinerRecu(doc, p, numero, lignes, reliquat) {
       doc.fillColor(reliquat.reste > 0 ? '#A87600' : COULEURS.primaire).font('Helvetica-Bold').fontSize(9.5)
         .text(reliquat.reste > 0 ? `RELIQUAT RESTANT À PAYER : ${montant(reliquat.reste, p.devise)}` : 'RELIQUAT ENTIÈREMENT RÉGLÉ', l + 10, yR + 6, { width: largeur - 20, lineBreak: false });
       doc.fillColor(COULEURS.texte).font('Helvetica').fontSize(8.5)
-        .text(`Reliquat d'une année précédente : ${montant(reliquat.du, p.devise)}  ·  déjà versé : ${montant(reliquat.verse, p.devise)}  (au ${dateFr(new Date().toISOString())})`,
+        .text(`Reliquat total : ${montant(reliquat.du, p.devise)}  ·  déjà versé : ${montant(reliquat.verse, p.devise)}  (au ${dateFr(new Date().toISOString())})`,
           l + 10, yR + 20, { width: largeur - 20, lineBreak: false, ellipsis: true });
       doc.y = yR + 40;
     }
@@ -310,7 +310,8 @@ async function factureInscription(inscriptionId) {
   if (!insc) return null;
   const numero = numeroFacture(insc);
   const total = insc.frais_inscription;
-  const verse = Math.min(insc.verse, total);
+  // Réglés hors de l'application (cahier) : comptés comme versés
+  const verse = insc.inscription_reglee ? total : Math.min(insc.verse, total);
   const reste = Math.max(0, total - verse);
   const devise = p.devise === 'FCFA' ? 'francs CFA' : 'ouguiyas';
 

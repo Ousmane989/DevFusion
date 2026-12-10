@@ -56,7 +56,8 @@ router.get('/', ah(async (req, res) => {
          FROM inscriptions i JOIN eleves e ON e.id = i.eleve_id
          CROSS JOIN LATERAL (SELECT COALESCE(SUM(montant),0) AS verse FROM paiements p
                               WHERE p.inscription_id = i.id AND p.type = 'inscription' AND NOT p.annule) v
-        WHERE i.annee_id = $1 AND e.statut = 'actif' AND i.decision <> 'parti'`, [annee.id]);
+        WHERE i.annee_id = $1 AND e.statut = 'actif' AND i.decision <> 'parti'
+          AND NOT i.inscription_reglee`, [annee.id]); // réglées hors application : ni attendues, ni à régler
     const insMois = await one(
       `SELECT COALESCE(SUM(montant),0) AS total FROM paiements
         WHERE NOT annule AND type = 'inscription' AND date_trunc('month', date_paiement)::date = $1`, [mois]);

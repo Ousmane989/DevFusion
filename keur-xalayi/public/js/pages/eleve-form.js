@@ -57,7 +57,8 @@ export async function afficher(el, { id, attente, finaliser }) {
         ${!id || insc ? `<div class="grille g3">
           ${champ('Classe', `<select name="classe_id" id="classe" required>${options(classes.map((c) => [c.id, c.nom]), insc ? insc.classe_id : '', { vide: '— Choisir —' })}</select>`, { requis: true })}
           ${champ('Date d\'inscription', `<input type="date" name="date_inscription" value="${e(insc ? insc.date_inscription : aujourdhui())}">`)}
-          <div></div>
+          <div><label class="case" style="margin-top:1.6rem"><input type="checkbox" name="inscription_reglee" ${insc && insc.inscription_reglee ? 'checked' : ''}>
+            Frais d'inscription déjà réglés (hors de l'application)</label></div>
           ${champ('Frais d\'inscription', `<input type="number" min="0" step="any" name="frais_inscription" id="frais" value="${insc ? insc.frais_inscription : ''}">`, { aide: 'Rempli automatiquement selon la classe, modifiable.' })}
           ${champ('Mensualité', `<input type="number" min="0" step="any" name="mensualite" id="mens" value="${insc ? insc.mensualite : ''}">`, { aide: 'Montant mensuel normal.' })}
           ${champ('Formule de paiement', `<select name="formule" id="formule">${options([['etalement', 'Étalement'], ['normale', 'Sans étalement']], insc ? insc.formule : 'etalement')}</select>`, { aide: '<span id="texte-formule"></span>' })}
