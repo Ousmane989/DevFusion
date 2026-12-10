@@ -1,7 +1,7 @@
 // Reliquats : tous les élèves qui ont encore un reste à payer — mois payés en partie
 // (avances) ou pas payés, reliquat des années précédentes, fournitures, uniforme,
 // blouson, frais d'inscription — avec le détail et le total de chacun.
-import { get, e, qs, options, argent, nomMois, tableau, boutonsExport, activerExports, erreur, kpi, moisCourant } from '../ui.js';
+import { get, e, qs, options, argent, tableau, boutonsExport, activerExports, erreur, kpi, moisCourant } from '../ui.js';
 import { encaisser } from './_paiement.js';
 import { modifierFacture, envoyerFactures } from '../facture-edition.js';
 
@@ -28,11 +28,6 @@ export async function afficher(el, params) {
   exp.innerHTML = boutonsExport('restes');
   activerExports(exp, lire);
 
-  const ligneMois = (m) => `<div>${e(nomMois(m.mois))} : <b>${argent(m.reste)}</b>
-    ${m.verse > 0 ? `<span class="badge info" title="Avance déjà versée">avance ${argent(m.verse)}</span>` : ''}</div>`;
-  const ligneAutre = (a) => `<div>${e(a.libelle)} : <b>${argent(a.reste)}</b>
-    ${a.verse > 0 ? `<span class="petit muted">(déjà versé ${argent(a.verse)})</span>` : ''}</div>`;
-
   const charger = async () => {
     try {
       const d = await get('/paiements/restes' + qs(lire()));
@@ -51,7 +46,8 @@ export async function afficher(el, params) {
       zone.innerHTML = tableau([
         { titre: 'Élève', rendu: (x) => `<div style="min-width:170px"><a href="#/eleves/${x.eleve_id}"><b>${e(x.prenom)} ${e(x.nom)}</b></a><div class="petit muted">${e(x.classe)} · ${e(x.parents || '—')}</div>
           <div class="petit muted">${x.whatsapp ? e(x.whatsapp) : 'N° à compléter'}</div></div>` },
-        { titre: 'Ce qui reste à payer', rendu: (x) => x.mois.map(ligneMois).join('') + x.autres.map(ligneAutre).join('') },
+        { titre: 'Ce qui reste à payer, et pourquoi', rendu: (x) => `<ul style="margin:0;padding-left:1.1rem">${x.details.map((d) => `<li style="margin:.1rem 0">
+            <b style="white-space:nowrap">${argent(d.montant)}</b> — ${e(d.libelle)} : <span class="muted">${e(d.motif)}</span></li>`).join('')}</ul>` },
         { titre: 'Reste à payer', classe: 'num', rendu: (x) => `<b style="color:var(--danger);white-space:nowrap">${argent(x.total)}</b>` },
         { titre: '', rendu: (x) => `<div style="display:flex;flex-direction:column;gap:.3rem;align-items:stretch">
             <button class="btn petit" data-payer="${x.eleve_id}" style="white-space:nowrap">💰 Encaisser</button>

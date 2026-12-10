@@ -243,9 +243,25 @@ async function restesAPayer({ classeId } = {}) {
   return [...parInsc.values()].map((r) => {
     const totalMois = r.mois.reduce((t, x) => t + x.reste, 0);
     const totalAutres = r.autres.reduce((t, x) => t + x.reste, 0);
-    return { ...r, total_mois: totalMois, total_autres: totalAutres, total: totalMois + totalAutres,
+    // Chaque somme restante avec son motif, en clair
+    const details = [
+      ...r.mois.map((m) => ({ montant: m.reste, libelle: `Mensualité ${deMois(m.mois)}`, motif: motifReste(m, 'payée') })),
+      ...r.autres.map((a) => ({
+        montant: a.reste,
+        libelle: a.type === 'reliquat' ? 'Reliquat' : a.libelle,
+        motif: a.type === 'reliquat'
+          ? `reste d'une année précédente${a.verse > 0 ? `, après ${montant(a.verse)} déjà versés` : ', pas encore payé'}`
+          : motifReste(a, a.type === 'inscription' ? 'payés' : 'payé(e)s'),
+      })),
+    ];
+    return { ...r, details, total_mois: totalMois, total_autres: totalAutres, total: totalMois + totalAutres,
       avances: r.mois.filter((x) => x.verse > 0).length, reliquat: (r.autres.find((x) => x.type === 'reliquat') || {}).reste || 0 };
   }).filter((r) => r.total > 0).sort((a, b) => b.total - a.total || a.ordre - b.ordre || a.nom.localeCompare(b.nom));
+}
+
+/** Motif d'un reste : « pas encore payée » ou « reste après une avance de X (sur Y) ». */
+function motifReste(x, accord) {
+  return x.verse > 0 ? `reste après une avance de ${montant(x.verse)} (sur ${montant(x.du)})` : `pas encore ${accord}`;
 }
 
 /** Impayés (reste > 0) pour un mois, ou pour tous les mois échus si mois est vide. */

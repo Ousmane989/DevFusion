@@ -141,8 +141,7 @@ const LISTES = {
     const lignes = await finance.restesAPayer({ classeId: req.query.classe_id || undefined });
     lignes.forEach((l, k) => {
       l.n = k + 1; l.eleve = `${l.prenom} ${l.nom}`;
-      l.detail_mois = l.mois.map((m) => `${nomMois(m.mois)} : ${montant(m.reste, p.devise)}${m.verse > 0 ? ` (avance ${montant(m.verse, p.devise)})` : ''}`).join(' ; ');
-      l.detail_autres = l.autres.map((a) => `${a.libelle} : ${montant(a.reste, p.devise)}`).join(' ; ');
+      l.detail = l.details.map((d) => `${montant(d.montant, p.devise)} — ${d.libelle} : ${d.motif}`).join('\n');
     });
     return {
       titre: 'Reliquats — restes à payer',
@@ -151,8 +150,7 @@ const LISTES = {
       total: `Total des restes à payer : ${montant(lignes.reduce((t, x) => t + x.total, 0), p.devise)}`,
       colonnes: [
         { titre: 'N°', cle: 'n', largeur: 0.4 }, { titre: 'Élève', cle: 'eleve', largeur: 1.6 }, { titre: 'Classe', cle: 'classe', largeur: 0.8 },
-        { titre: 'WhatsApp', cle: 'whatsapp', largeur: 1.1 }, { titre: 'Mensualités', cle: 'detail_mois', largeur: 2.6 },
-        { titre: 'Reliquat et autres frais', cle: 'detail_autres', largeur: 2 },
+        { titre: 'WhatsApp', cle: 'whatsapp', largeur: 1.1 }, { titre: 'Ce qui reste à payer, et pourquoi', cle: 'detail', largeur: 4.6 },
         { titre: 'Total à payer', cle: 'total', format: 'montant', largeur: 1, align: 'right' },
       ],
       lignes,
