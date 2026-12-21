@@ -82,8 +82,11 @@
   async function keepAwake() {
     try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (_) { /* refusé ou non pris en charge */ }
   }
+  // Le bandeau reste masqué quand le partage fonctionne ; il n'apparaît
+  // qu'en cas de problème (localisation refusée ou coupée).
   function geoState(ok, text) {
     geoBox.classList.toggle('ok', ok);
+    geoBox.classList.toggle('hidden', ok);
     geoText.innerHTML = text;
   }
   function sendPos(p) {
