@@ -9,6 +9,7 @@
   },
   "fee_per_item": 150,
   "courier_per_item": 100,
+  "city_pricing": { "base": 100, "base_km": 3, "per_km": 20, "road_factor": 1.3, "max_km": 60 },
   "site_url": "https://karat-logistique.netlify.app/livreur",
   "zones": [
     { "name": "Tevragh Zeina", "region": "Nouakchott", "kind": "commune", "delay": "Moins de 2 h" },

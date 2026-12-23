@@ -98,7 +98,8 @@
       '<a class="btn btn-ghost" href="tel:+' + esc(o.recipient_phone) + '">Appeler</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/' + esc(o.recipient_phone) + '">WhatsApp</a>' +
       '<a class="btn btn-ghost" target="_blank" href="/livreur/suivi?code=' + encodeURIComponent(o.code) + '">Page de suivi</a></div></form>' +
       '<dl class="kv" style="margin-top:22px"><dt>Expéditeur</dt><dd>' + esc(o.partner_name || o.sender_name || '—') + (o.sender_phone ? ' · ' + esc(phoneFmt(o.sender_phone)) : '') + '</dd>' +
-      '<dt>Enlèvement</dt><dd>' + esc(o.pickup_address || '—') + '</dd><dt>Colis</dt><dd>' + esc(o.description || '—') + (o.stock_id ? ' (stock × ' + o.stock_qty + ')' : '') + '</dd>' +
+      '<dt>Enlèvement</dt><dd>' + esc(o.pickup_address || '—') + (o.pickup_lat != null ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + o.pickup_lat + ',' + o.pickup_lng + '">carte</a>' : '') + '</dd>' +
+      (o.distance_km ? '<dt>Course en ville</dt><dd>' + String(o.distance_km).replace('.', ',') + ' km' + (o.drop_lat != null ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + o.drop_lat + ',' + o.drop_lng + '">arrivée sur la carte</a>' : '') + '</dd>' : '') + '<dt>Colis</dt><dd>' + esc(o.description || '—') + (o.stock_id ? ' (stock × ' + o.stock_qty + ')' : '') + '</dd>' +
       '<dt>Le livreur encaisse</dt><dd><b>' + money(o.collected) + '</b></dd><dt>Net partenaire</dt><dd>' + money(o.net) + '</dd>' +
       (o.received_by ? '<dt>Reçu par</dt><dd>' + esc(o.received_by) + '</dd>' : '') +
       '<dt>Caisse</dt><dd>' + (o.cash_remit_id ? 'Remise à l\'agence ✓' : (o.status === 'livree' ? 'Chez le livreur' : '—')) + '</dd>' +
@@ -309,7 +310,7 @@
 
   // --------- Statistiques (visites du site, commandes, livraisons) ---------
   let statDays = 14;
-  const PAGE_NAMES = { '/livreur': 'Accueil', '/livreur/suivi': 'Suivi colis', '/livreur/inscription': 'Devenir partenaire',
+  const PAGE_NAMES = { '/livreur': 'Accueil', '/livreur/suivi': 'Suivi colis', '/livreur/commander': 'Commander', '/livreur/inscription': 'Devenir partenaire',
     '/livreur/inscription-livreur': 'Devenir livreur', '/livreur/connexion': 'Connexion partenaire', '/livreur/agence/connexion': 'Connexion agence / livreur', autre: 'Autres pages' };
   const SOURCE_NAMES = { direct: 'Accès direct / lien partagé', whatsapp: 'WhatsApp', google: 'Google' };
   function barChart(days, series) {

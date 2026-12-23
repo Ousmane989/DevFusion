@@ -17,13 +17,17 @@
   };
 
   function card(o, done) {
-    const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.address + ', ' + o.zone_name + ', Mauritanie');
+    // Course en ville : points GPS exacts posés par le client sur la carte.
+    const maps = o.drop_lat != null ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.drop_lat + ',' + o.drop_lng
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.address + ', ' + o.zone_name + ', Mauritanie');
+    const pickMaps = o.pickup_lat != null ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.pickup_lat + ',' + o.pickup_lng : '';
     const tel = 'tel:+' + o.recipient_phone;
     const wa = 'https://wa.me/' + o.recipient_phone;
     return '<div class="order-card"><div class="top"><span class="code">' + esc(o.code) + '</span>' + badge(o.status, o.status_label) + '</div>' +
       '<div class="meta"><span><b>' + esc(o.recipient_name) + '</b> · ' + esc(LV.phoneFmt(o.recipient_phone)) + '</span>' +
       '<span>' + esc(o.zone_name) + ' — ' + esc(o.address) + '</span>' +
-      (o.pickup_address && !done ? '<span class="muted">Enlèvement : ' + esc(o.pickup_address) + (o.partner_name ? ' (' + esc(o.partner_name) + ')' : '') + '</span>' : '') +
+      (o.pickup_address && !done ? '<span class="muted">Enlèvement : ' + esc(o.pickup_address) + (o.partner_name ? ' (' + esc(o.partner_name) + ')' : '') + (pickMaps ? ' · <a target="_blank" rel="noopener" href="' + pickMaps + '">Itinéraire enlèvement</a>' : '') + '</span>' : '') +
+      (o.distance_km ? '<span class="muted">Course en ville : ' + String(o.distance_km).replace('.', ',') + ' km</span>' : '') +
       (o.description ? '<span class="muted">Colis : ' + esc(o.description) + '</span>' : '') +
       (o.note ? '<span class="muted">Note : ' + esc(o.note) + '</span>' : '') + '</div>' +
       '<div class="amount">' + (o.collected ? (done ? 'Encaissé : ' : 'À encaisser : ') + '<span class="gold">' + money(o.collected) + '</span>' : '<span class="dim" style="font-size:16px">Rien à encaisser</span>') + '</div>' +
