@@ -116,6 +116,8 @@ window.LVAnim = (function () {
   // ----- Titre révélé mot par mot -----
   function split(el) {
     if (el._split || reduce) return;
+    // Traduction active : on garde le titre entier pour pouvoir le traduire.
+    if ((document.documentElement.lang || 'fr') !== 'fr') return;
     el._split = true;
     let i = 0;
     const out = document.createDocumentFragment();
