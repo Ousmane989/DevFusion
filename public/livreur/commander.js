@@ -216,14 +216,8 @@
     if (info && info.city_pricing) $('p-base').textContent = LV.money(info.city_pricing.base);
     const r = await LV.api('/me');
     if (r.ok && r.data.user.role === 'client') return start(r.data.user);
-    if (r.ok) {
-      const o = $('other-card');
-      o.innerHTML = '<p style="margin:0 0 12px">Vous êtes connecté avec un compte <b>' + esc(r.data.user.role) + '</b>. Pour commander comme client, déconnectez-vous puis créez un compte client.</p>' +
-        '<div class="actions"><a class="btn btn-primary" href="' + esc(r.data.home || '/livreur') + '">Mon espace</a><button type="button" class="btn btn-ghost" id="btn-out">Se déconnecter</button></div>';
-      o.classList.remove('hidden');
-      $('btn-out').addEventListener('click', logout);
-      return;
-    }
+    // Autre type de compte (agence, partenaire, livreur) : rien n'est affiché ici,
+    // la page propose simplement l'inscription et la connexion client.
     $('auth-card').classList.remove('hidden');
   })();
 })();
