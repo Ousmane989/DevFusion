@@ -1272,3 +1272,11 @@ body.leaving { animation: leave .28s ease forwards; }
 .my-row:hover { border-color: var(--accent); }
 .my-row .muted { display: block; font-size: 13px; margin-top: 2px; }
 .my-row .r { text-align: right; display: grid; gap: 4px; justify-items: end; }
+.geo-need { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--accent); background: var(--brand-soft); font-size: 13.5px; }
+.geo-need b { display: block; margin-bottom: 2px; }
+.geo-need .geo-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.geo-need .geo-ic svg { width: 18px; height: 18px; }
+.geo-need.ok { border-style: solid; border-color: #22c55e; }
+.geo-need.ok .geo-ic { background: #22c55e; }
+.geo-need.ko { border-style: solid; border-color: var(--danger, #e5484d); }
+.geo-need.ko .geo-ic { background: var(--danger, #e5484d); }

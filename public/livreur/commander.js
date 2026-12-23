@@ -28,10 +28,35 @@
     if (el) { LV.msg(f.querySelector('.form-msg'), 'error', 'Remplissez le champ « ' + el.closest('.field').querySelector('label').textContent + ' ».'); el.focus(); }
     return el;
   }
+  // Position obligatoire à l'inscription (demandée au navigateur).
+  function locate() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve({ error: 'Votre téléphone ne permet pas la localisation : impossible de créer le compte.' });
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0) }),
+        (err) => resolve({ error: err && err.code === 1
+          ? 'Position refusée : autorisez la localisation pour ce site dans les réglages de votre navigateur, puis réessayez.'
+          : 'Position introuvable : activez le GPS (localisation) de votre téléphone, puis réessayez.' }),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    });
+  }
+  $('geo-ic').innerHTML = LV.icon('pin');
   $('signup-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (firstEmpty(e.target)) return;
-    const r = await LV.submit(e.target, '/client/inscription');
+    const f = e.target;
+    if (firstEmpty(f)) return;
+    const box = $('geo-need');
+    $('geo-txt').textContent = 'Demande de votre position…';
+    const pos = await locate();
+    if (pos.error) {
+      box.classList.add('ko'); box.classList.remove('ok');
+      $('geo-txt').textContent = pos.error;
+      LV.msg(f.querySelector('.form-msg'), 'error', 'Vous devez partager votre position pour créer votre compte.');
+      return;
+    }
+    box.classList.add('ok'); box.classList.remove('ko');
+    $('geo-txt').textContent = 'Position partagée ✓';
+    const r = await LV.submit(f, '/client/inscription', pos);
     if (r.ok) start(r.data.user);
   });
   $('login-form').addEventListener('submit', async (e) => {
@@ -86,6 +111,7 @@
     map = L.map('pick-map', { zoomControl: true }).setView([c.lat || 18.0865, c.lng || -15.9785], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
     map.on('click', (e) => setPoint(!pts.A ? 'A' : 'B', e.latlng));
+    if (me && me.last_lat != null && !pts.A) { const ll = L.latLng(me.last_lat, me.last_lng); setPoint('A', ll); map.setView(ll, 15); }
     setTimeout(() => map.invalidateSize(), 50);
   }
   $('btn-me').addEventListener('click', () => {

@@ -168,9 +168,13 @@ router.post('/client/inscription', formLimiter, wrap(async (req, res) => {
   if (!name) return bad(res, 'Votre nom est obligatoire.');
   if (phone.length < 8) return bad(res, 'Numéro de téléphone invalide.');
   if (password.length < 6) return bad(res, 'Le mot de passe doit contenir au moins 6 caractères.');
+  // Le partage de la position est obligatoire : elle sert de point de départ
+  // par défaut pour ses courses.
+  const pos = geo(b.lat, b.lng);
+  if (!pos) return bad(res, 'Autorisez le partage de votre position pour créer votre compte.');
   if (await db.prepare('SELECT id FROM lv_users WHERE phone = ?').get(phone)) return bad(res, 'Un compte existe déjà avec ce numéro : connectez-vous.', 409);
-  await db.prepare(`INSERT INTO lv_users (role, name, phone, password_hash, status, city, created_at)
-    VALUES ('client', ?, ?, ?, 'active', 'Nouakchott', ?)`).run(name, phone, await hashPassword(password), S.now());
+  await db.prepare(`INSERT INTO lv_users (role, name, phone, password_hash, status, city, geo_consent, last_lat, last_lng, last_acc, last_seen, created_at)
+    VALUES ('client', ?, ?, ?, 'active', 'Nouakchott', 1, ?, ?, ?, ?, ?)`).run(name, phone, await hashPassword(password), pos.lat, pos.lng, Math.max(0, Math.round(Number(b.acc) || 0)), S.now(), S.now());
   const u = await db.prepare('SELECT * FROM lv_users WHERE phone = ?').get(phone);
   setLvSession(res, u);
   res.status(201).json({ user: publicUser(u) });
