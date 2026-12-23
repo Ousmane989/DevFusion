@@ -88,6 +88,11 @@ const config = {
     feePerItem: Number(process.env.LIVREUR_FEE_PER_ITEM || LIVREUR_FEES.fee_per_item),
     // Part du livreur sur ces frais (100 MRU par produit) ; le reste revient à l'agence.
     courierPerItem: Number(process.env.LIVREUR_COURIER_PER_ITEM || LIVREUR_FEES.courier_per_item || 0),
+    // Course en ville (Nouakchott), façon VTC : prix de base (100 MRU) jusqu'à
+    // base_km, puis per_km par km ; distance à vol d'oiseau × road_factor.
+    cityPricing: Object.assign({ base: 100, base_km: 3, per_km: 20, road_factor: 1.3, max_km: 60 }, LIVREUR_FEES.city_pricing || {},
+      process.env.LIVREUR_CITY_BASE ? { base: Number(process.env.LIVREUR_CITY_BASE) } : {},
+      process.env.LIVREUR_CITY_PER_KM ? { per_km: Number(process.env.LIVREUR_CITY_PER_KM) } : {}),
     // Adresse publique du site Karat Logistique (lien depuis le tableau de bord Karat).
     siteUrl: (process.env.LIVREUR_SITE_URL || LIVREUR_FEES.site_url || '/livreur').replace(/\/+$/, ''),
     adminPhone: (process.env.LIVREUR_ADMIN_PHONE || '').replace(/[^0-9]/g, ''),

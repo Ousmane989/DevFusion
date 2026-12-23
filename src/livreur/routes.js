@@ -118,7 +118,7 @@ function toCsv(rows) {
 router.get('/info', wrap(async (_req, res) => {
   const zones = await db.prepare('SELECT id, name, region, kind, delay FROM lv_zones WHERE active = 1 ORDER BY sort, id').all();
   const { phone, whatsapp, email, address, lat, lng } = config.livreur;
-  res.json({ contact: { phone, whatsapp, email, address, lat, lng }, zones, fee_per_item: config.livreur.feePerItem, statuses: S.STATUSES });
+  res.json({ contact: { phone, whatsapp, email, address, lat, lng }, zones, fee_per_item: config.livreur.feePerItem, city_pricing: config.livreur.cityPricing, statuses: S.STATUSES });
 }));
 
 // Position du livreur, visible par le client uniquement pendant la livraison
@@ -157,29 +157,81 @@ router.get('/track/:code', trackLimiter, wrap(async (req, res) => {
   });
 }));
 
-// Commande de livraison passée directement depuis le site par un client
-// (particulier ou commerçant sans compte). L'agence la voit dans « Nouvelles ».
-router.post('/commander', formLimiter, wrap(async (req, res) => {
+// Clients du site : ils créent un compte (nom, téléphone, mot de passe), puis
+// commandent des livraisons et les suivent depuis /livreur/commander.
+router.post('/client/inscription', formLimiter, wrap(async (req, res) => {
   const b = req.body || {};
+  const name = str(b.name, 120);
+  const phone = normPhone(b.phone);
+  const password = String(b.password || '');
   if (str(b.website)) return bad(res, 'Demande refusée.'); // piège à robots
-  const sender_name = str(b.sender_name, 120);
-  const sender_phone = normPhone(b.sender_phone);
-  if (!sender_name) return bad(res, 'Votre nom est obligatoire.');
-  if (sender_phone.length < 8) return bad(res, 'Votre numéro de téléphone est invalide.');
-  if (!str(b.pickup_address)) return bad(res, 'Indiquez où le livreur doit récupérer le colis.');
+  if (!name) return bad(res, 'Votre nom est obligatoire.');
+  if (phone.length < 8) return bad(res, 'Numéro de téléphone invalide.');
+  if (password.length < 6) return bad(res, 'Le mot de passe doit contenir au moins 6 caractères.');
+  if (await db.prepare('SELECT id FROM lv_users WHERE phone = ?').get(phone)) return bad(res, 'Un compte existe déjà avec ce numéro : connectez-vous.', 409);
+  await db.prepare(`INSERT INTO lv_users (role, name, phone, password_hash, status, city, created_at)
+    VALUES ('client', ?, ?, ?, 'active', 'Nouakchott', ?)`).run(name, phone, await hashPassword(password), S.now());
+  const u = await db.prepare('SELECT * FROM lv_users WHERE phone = ?').get(phone);
+  setLvSession(res, u);
+  res.status(201).json({ user: publicUser(u) });
+}));
+
+const NKC = 'Nouakchott';
+// Devis d'une course en ville (affiché pendant la saisie, recalculé à la commande).
+function cityQuote(b) {
+  const from = geo(b.pickup_lat, b.pickup_lng);
+  const to = geo(b.drop_lat, b.drop_lng);
+  if (!from) return { error: 'Placez le point de départ sur la carte.' };
+  if (!to) return { error: 'Placez le point d\'arrivée sur la carte.' };
+  const hq = { lat: config.livreur.lat, lng: config.livreur.lng };
+  const max = config.livreur.cityPricing.max_km;
+  if (S.cityDistanceKm(hq, from) > max || S.cityDistanceKm(hq, to) > max) return { error: 'Les deux points doivent être à Nouakchott. Pour une autre ville, choisissez « Vers une autre ville ».' };
+  const km = S.cityDistanceKm(from, to);
+  return { from, to, km, fee: S.cityFee(km) };
+}
+router.post('/quote', trackLimiter, (req, res) => {
+  const q = cityQuote(req.body || {});
+  if (q.error) return bad(res, q.error);
+  res.json({ km: q.km, fee: q.fee });
+});
+
+const client = express.Router();
+client.use(requireRole('client'));
+client.get('/orders', wrap(async (req, res) => {
+  const rows = await db.prepare(ORDER_SELECT + ' WHERE o.client_id = ? ORDER BY o.id DESC LIMIT 50').all(req.lv.id);
+  res.json({ orders: rows.map((o) => ({
+    code: o.code, status: o.status, status_label: S.STATUSES[o.status] || o.status, created_at: o.created_at,
+    recipient: o.recipient_name, zone: o.zone_name, fee: o.fee, distance_km: o.distance_km, courier: o.courier_name ? o.courier_name.split(' ')[0] : null,
+  })) });
+}));
+router.use('/client', client);
+
+// Commande d'un client connecté. « ville » : course dans Nouakchott, prix selon
+// la distance entre les deux points ; « wilaya » : tarif par produit.
+router.post('/commander', formLimiter, requireRole('client'), wrap(async (req, res) => {
+  const b = req.body || {};
+  if (!str(b.pickup_address)) return bad(res, 'Indiquez où le livreur doit récupérer le colis (quartier, repère).');
+  const zone = await S.findZone(int(b.zone_id));
+  if (!zone) return bad(res, 'Choisissez la zone de livraison.');
+  const city = b.mode !== 'wilaya';
+  if (city !== (zone.region === NKC)) return bad(res, city ? 'Choisissez une commune de Nouakchott.' : 'Choisissez une ville hors de Nouakchott.');
+  let q = null;
+  if (city) { q = cityQuote(b); if (q.error) return bad(res, q.error); }
   const o = await buildOrder({
-    sender_name, sender_phone,
+    sender_name: req.lv.name, sender_phone: req.lv.phone,
     pickup_address: b.pickup_address,
     recipient_name: b.recipient_name, recipient_phone: b.recipient_phone,
-    address: b.address, zone_id: b.zone_id,
+    address: b.address, zone_id: zone.id,
     description: b.description, items_count: b.items_count,
     cod_amount: b.cod_amount,
     fee_payer: b.fee_payer === 'expediteur' ? 'expediteur' : 'destinataire',
-    scheduled_for: b.scheduled_for, note: b.note,
+    note: b.note,
   }, { source: 'public' });
   if (o.error) return bad(res, o.error);
-  const created = await insertOrder(o, sender_name + ' (site)');
-  res.status(201).json({ code: created.code, fee: created.fee, fee_payer: created.fee_payer, track_url: '/livreur/suivi?code=' + encodeURIComponent(created.code) });
+  o.client_id = req.lv.id;
+  if (q) Object.assign(o, { fee: q.fee, distance_km: q.km, pickup_lat: q.from.lat, pickup_lng: q.from.lng, drop_lat: q.to.lat, drop_lng: q.to.lng });
+  const created = await insertOrder(o, req.lv.name + ' (client)');
+  res.status(201).json({ code: created.code, fee: created.fee, distance_km: created.distance_km, fee_payer: created.fee_payer, track_url: '/livreur/suivi?code=' + encodeURIComponent(created.code) });
 }));
 
 // Visites du site public (compteur par jour, page et provenance — aucune donnée personnelle).
@@ -266,9 +318,9 @@ router.post('/inscription-livreur', formLimiter, wrap(async (req, res) => {
   res.status(201).json({ ok: true });
 }));
 
-const HOME = { agence: '/livreur/agence', partenaire: '/livreur/partenaire', coursier: '/livreur/coursier' };
+const HOME = { agence: '/livreur/agence', partenaire: '/livreur/partenaire', coursier: '/livreur/coursier', client: '/livreur/commander' };
 // Page de connexion de chaque espace.
-const LOGIN = { partenaire: '/livreur/connexion', agence: '/livreur/agence/connexion', coursier: '/livreur/agence/connexion' };
+const LOGIN = { partenaire: '/livreur/connexion', agence: '/livreur/agence/connexion', coursier: '/livreur/agence/connexion', client: '/livreur/commander' };
 
 router.post('/login', loginLimiter, wrap(async (req, res) => {
   const phone = normPhone(req.body.phone);
@@ -281,8 +333,11 @@ router.post('/login', loginLimiter, wrap(async (req, res) => {
   }
   // Deux espaces séparés : partenaires d'un côté, agence (agents + livreurs) de l'autre.
   const space = req.body.space;
+  if (space === 'partenaire' && u.role === 'client') return bad(res, 'Ce compte est un compte client : connectez-vous depuis la page « Commander ».', 403);
   if (space === 'partenaire' && u.role !== 'partenaire') return bad(res, 'Ce compte appartient à l\'équipe : connectez-vous depuis l\'espace agence.', 403);
   if (space === 'agence' && u.role === 'partenaire') return bad(res, 'Ce compte est un compte partenaire : connectez-vous depuis l\'espace partenaire.', 403);
+  if (space === 'agence' && u.role === 'client') return bad(res, 'Ce compte est un compte client : connectez-vous depuis la page « Commander ».', 403);
+  if (space === 'client' && u.role !== 'client') return bad(res, 'Ce numéro est un compte ' + (u.role === 'partenaire' ? 'partenaire' : 'de l\'équipe') + ' : utilisez votre espace habituel.', 403);
   if (u.status === 'pending') return bad(res, 'Votre compte est en cours de validation par l\'agence (24 h ouvrées).', 403);
   if (u.status !== 'active') return bad(res, 'Ce compte est suspendu. Contactez l\'agence.', 403);
   setLvSession(res, u);

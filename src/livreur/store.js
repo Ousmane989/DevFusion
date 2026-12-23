@@ -238,6 +238,10 @@ function ensureReady() {
       for (const col of ['last_lat REAL', 'last_lng REAL', 'last_acc INTEGER', "last_seen TEXT NOT NULL DEFAULT ''", 'geo_consent INTEGER NOT NULL DEFAULT 0']) {
         try { await db.exec('ALTER TABLE lv_users ADD COLUMN ' + col); } catch (_) { /* déjà présente */ }
       }
+      // Commandes des clients du site : compte client + course en ville (points GPS, distance).
+      for (const col of ['client_id INTEGER', 'pickup_lat REAL', 'pickup_lng REAL', 'drop_lat REAL', 'drop_lng REAL', 'distance_km REAL']) {
+        try { await db.exec('ALTER TABLE lv_orders ADD COLUMN ' + col); } catch (_) { /* déjà présente */ }
+      }
       // Prix unitaire des articles (valeur du stock dans le bilan).
       try { await db.exec('ALTER TABLE lv_stock ADD COLUMN price INTEGER NOT NULL DEFAULT 0'); } catch (_) { /* déjà présente */ }
       await seed();
@@ -261,6 +265,20 @@ function findZone(zoneId) {
 // Tarif unique : un prix fixe par produit livré.
 function deliveryFee(itemsCount) {
   return config.livreur.feePerItem * Math.max(1, itemsCount || 1);
+}
+
+// Course en ville : distance routière estimée (km) entre deux points GPS.
+function cityDistanceKm(a, b) {
+  const R = 6371; const rad = (x) => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat); const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * config.livreur.cityPricing.road_factor * 10) / 10;
+}
+// Prix d'une course en ville : base jusqu'à base_km, puis per_km par km (arrondi à 10 MRU).
+function cityFee(km) {
+  const p = config.livreur.cityPricing;
+  const extra = Math.max(0, km - p.base_km);
+  return Math.max(p.base, Math.round((p.base + extra * p.per_km) / 10) * 10);
 }
 
 // Montant que le livreur encaisse auprès du destinataire.
@@ -358,6 +376,6 @@ async function linkCollabPartner(collab, partnerId) {
 }
 
 module.exports = {
-  db, now, today, ensureReady, newTrackingCode, findZone, deliveryFee, collectedAmount, partnerNet, courierShare, addEvent,
+  db, now, today, ensureReady, newTrackingCode, findZone, deliveryFee, cityDistanceKm, cityFee, collectedAmount, partnerNet, courierShare, addEvent,
   STATUSES, listActiveAgencies, acceptedCollabFor, collabsForMerchant, createBoutiqueOrder, linkCollabPartner,
 };
