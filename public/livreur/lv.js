@@ -264,6 +264,9 @@ window.LV = (function () {
   }
 
   // Bouton jour / nuit (le comportement est dans theme.js).
+  function langButton() {
+    return window.LVI18N ? window.LVI18N.button() : '';
+  }
   function themeButton() {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return '<button class="theme-toggle" type="button" data-theme-toggle aria-label="Mode jour / nuit" aria-pressed="' + dark + '" title="' + (dark ? 'Passer en mode jour' : 'Passer en mode nuit') + '">' +
@@ -300,7 +303,7 @@ window.LV = (function () {
         '<div class="nav-cta"><a href="/livreur/partenaire" class="btn btn-ghost btn-sm">' + icon('user', 'ico') + ' Espace partenaire</a>' +
         '<a href="/livreur/inscription-livreur" class="btn btn-primary btn-sm nav-courier">' + icon('truck', 'ico') + ' Devenir livreur</a>' +
         '<a href="/livreur/inscription" class="btn btn-green btn-sm">Devenir partenaire</a></div>' +
-        themeButton() + '<button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button></div></header>';
+        langButton() + themeButton() + '<button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button></div></header>';
       const header = document.querySelector('.site-header');
       header.querySelector('.nav-toggle').addEventListener('click', () => header.classList.toggle('open'));
       header.querySelectorAll('.nav-links a').forEach((a) => a.addEventListener('click', () => header.classList.remove('open')));
@@ -355,7 +358,7 @@ window.LV = (function () {
       '<button data-go="' + s.id + '">' + icon(s.icon) + '<span>' + esc(s.label) + '</span><em class="count hidden" data-count="' + s.id + '"></em></button>').join('') +
       '</nav><div class="side-foot"><strong>' + esc(user.business_name || user.name) + '</strong><span class="muted">' + esc(phoneFmt(user.phone)) + '</span>' +
       '<button class="btn btn-ghost btn-sm btn-block" data-logout>' + icon('logout', 'ico') + ' Déconnexion</button></div>';
-    app.querySelector('.topbar .actions').insertAdjacentHTML('afterbegin', themeButton());
+    app.querySelector('.topbar .actions').insertAdjacentHTML('afterbegin', langButton() + themeButton());
     const title = app.querySelector('.topbar h1');
     title.insertAdjacentHTML('afterend', '<span class="space-tag">' + esc(SPACE_TAG[role] || role) + '</span>');
     function show(id) {
