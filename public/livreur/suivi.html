@@ -7,8 +7,9 @@
   <meta name="description" content="Suivez votre colis Karat Logistique en temps réel avec votre code de suivi." />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/png" href="/livreur/img/icon.png?v=2" />
-  <script src="/livreur/theme.js?v=20261222a"></script>
-  <link rel="stylesheet" href="/livreur/livreur.css?v=20261222a" />
+  <script src="/livreur/theme.js?v=20261223a"></script>
+  <link rel="stylesheet" href="/livreur/livreur.css?v=20261223a" />
+  <link rel="stylesheet" href="/livreur/vendor/leaflet/leaflet.css" />
 </head>
 <body>
   <div id="lv-header"></div>
@@ -21,11 +22,15 @@
       </div>
     </form>
     <div class="form-msg" id="track-msg"></div>
+    <div class="card live-card hidden" id="live-card">
+      <div class="live-head"><span class="live-dot"></span><div><strong id="live-title">Votre livreur est en route</strong><span id="live-sub" class="muted"></span></div></div>
+      <div class="live-map" id="live-map"></div>
+    </div>
     <div class="card hidden" id="track-result"></div>
   </main>
   <div id="lv-footer"></div>
-  <script src="/livreur/lv.js?v=20261222a"></script>
-  <script src="/livreur/anim.js?v=20261222a"></script>
+  <script src="/livreur/lv.js?v=20261223a"></script>
+  <script src="/livreur/anim.js?v=20261223a"></script>
   <script>
   (function () {
     'use strict';
@@ -37,12 +42,56 @@
     var box = document.getElementById('track-result');
     var msg = document.getElementById('track-msg');
 
-    async function track(code) {
-      LV.clearMsg(msg);
-      box.classList.add('hidden');
+    var LIVE = { assignee: 1, recuperee: 1, en_cours: 1 };
+    var timer = null, map = null, marker = null, lastKey = '';
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve();
+      return new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = '/livreur/vendor/leaflet/leaflet.js'; sc.onload = resolve; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    function ago(sec) { return sec < 60 ? 'à l\'instant' : 'il y a ' + Math.round(sec / 60) + ' min'; }
+    async function showLive(d) {
+      var card = document.getElementById('live-card');
+      if (!LIVE[d.status]) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      var name = d.courier ? d.courier : 'Votre livreur';
+      document.getElementById('live-title').textContent = d.status === 'assignee' ? name + ' va récupérer le colis' : name + ' est en route vers le destinataire';
+      var sub = document.getElementById('live-sub');
+      var mapEl = document.getElementById('live-map');
+      if (!d.courier_pos) {
+        sub.textContent = 'Position du livreur pas encore disponible. La carte se met à jour toute seule.';
+        mapEl.classList.add('hidden');
+        return;
+      }
+      sub.textContent = 'Position mise à jour ' + ago(d.courier_pos.age) + ' · actualisation automatique';
+      mapEl.classList.remove('hidden');
+      await loadLeaflet();
+      var ll = [d.courier_pos.lat, d.courier_pos.lng];
+      if (!map) {
+        map = L.map(mapEl, { zoomControl: true }).setView(ll, 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+        marker = L.marker(ll, { icon: L.divIcon({ className: '', html: '<div class="fleet-pin on"><span>' + LV.esc(name.charAt(0).toUpperCase()) + '</span></div>', iconSize: [38, 38], iconAnchor: [19, 38] }) }).addTo(map);
+      } else {
+        marker.setLatLng(ll);
+        if (!map.getBounds().pad(-0.2).contains(ll)) map.panTo(ll);
+      }
+      setTimeout(function () { map.invalidateSize(); }, 50);
+    }
+
+    async function track(code, quiet) {
+      if (!quiet) { LV.clearMsg(msg); box.classList.add('hidden'); }
       var r = await LV.api('/track/' + encodeURIComponent(code));
-      if (!r.ok) { LV.msg(msg, 'error', r.data.error || 'Colis introuvable.'); return; }
+      if (!r.ok) { if (!quiet) LV.msg(msg, 'error', r.data.error || 'Colis introuvable.'); return; }
       var d = r.data;
+      clearTimeout(timer);
+      showLive(d);
+      if (LIVE[d.status]) timer = setTimeout(function () { track(code, true); }, 15000);
+      var key = d.status + '|' + d.events.length;
+      if (quiet && key === lastKey) return;
+      lastKey = key;
       var rank = RANK[d.status];
       var bars = rank == null ? '' : '<div class="progress">' + STEPS.map(function (_, i) { return '<i class="' + (i <= rank ? 'on' : '') + '"></i>'; }).join('') +
         '</div><div class="progress-labels">' + STEP_LABELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>';
@@ -66,6 +115,7 @@
       LV.info().then(function (inf) {
         var m = document.getElementById('track-map');
         if (!m || !inf || !inf.zones) return;
+        if (LIVE[d.status]) { m.remove(); return; }
         m.innerHTML = LV.mapSvg(inf.zones, { only: d.zone });
       });
     }

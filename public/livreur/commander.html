@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commander une livraison — Karat Logistique</title>
+  <meta name="description" content="Commandez une livraison en ligne à Nouakchott et partout en Mauritanie, puis suivez votre livreur en temps réel." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/png" href="/livreur/img/icon.png?v=2" />
+  <script src="/livreur/theme.js?v=20261223a"></script>
+  <link rel="stylesheet" href="/livreur/livreur.css?v=20261223a" />
+</head>
+<body>
+  <div id="lv-header"></div>
+  <header class="page-hero"><div class="container"><span class="eyebrow">Commander une livraison</span><h1>Envoyez un colis en quelques clics</h1><p>Un livreur vient chercher votre colis et le livre à votre destinataire. Vous suivez le livreur en temps réel sur la carte.</p>
+    <div class="recruit-perks"><span>Sans compte</span><span><b id="fee-per">150 MRU</b> par produit</span><span>Suivi du livreur en direct</span></div></div></header>
+  <main class="page-mid page-body">
+    <form class="card order-form" id="order-form" novalidate>
+      <div class="form-msg"></div>
+      <h3 class="of-step"><span>1</span> Vous (expéditeur)</h3>
+      <div class="row">
+        <div class="field"><label>Votre nom</label><input name="sender_name" required autocomplete="name" /></div>
+        <div class="field"><label>Votre téléphone</label><input name="sender_phone" type="tel" required placeholder="22 22 22 22" autocomplete="tel" /></div>
+      </div>
+      <div class="field"><label>Où le livreur récupère le colis ?</label><input name="pickup_address" required placeholder="Quartier, rue, repère (ex. Tevragh Zeina, près de la pharmacie…)" /></div>
+
+      <h3 class="of-step"><span>2</span> Le destinataire</h3>
+      <div class="row">
+        <div class="field"><label>Nom du destinataire</label><input name="recipient_name" required /></div>
+        <div class="field"><label>Téléphone du destinataire</label><input name="recipient_phone" type="tel" required placeholder="22 22 22 22" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Zone de livraison</label><select name="zone_id" required><option value="">Chargement…</option></select></div>
+        <div class="field"><label>Adresse de livraison</label><input name="address" required placeholder="Quartier, rue, repère" /></div>
+      </div>
+
+      <h3 class="of-step"><span>3</span> Le colis</h3>
+      <div class="row">
+        <div class="field"><label>Que faut-il livrer ?</label><input name="description" placeholder="Ex. 2 parfums, un sac, des documents…" /></div>
+        <div class="field"><label>Nombre de produits</label><input name="items_count" type="number" min="1" max="999" value="1" /></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Montant à encaisser chez le destinataire (MRU)</label><input name="cod_amount" type="number" min="0" step="10" placeholder="0 si déjà payé" /><small>Le prix de vos produits, que le livreur récupère pour vous.</small></div>
+        <div class="field"><label>Qui paie la livraison ?</label><select name="fee_payer"><option value="destinataire">Le destinataire, à la livraison</option><option value="expediteur">Moi, l'expéditeur</option></select></div>
+      </div>
+      <div class="field"><label>Remarque pour le livreur (facultatif)</label><input name="note" placeholder="Horaires, étage, appeler avant…" /></div>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="order-total"><span>Prix de la livraison</span><b id="fee-total">150 MRU</b></div>
+      <p class="muted" id="cod-line" style="font-size:13px;margin:-4px 0 14px"></p>
+      <button class="btn btn-primary btn-block" type="submit">Commander la livraison</button>
+      <p class="muted" style="font-size:12.5px;margin-top:10px;text-align:center">L'agence vous appelle pour confirmer avant d'envoyer un livreur.</p>
+    </form>
+    <div class="card hidden" id="order-done"></div>
+  </main>
+  <div id="lv-footer"></div>
+  <script src="/livreur/lv.js?v=20261223a"></script>
+  <script src="/livreur/anim.js?v=20261223a"></script>
+  <script>
+  (function () {
+    'use strict';
+    LV.publicChrome();
+    var form = document.getElementById('order-form');
+    var per = 150;
+    function total() {
+      var n = Math.max(1, Math.min(999, parseInt(form.items_count.value, 10) || 1));
+      var fee = per * n;
+      document.getElementById('fee-total').textContent = LV.money(fee);
+      var cod = Math.max(0, parseInt(form.cod_amount.value, 10) || 0);
+      var due = cod + (form.fee_payer.value === 'destinataire' ? fee : 0);
+      document.getElementById('cod-line').textContent = due ? 'Le destinataire paiera ' + LV.money(due) + ' au livreur.' : 'Le destinataire n\'aura rien à payer.';
+    }
+    LV.info().then(function (inf) {
+      if (!inf) return;
+      per = inf.fee_per_item || per;
+      document.getElementById('fee-per').textContent = LV.money(per);
+      form.zone_id.innerHTML = LV.zoneOptions(inf.zones || []);
+      total();
+    });
+    ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, total); });
+    total();
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var miss = Array.prototype.find.call(form.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
+      if (miss) { LV.msg(form.querySelector('.form-msg'), 'error', 'Remplissez le champ « ' + miss.closest('.field').querySelector('label').textContent + ' ».'); miss.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      var r = await LV.submit(form, '/commander');
+      if (!r.ok) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      var d = r.data;
+      form.classList.add('hidden');
+      var box = document.getElementById('order-done');
+      box.innerHTML = '<div style="text-align:center;padding:16px 0"><h2 style="margin-bottom:8px">Commande envoyée ✓</h2>' +
+        '<p class="dim">L\'agence va vous appeler pour confirmer. Gardez votre code de suivi : il permet de voir le livreur en direct sur la carte.</p>' +
+        '<p class="code" style="font-size:30px;margin:18px 0;letter-spacing:.06em">' + LV.esc(d.code) + '</p>' +
+        '<p class="muted">Prix de la livraison : <b>' + LV.money(d.fee) + '</b></p>' +
+        '<div class="actions" style="justify-content:center;margin-top:18px"><a class="btn btn-primary" href="' + LV.esc(d.track_url) + '">Suivre ma livraison</a>' +
+        '<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Suivez votre livraison Karat Logistique : ' + location.origin + d.track_url) + '">Envoyer le lien au destinataire</a></div></div>';
+      box.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+  </script>
+</body>
+</html>

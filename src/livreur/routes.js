@@ -121,6 +121,18 @@ router.get('/info', wrap(async (_req, res) => {
   res.json({ contact: { phone, whatsapp, email, address, lat, lng }, zones, fee_per_item: config.livreur.feePerItem, statuses: S.STATUSES });
 }));
 
+// Position du livreur, visible par le client uniquement pendant la livraison
+// (colis assigné, récupéré ou en route) et si elle date de moins de 15 min.
+const LIVE_STATUSES = ['assignee', 'recuperee', 'en_cours'];
+async function livePosition(o) {
+  if (!o.courier_id || !LIVE_STATUSES.includes(o.status)) return null;
+  const c = await db.prepare('SELECT last_lat, last_lng, last_seen FROM lv_users WHERE id = ?').get(o.courier_id);
+  if (!c || c.last_lat == null || !c.last_seen) return null;
+  const age = (Date.now() - Date.parse(String(c.last_seen).replace(' ', 'T') + 'Z')) / 1000;
+  if (!(age >= -60 && age < 15 * 60)) return null;
+  return { lat: Number(c.last_lat), lng: Number(c.last_lng), seen: c.last_seen, age: Math.max(0, Math.round(age)) };
+}
+
 router.get('/track/:code', trackLimiter, wrap(async (req, res) => {
   const c = str(req.params.code, 20).toUpperCase().replace(/[-\s]/g, '');
   const code = 'KL-' + (c.length === 8 && c.startsWith('KL') ? c.slice(2) : c);
@@ -137,6 +149,7 @@ router.get('/track/:code', trackLimiter, wrap(async (req, res) => {
     recipient: (o.recipient_name || '').split(' ')[0],
     sender: o.partner_name || (o.sender_name || '').split(' ')[0],
     courier: o.courier_name ? o.courier_name.split(' ')[0] : null,
+    courier_pos: await livePosition(o),
     amount: S.collectedAmount(o),
     created_at: o.created_at,
     delivered_at: o.delivered_at,
@@ -144,9 +157,34 @@ router.get('/track/:code', trackLimiter, wrap(async (req, res) => {
   });
 }));
 
+// Commande de livraison passée directement depuis le site par un client
+// (particulier ou commerçant sans compte). L'agence la voit dans « Nouvelles ».
+router.post('/commander', formLimiter, wrap(async (req, res) => {
+  const b = req.body || {};
+  if (str(b.website)) return bad(res, 'Demande refusée.'); // piège à robots
+  const sender_name = str(b.sender_name, 120);
+  const sender_phone = normPhone(b.sender_phone);
+  if (!sender_name) return bad(res, 'Votre nom est obligatoire.');
+  if (sender_phone.length < 8) return bad(res, 'Votre numéro de téléphone est invalide.');
+  if (!str(b.pickup_address)) return bad(res, 'Indiquez où le livreur doit récupérer le colis.');
+  const o = await buildOrder({
+    sender_name, sender_phone,
+    pickup_address: b.pickup_address,
+    recipient_name: b.recipient_name, recipient_phone: b.recipient_phone,
+    address: b.address, zone_id: b.zone_id,
+    description: b.description, items_count: b.items_count,
+    cod_amount: b.cod_amount,
+    fee_payer: b.fee_payer === 'expediteur' ? 'expediteur' : 'destinataire',
+    scheduled_for: b.scheduled_for, note: b.note,
+  }, { source: 'public' });
+  if (o.error) return bad(res, o.error);
+  const created = await insertOrder(o, sender_name + ' (site)');
+  res.status(201).json({ code: created.code, fee: created.fee, fee_payer: created.fee_payer, track_url: '/livreur/suivi?code=' + encodeURIComponent(created.code) });
+}));
+
 // Visites du site public (compteur par jour, page et provenance — aucune donnée personnelle).
 const visitLimiter = limiter(30, 'Trop de requêtes.');
-const VISIT_PAGES = ['/livreur', '/livreur/suivi', '/livreur/inscription', '/livreur/inscription-livreur', '/livreur/connexion', '/livreur/agence/connexion'];
+const VISIT_PAGES = ['/livreur', '/livreur/suivi', '/livreur/commander', '/livreur/inscription', '/livreur/inscription-livreur', '/livreur/connexion', '/livreur/agence/connexion'];
 function visitSource(ref, host) {
   try {
     const h = new URL(String(ref)).hostname.replace(/^www\./, '').toLowerCase();
