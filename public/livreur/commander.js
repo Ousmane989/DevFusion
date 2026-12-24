@@ -71,16 +71,165 @@
     location.reload();
   }
 
+  // ---------------- Appli du client connecté ----------------
+  // Écrans : accueil, nouvelle livraison, profil, historique, assistance,
+  // adresses, paramètres, sécurité, paiement, informations. Navigation par
+  // « #écran » dans l'adresse : le bouton Retour du téléphone fonctionne.
+  let orders = [];
+  const VIEWS = ['home', 'commande', 'profil', 'historique', 'assistance', 'adresses', 'parametres', 'securite', 'paiement', 'infos'];
+  function go(to) {
+    if (to === 'commande-wilaya') { pendingMode = 'wilaya'; to = 'commande'; }
+    else if (to === 'commande') pendingMode = pendingMode || 'ville';
+    if (('#' + to) === location.hash) show(); else location.hash = to === 'home' ? '' : to;
+  }
+  let pendingMode = null;
+  function show() {
+    if (!me) return;
+    let v = location.hash.replace('#', '') || 'home';
+    if (VIEWS.indexOf(v) < 0) v = 'home';
+    document.querySelectorAll('#capp .cv').forEach((s) => s.classList.toggle('on', s.dataset.v === v));
+    window.scrollTo(0, 0);
+    if (v === 'commande') {
+      if (!$('order-done').classList.contains('hidden') && !pendingMode) return;
+      form.classList.remove('hidden'); $('order-done').classList.add('hidden');
+      setMode(pendingMode || mode);
+      pendingMode = null;
+    }
+    if (v === 'historique') loadOrders();
+    if (v === 'adresses') homeMap();
+  }
+  window.addEventListener('hashchange', show);
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('#capp [data-to]');
+    if (t) { e.preventDefault(); go(t.dataset.to); return; }
+    if (e.target.closest('#capp .c-back')) { e.preventDefault(); if (history.length > 1 && location.hash) history.back(); else go('home'); return; }
+    if (e.target.closest('#capp [data-act=logout]')) { e.preventDefault(); logout(); }
+  });
+
+  function initials(n) {
+    return String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  }
   function start(user) {
     me = user;
     $('auth-card').classList.add('hidden');
-    $('client-bar').innerHTML = '<span>Connecté : <b>' + esc(me.name) + '</b> · ' + esc(LV.phoneFmt(me.phone)) + '</span><button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Se déconnecter</button>';
-    $('client-bar').classList.remove('hidden');
-    $('btn-logout').addEventListener('click', logout);
-    form.classList.remove('hidden');
-    setMode(mode);
+    document.body.classList.add('capp-on');
+    $('capp').classList.remove('hidden');
+    $('capp').querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = LV.icon(el.dataset.ic); });
+    $('c-where-ic').innerHTML = LV.icon('search');
+    $('c-avatar').textContent = initials(me.name);
+    $('c-name').textContent = me.name;
+    $('c-phone').textContent = LV.phoneFmt(me.phone);
+    $('set-lang').innerHTML = LV.langButton();
+    $('set-theme').innerHTML = LV.themeButton();
+    $('c-ban-map').innerHTML = '<i></i><i></i><i></i>' + LV.icon('pin');
+    fillInfo();
+    show();
     loadOrders();
   }
+  function fillInfo() {
+    if (!info) return;
+    const cp = info.city_pricing || { base: 100, base_km: 3, per_km: 20 };
+    const per = (info.fee_per_item || 150);
+    $('c-base').textContent = LV.money(cp.base);
+    $('c-ban-fee').textContent = $('c-wil-fee').textContent = LV.money(per) + ' par produit';
+    $('inf-city').textContent = LV.money(cp.base) + ' jusqu\'à ' + cp.base_km + ' km, puis ' + LV.money(cp.per_km) + ' par km. Le prix exact s\'affiche avant de commander.';
+    $('inf-wil').textContent = LV.money(per) + ' par produit, quelle que soit la ville.';
+    const c = info.contact || {};
+    $('as-phone').textContent = c.phone ? LV.phoneFmt(c.phone) : '';
+    $('as-call').href = 'tel:+' + String(c.phone || '').replace(/\D/g, '');
+    $('as-wa').href = 'https://wa.me/' + String(c.whatsapp || c.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent('Bonjour Karat Logistique, j\'ai une question sur une livraison.');
+    $('as-addr').textContent = c.address || 'Nouakchott';
+  }
+
+  // Accueil : livraison en cours et destinations récentes.
+  const ACTIVE = ['nouvelle', 'confirmee', 'assignee', 'recuperee', 'en_cours', 'reportee'];
+  function recentDest() {
+    const seen = {};
+    return orders.filter((o) => {
+      const k = (o.address || '') + '|' + o.zone_id;
+      if (!o.address || seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
+  function destRow(o, i) {
+    return '<button type="button" class="c-row" data-dest="' + i + '"><span class="c-row-ic">' + LV.icon('pin') + '</span><span class="c-row-t"><b>' + esc(o.address) + '</b><small>' +
+      esc(o.zone) + ' · ' + esc(o.recipient) + '</small></span>' + (o.distance_km ? '<span class="c-row-r">' + String(o.distance_km).replace('.', ',') + ' km</span>' : '') + '</button>';
+  }
+  function renderHome() {
+    const act = orders.find((o) => ACTIVE.indexOf(o.status) >= 0);
+    const dest = recentDest();
+    let h = '';
+    if (act) h += '<a class="c-row c-row-live" href="/livreur/suivi?code=' + encodeURIComponent(act.code) + '"><span class="c-row-ic">' + LV.icon('truck') + '</span><span class="c-row-t"><b>Livraison en cours · ' + esc(act.code) + '</b><small>' + esc(act.status_label) + ' · ' + esc(act.zone) + '</small></span><i class="c-chev"></i></a>';
+    h += dest.slice(0, 3).map(destRow).join('');
+    h += '<button type="button" class="c-row" data-to="commande-wilaya"><span class="c-row-ic c-ic-o">' + LV.icon('route') + '</span><span class="c-row-t"><b>Vers une autre ville</b><small>' + LV.money((info && info.fee_per_item) || 150) + ' par produit</small></span><i class="c-chev"></i></button>';
+    $('c-recent').innerHTML = h;
+    $('c-addr-list').innerHTML = dest.length ? dest.slice(0, 8).map(destRow).join('') : '<p class="muted">Rien pour l\'instant.</p>';
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#capp [data-dest]');
+    if (!b) return;
+    const o = recentDest()[+b.dataset.dest];
+    if (!o) return;
+    pendingMode = 'ville';
+    go('commande');
+    setTimeout(() => prefill(o), 60);
+  });
+  // Nouvelle livraison vers un destinataire déjà connu.
+  function prefill(o) {
+    const isCity = (info.zones || []).some((z) => z.id === o.zone_id && z.region === 'Nouakchott');
+    if (!isCity) setMode('wilaya');
+    form.recipient_name.value = o.recipient || '';
+    form.recipient_phone.value = o.recipient_phone || '';
+    form.address.value = o.address || '';
+    form.zone_id.value = String(o.zone_id || '');
+    if (isCity && o.drop_lat != null) {
+      const putB = (n) => { if (map) setPoint('B', L.latLng(o.drop_lat, o.drop_lng)); else if (n) setTimeout(() => putB(n - 1), 200); };
+      putB(15);
+    }
+    total();
+  }
+
+  // Adresses : point de départ par défaut.
+  let hMap = null;
+  let hMarker = null;
+  async function homeMap() {
+    await loadLeaflet();
+    const has = me.last_lat != null;
+    const ll = has ? L.latLng(me.last_lat, me.last_lng) : L.latLng(18.0865, -15.9785);
+    if (!hMap) {
+      hMap = L.map('c-home-map', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(hMap);
+    }
+    hMap.setView(ll, has ? 15 : 12);
+    $('c-nopos').classList.toggle('hidden', has);
+    if (has) { if (hMarker) hMarker.setLatLng(ll); else hMarker = L.marker(ll, { icon: pin('A') }).addTo(hMap); }
+    setTimeout(() => hMap.invalidateSize(), 60);
+  }
+  $('btn-pos').addEventListener('click', async () => {
+    const box = $('addr-msg');
+    const pos = await locate();
+    if (pos.error) return LV.msg(box, 'error', pos.error.replace(' : impossible de créer le compte', ''));
+    const r = await LV.api('/client/position', pos);
+    if (!r.ok) return LV.msg(box, 'error', r.data.error || 'Une erreur est survenue.');
+    me.last_lat = r.data.lat; me.last_lng = r.data.lng;
+    LV.msg(box, 'success', 'Position mise à jour');
+    homeMap();
+    // La prochaine course partira de ce point.
+    if (map && markers.A) setPoint('A', L.latLng(me.last_lat, me.last_lng));
+  });
+
+  // Sécurité : mot de passe.
+  $('pw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const box = f.querySelector('.form-msg');
+    if (firstEmpty(f)) return;
+    if (f.password.value !== f.confirm.value) return LV.msg(box, 'error', 'Les deux mots de passe ne correspondent pas.');
+    const r = await LV.api('/client/password', { current: f.current.value, password: f.password.value });
+    if (!r.ok) return LV.msg(box, 'error', r.data.error || 'Une erreur est survenue.');
+    f.reset();
+    LV.msg(box, 'success', 'Mot de passe modifié');
+  });
 
   // ---------------- Carte (course en ville) ----------------
   function loadLeaflet() {
@@ -193,27 +342,29 @@
       '<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Suivez votre livraison Karat Logistique : ' + location.origin + d.track_url) + '">Envoyer le lien au destinataire</a>' +
       '<button type="button" class="btn btn-ghost" id="btn-again">Nouvelle commande</button></div></div>';
     done.classList.remove('hidden');
-    $('btn-again').addEventListener('click', () => location.reload());
-    done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('btn-again').addEventListener('click', () => { form.reset(); $('btn-reset').click(); pendingMode = mode; show(); });
+    window.scrollTo(0, 0);
     loadOrders();
   });
 
   // ---------------- Mes livraisons ----------------
   async function loadOrders() {
     const r = await LV.api('/client/orders');
+    orders = r.ok ? r.data.orders : [];
+    renderHome();
     const box = $('my-orders');
-    if (!r.ok || !r.data.orders.length) { box.classList.add('hidden'); return; }
-    box.innerHTML = '<h3 style="margin:0 0 12px;font-size:18px">Mes livraisons</h3><div class="my-list">' + r.data.orders.map((o) =>
+    if (!orders.length) { box.innerHTML = '<div class="c-empty">' + LV.icon('box') + '<p>Aucune livraison pour le moment.</p><button type="button" class="btn btn-primary" data-to="commande">Commander une livraison</button></div>'; return; }
+    box.innerHTML = '<div class="my-list">' + orders.map((o) =>
       '<a class="my-row" href="/livreur/suivi?code=' + encodeURIComponent(o.code) + '"><div><b class="code">' + esc(o.code) + '</b><span class="muted">' +
       esc(o.recipient) + ' · ' + esc(o.zone) + ' · ' + LV.date(o.created_at) + '</span></div><div class="r">' + LV.badge(o.status, o.status_label) +
       '<span class="muted">' + LV.money(o.fee) + '</span></div></a>').join('') + '</div>';
-    box.classList.remove('hidden');
   }
 
   // ---------------- Démarrage ----------------
   (async () => {
     info = await LV.info();
     if (info && info.city_pricing) $('p-base').textContent = LV.money(info.city_pricing.base);
+    fillInfo();
     const r = await LV.api('/me');
     if (r.ok && r.data.user.role === 'client') return start(r.data.user);
     // Autre type de compte (agence, partenaire, livreur) : rien n'est affiché ici,

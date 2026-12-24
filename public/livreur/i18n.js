@@ -151,7 +151,7 @@
     var ready = new Promise(function (res) {
       if (document.readyState !== 'loading') res(); else document.addEventListener('DOMContentLoaded', res);
     });
-    fetch('/livreur/i18n/' + lang + '.json?v=20261224c').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/livreur/i18n/' + lang + '.json?v=20261224d').then(function (r) { return r.json(); }).then(function (d) {
       dict = d;
       var mm = d['@months'];
       if (mm) {
