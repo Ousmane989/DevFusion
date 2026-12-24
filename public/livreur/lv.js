@@ -154,8 +154,8 @@ window.LV = (function () {
       h += '<div class="bl-recap bl-green"><div><span>Stock restant total</span><b>' + d.stock.reduce((a, s) => a + s.remaining, 0) + ' unités</b></div><div><span>Valeur du stock restant</span><b>' + money(d.stock.reduce((a, s) => a + s.value, 0)) + '</b></div></div>';
     }
     if (agency && d.couriers.length) {
-      h += sec('bike', 'Gains des livreurs') + '<table class="bl-t"><thead><tr><th>Livreur</th><th class="num">Commandes</th><th class="num">Produits</th><th class="num">Argent encaissé (à remettre)</th><th class="num">Gain du livreur</th></tr></thead><tbody>' +
-        d.couriers.map((c) => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num">' + c.orders + '</td><td class="num">' + c.items + '</td><td class="num">' + money(c.collected) + '</td><td class="num bl-o"><b>' + money(c.share) + '</b></td></tr>').join('') + '</tbody></table>';
+      h += sec('bike', 'Gains des livreurs') + '<table class="bl-t"><thead><tr><th>Livreur</th><th class="num">Commandes</th><th class="num">Produits</th><th class="num">Argent encaissé</th><th class="num">Gain du livreur</th><th class="num">À remettre à l\'agence</th></tr></thead><tbody>' +
+        d.couriers.map((c) => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num">' + c.orders + '</td><td class="num">' + c.items + '</td><td class="num">' + money(c.collected) + '</td><td class="num bl-o"><b>' + money(c.share) + '</b></td><td class="num">' + money(c.remit != null ? c.remit : c.collected) + '</td></tr>').join('') + '</tbody></table>';
     }
     h += sec('shield', 'Bilan des performances') + '<div class="bl-perf"><div><b>' + d.perf.delivered + '</b><span>Commandes livrées</span></div><div><b>' + pct(d.perf.confirm_rate) + '</b><span>Taux de confirmation</span></div><div><b>' + pct(d.perf.delivery_rate) + '</b><span>Taux de livraison</span></div></div>';
     h += '<p class="bl-foot">Document généré automatiquement par Karat Logistique · ' + date(d.generated_at, true) + '</p></div>';

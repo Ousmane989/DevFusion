@@ -30,7 +30,8 @@
       (o.distance_km ? '<span class="muted">Course en ville : ' + String(o.distance_km).replace('.', ',') + ' km</span>' : '') +
       (o.description ? '<span class="muted">Colis : ' + esc(o.description) + '</span>' : '') +
       (o.note ? '<span class="muted">Note : ' + esc(o.note) + '</span>' : '') + '</div>' +
-      '<div class="amount">' + (o.collected ? (done ? 'Encaissé : ' : 'À encaisser : ') + '<span class="gold">' + money(o.collected) + '</span>' : '<span class="dim" style="font-size:16px">Rien à encaisser</span>') + '</div>' +
+      '<div class="amount">' + (o.held ? (done ? 'Encaissé : ' : 'À encaisser : ') + '<span class="gold">' + money(o.held) + '</span>' : '<span class="dim" style="font-size:16px">Rien à encaisser</span>') + '</div>' +
+      (o.gain != null ? '<p class="gain-line">Votre gain : <b>' + money(o.gain) + '</b>' + (o.held ? ' · <span>à remettre à l\'agence :</span> ' + money(o.held - o.gain) : '') + '</p>' : '') +
       (done ? '' : '<div class="btns"><a class="btn btn-dark btn-sm" href="' + tel + '">' + icon('phone', 'ico') + ' Appeler</a><a class="btn btn-dark btn-sm" target="_blank" rel="noopener" href="' + wa + '">WhatsApp</a><a class="btn btn-dark btn-sm" target="_blank" rel="noopener" href="' + maps + '">' + icon('pin', 'ico') + ' Itinéraire</a></div>' +
         '<div class="btns">' + (NEXT[o.status] || []).map(([st, l, cls]) => '<button class="btn ' + cls + '" data-act="' + st + '" data-id="' + o.id + '">' + l + '</button>').join('') + '</div>') +
       '</div>';
@@ -181,17 +182,18 @@
         ? avail.map((o) => '<div class="order-card"><div class="top"><span class="code">' + esc(o.code) + '</span>' + badge(o.status, o.status_label) + '</div>' +
             '<div class="meta"><span><b>' + esc(o.zone_name) + '</b> — ' + esc(o.address) + '</span>' +
             (o.pickup_address ? '<span class="muted">Enlèvement : ' + esc(o.pickup_address) + (o.partner_name ? ' (' + esc(o.partner_name) + ')' : '') + '</span>' : '') +
-            '<span class="muted">' + (o.items_count || 1) + ' produit(s) · à encaisser ' + money(o.collected) + '</span></div>' +
+            '<span class="muted">' + (o.items_count || 1) + ' produit(s) · à encaisser ' + money(o.collected) + '</span>' +
+            '<span class="gain-line">Votre gain : <b>' + money(o.gain || 0) + '</b></span></div>' +
             '<div class="btns"><button class="btn btn-primary" data-take="' + o.id + '"' + (av.data.location_ok ? '' : ' disabled title="Activez votre position"') + '>Prendre cette course</button></div></div>').join('')
         : '<div class="empty">Aucune commande confirmée en attente. Vous serez alerté dès qu\'il y en a une.</div>';
       const active = t.data.active || [];
       const done = t.data.done || [];
-      const toCollect = active.reduce((s, o) => s + o.collected, 0);
+      const toCollect = active.reduce((s, o) => s + (o.held != null ? o.held : o.collected), 0);
       document.getElementById('c-kpis').innerHTML =
         kpi('À livrer', active.length, 'courses en cours') +
         kpi('Livrées aujourd\'hui', done.filter((o) => o.status === 'livree').length, done.filter((o) => o.status === 'echec').length + ' échec(s)') +
         kpi('Reste à encaisser', money(toCollect), 'sur la tournée') +
-        kpi('Caisse à remettre', money(c.data.held || 0), 'à déposer à l\'agence', true);
+        kpi('Caisse à remettre', money(c.data.held || 0), 'votre gain déjà déduit', true);
       LV.setCount('tournee', active.length);
       document.getElementById('c-active').innerHTML = active.length ? active.map((o) => card(o)).join('') : '<div class="empty">Aucune course assignée pour le moment. Actualisez plus tard.</div>';
       document.getElementById('c-done').innerHTML = done.length ? done.map((o) => card(o, true)).join('') : '<div class="empty">Rien pour l\'instant.</div>';
@@ -200,11 +202,13 @@
       const r = await api('/courier/cash');
       const d = r.data;
       document.getElementById('c-cash-kpis').innerHTML =
+        kpi('Mes gains', money(d.gains || 0), 'livraisons pas encore remises') +
         kpi('Caisse à remettre', money(d.held), (d.orders || []).length + ' livraisons', true) +
         kpi('Dernière remise', d.remits && d.remits[0] ? money(d.remits[0].amount) : '—', d.remits && d.remits[0] ? date(d.remits[0].created_at, true) : '');
       document.getElementById('c-cash-list').innerHTML = (d.orders || []).length
-        ? '<table><thead><tr><th>Code</th><th>Client</th><th>Livré le</th><th class="num">Encaissé</th></tr></thead><tbody>' +
-          d.orders.map((o) => '<tr><td class="code">' + esc(o.code) + '</td><td>' + esc(o.recipient_name) + '</td><td class="muted">' + date(o.delivered_at, true) + '</td><td class="num">' + money(o.collected) + '</td></tr>').join('') + '</tbody></table>'
+        ? '<table><thead><tr><th>Code</th><th>Client</th><th>Livré le</th><th class="num">Encaissé</th><th class="num">Votre gain</th><th class="num">À remettre</th></tr></thead><tbody>' +
+          d.orders.map((o) => '<tr><td class="code">' + esc(o.code) + '</td><td>' + esc(o.recipient_name) + '</td><td class="muted">' + date(o.delivered_at, true) + '</td><td class="num">' + money(o.cash) + '</td><td class="num" style="color:var(--success)">' + money(o.gain) + '</td><td class="num"><b>' + money(o.remit) + '</b></td></tr>').join('') + '</tbody></table>' +
+          '<p class="muted" style="padding:12px 22px;font-size:13px">Vous gardez votre gain et remettez le reste à l\'agence : 100 MRU par produit livré, et 80 % du prix des courses en ville.</p>'
         : '<div class="empty">Aucun encaissement en attente. 👍</div>';
       document.getElementById('c-remits').innerHTML = (d.remits || []).length
         ? '<table><thead><tr><th>Date</th><th class="num">Livraisons</th><th class="num">Montant</th><th>Reçu par</th></tr></thead><tbody>' +

@@ -1409,3 +1409,18 @@ body.capp-on main.page-mid { max-width: 560px; padding: 0 18px 40px; }
 .capp .order-form { margin-top: 0; }
 #set-lang .lang-switch, #set-theme .theme-toggle { margin: 0; }
 @media (max-width: 400px) { .c-ban-t { font-size: 18px; } .c-ban-big .c-ban-t { font-size: 25px; } .c-round { width: 58px; height: 58px; } .c-rounds button { font-size: 13px; } }
+
+/* Gain du livreur sur chaque course */
+.gain-line { margin: 6px 0 0; font-size: 14px; color: var(--text-dim); }
+.gain-line b { color: var(--success); }
+.share-box { padding: 6px 22px 20px; }
+.share-box h3 { font-size: 16px; margin: 8px 0 10px; }
+@media (max-width: 480px) {
+  .topbar { gap: 8px; }
+  .topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+  .topbar .actions { gap: 5px; flex: none; }
+  .topbar .lang-switch button { padding: 4px 6px; font-size: 11.5px; min-width: 0; }
+  .topbar .actions .btn-sm { padding: 7px 10px; font-size: 13px; }
+}
+@media (max-width: 420px) { .topbar .actions .theme-toggle { display: none; } }
+.topbar { overflow-x: clip; }

@@ -285,11 +285,31 @@ function cityFee(km) {
 function collectedAmount(o) {
   return Number(o.cod_amount || 0) + (o.fee_payer === 'destinataire' ? Number(o.fee || 0) : 0);
 }
-// Part du livreur sur les frais d'une commande (100 MRU par produit sur 150 par
-// défaut, au prorata si l'agence a ajusté les frais) ; le reste va à l'agence.
+// Part du livreur sur les frais d'une commande ; le reste revient à l'agence.
+// - Course en ville (prix selon la distance) : l'agence prend 20 % du prix,
+//   au moins 20 MRU (arrondi à 10 MRU) ; le livreur garde le reste (80 %).
+// - Livraison au produit (boutiques, autres villes) : 100 MRU par produit sur
+//   150 pour le livreur, 50 pour l'agence (au prorata si les frais sont ajustés).
+function isCityCourse(o) { return o && o.distance_km != null && o.distance_km !== ''; }
+function agencyCityCut(fee) {
+  const p = config.livreur.cityPricing;
+  const cut = Math.max(p.agency_min || 0, Math.round(fee * (p.agency_pct || 0) / 100 / 10) * 10);
+  return Math.min(fee, cut);
+}
 function courierShare(o) {
+  const fee = Number(o.fee || 0);
+  if (isCityCourse(o)) return fee - agencyCityCut(fee);
   const per = config.livreur.feePerItem;
-  return per ? Math.round(Number(o.fee || 0) * config.livreur.courierPerItem / per) : 0;
+  return per ? Math.round(fee * config.livreur.courierPerItem / per) : 0;
+}
+// Argent que le livreur a en main pour une commande livrée : ce qu'il encaisse
+// chez le destinataire, plus le prix de la course payé par le client au départ.
+function cashHeld(o) {
+  return collectedAmount(o) + (o.fee_payer === 'expediteur' ? Number(o.fee || 0) : 0);
+}
+// Le livreur garde son gain et remet le reste à l'agence.
+function cashToRemit(o) {
+  return cashHeld(o) - courierShare(o);
 }
 // Montant net reversé au partenaire pour une commande livrée.
 function partnerNet(o) {
@@ -376,6 +396,6 @@ async function linkCollabPartner(collab, partnerId) {
 }
 
 module.exports = {
-  db, now, today, ensureReady, newTrackingCode, findZone, deliveryFee, cityDistanceKm, cityFee, collectedAmount, partnerNet, courierShare, addEvent,
+  db, now, today, ensureReady, newTrackingCode, findZone, deliveryFee, cityDistanceKm, cityFee, collectedAmount, partnerNet, courierShare, cashHeld, cashToRemit, addEvent,
   STATUSES, listActiveAgencies, acceptedCollabFor, collabsForMerchant, createBoutiqueOrder, linkCollabPartner,
 };
