@@ -1034,6 +1034,33 @@ agency.post('/payouts/:partnerId', wrap(async (req, res) => {
 }));
 
 // --- Zones desservies et délais ---
+// Nombre de livraisons effectuées par livreur (jour, 7 jours, mois, total) et gains.
+agency.get('/courier-stats', wrap(async (_req, res) => {
+  const couriers = await db.prepare("SELECT id, name, phone, status, vehicle FROM lv_users WHERE role = 'coursier' ORDER BY name").all();
+  const rows = await db.prepare("SELECT courier_id, status, delivered_at, updated_at, fee, distance_km, items_count FROM lv_orders WHERE courier_id IS NOT NULL").all();
+  const day = S.today();
+  const month = day.slice(0, 7);
+  const week = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const stats = {};
+  for (const c of couriers) stats[c.id] = { ...c, today: 0, week: 0, month: 0, total: 0, failed: 0, active: 0, gains_month: 0, gains_total: 0, last: '' };
+  for (const o of rows) {
+    const st = stats[o.courier_id];
+    if (!st) continue;
+    if (o.status === 'livree') {
+      const d = String(o.delivered_at || o.updated_at || '');
+      const g = S.courierShare(o);
+      st.total++; st.gains_total += g;
+      if (d.slice(0, 10) === day) st.today++;
+      if (d.slice(0, 10) >= week) st.week++;
+      if (d.slice(0, 7) === month) { st.month++; st.gains_month += g; }
+      if (d > st.last) st.last = d;
+    } else if (o.status === 'echec' || o.status === 'retournee') st.failed++;
+    else if (['assignee', 'recuperee', 'en_cours'].includes(o.status)) st.active++;
+  }
+  const list = Object.values(stats).sort((a, b) => b.month - a.month || b.total - a.total || a.name.localeCompare(b.name));
+  res.json({ couriers: list, month });
+}));
+
 agency.get('/zones', wrap(async (_req, res) => {
   res.json({ zones: await db.prepare('SELECT * FROM lv_zones ORDER BY sort, id').all() });
 }));
