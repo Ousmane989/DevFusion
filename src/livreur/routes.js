@@ -320,6 +320,15 @@ function geo(lat, lng) {
 
 // Inscription d'un livreur : le partage de sa position est obligatoire (accord
 // donné dans le navigateur pendant l'inscription). Compte validé par l'agence.
+// Version du contrat du livreur (page /livreur/contrat-livreur) : enregistrée
+// avec la date d'acceptation à chaque inscription.
+const COURIER_CONTRACT_VERSION = '2026-12';
+// Photo envoyée en data URL (JPEG/PNG/WebP, réduite par le navigateur) : au plus ~1,5 Mo.
+function idPhoto(v) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || ''));
+  if (!m || m[2].length < 2000 || m[2].length > 2100000) return null;
+  return { mime: m[1], data: m[2] };
+}
 router.post('/inscription-livreur', formLimiter, wrap(async (req, res) => {
   const b = req.body || {};
   const name = str(b.name, 120);
@@ -333,11 +342,21 @@ router.post('/inscription-livreur', formLimiter, wrap(async (req, res) => {
   if (!str(b.address)) return bad(res, 'Indiquez le quartier où vous livrez.');
   if (nni.length < 8 || nni.length > 12) return bad(res, 'Numéro de pièce d\'identité (NNI) invalide.');
   if (String(b.geo_consent) !== '1' || !pos) return bad(res, 'Autorisez le partage de votre position pour vous inscrire comme livreur.');
+  // Photo de la carte d'identité (recto obligatoire, verso conseillé) et contrat accepté.
+  const front = idPhoto(b.id_front);
+  if (!front) return bad(res, 'Ajoutez la photo de votre carte d\'identité (recto).');
+  const back = b.id_back ? idPhoto(b.id_back) : null;
+  if (b.id_back && !back) return bad(res, 'La photo du verso de la carte d\'identité est invalide.');
+  if (String(b.contract_accept) !== '1') return bad(res, 'Lisez et acceptez le contrat du livreur pour vous inscrire.');
   if (await db.prepare('SELECT id FROM lv_users WHERE phone = ?').get(phone)) return bad(res, 'Un compte existe déjà avec ce numéro.', 409);
-  await db.prepare(`INSERT INTO lv_users (role, name, phone, password_hash, status, vehicle, city, address, note, geo_consent, last_lat, last_lng, last_acc, last_seen, created_at)
-    VALUES ('coursier', ?, ?, ?, 'pending', ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`)
+  await db.prepare(`INSERT INTO lv_users (role, name, phone, password_hash, status, vehicle, city, address, note, geo_consent, last_lat, last_lng, last_acc, last_seen, contract_version, contract_accepted_at, created_at)
+    VALUES ('coursier', ?, ?, ?, 'pending', ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)`)
     .run(name, phone, await hashPassword(password), str(b.vehicle, 40) || 'Moto', str(b.city, 80) || 'Nouakchott', str(b.address, 120),
-      'NNI ' + nni, pos.lat, pos.lng, Math.round(Number(b.acc) || 0), S.now(), S.now());
+      'NNI ' + nni, pos.lat, pos.lng, Math.round(Number(b.acc) || 0), S.now(), COURIER_CONTRACT_VERSION, S.now(), S.now());
+  const u = await db.prepare('SELECT id FROM lv_users WHERE phone = ?').get(phone);
+  for (const [kind, img] of [['id_front', front], ['id_back', back]]) {
+    if (img) await db.prepare('INSERT INTO lv_documents (user_id, kind, mime, data, created_at) VALUES (?, ?, ?, ?, ?)').run(u.id, kind, img.mime, img.data, S.now());
+  }
   res.status(201).json({ ok: true });
 }));
 
@@ -868,7 +887,18 @@ agency.get('/users', wrap(async (req, res) => {
   if (['agence', 'partenaire', 'coursier'].includes(req.query.role)) { cond.push('role = ?'); args.push(req.query.role); }
   if (['pending', 'active', 'suspended'].includes(req.query.status)) { cond.push('status = ?'); args.push(req.query.status); }
   const rows = await db.prepare('SELECT * FROM lv_users' + (cond.length ? ' WHERE ' + cond.join(' AND ') : '') + ' ORDER BY id DESC').all(...args);
-  res.json({ users: rows.map(publicUser) });
+  const docs = await db.prepare('SELECT user_id, kind FROM lv_documents').all();
+  const byUser = {};
+  for (const d of docs) (byUser[d.user_id] || (byUser[d.user_id] = [])).push(d.kind);
+  res.json({ users: rows.map((u) => ({ ...publicUser(u), docs: byUser[u.id] || [] })) });
+}));
+// Pièce d'identité d'un livreur (visible par l'agence uniquement).
+agency.get('/users/:id/doc/:kind', wrap(async (req, res) => {
+  if (!['id_front', 'id_back'].includes(req.params.kind)) return bad(res, 'Document inconnu.', 404);
+  const d = await db.prepare('SELECT mime, data FROM lv_documents WHERE user_id = ? AND kind = ? ORDER BY id DESC LIMIT 1').get(int(req.params.id), req.params.kind);
+  if (!d) return bad(res, 'Document introuvable.', 404);
+  res.set('Cache-Control', 'private, no-store');
+  res.type(d.mime).send(Buffer.from(d.data, 'base64'));
 }));
 
 agency.post('/users', wrap(async (req, res) => {
