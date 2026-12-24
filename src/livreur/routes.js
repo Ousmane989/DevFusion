@@ -206,7 +206,26 @@ client.get('/orders', wrap(async (req, res) => {
   res.json({ orders: rows.map((o) => ({
     code: o.code, status: o.status, status_label: S.STATUSES[o.status] || o.status, created_at: o.created_at,
     recipient: o.recipient_name, zone: o.zone_name, fee: o.fee, distance_km: o.distance_km, courier: o.courier_name ? o.courier_name.split(' ')[0] : null,
+    recipient_phone: o.recipient_phone, address: o.address, zone_id: o.zone_id, drop_lat: o.drop_lat, drop_lng: o.drop_lng,
   })) });
+}));
+// Point de départ par défaut du client (« Adresses ») : sa position actuelle.
+client.post('/position', wrap(async (req, res) => {
+  const pos = geo(req.body && req.body.lat, req.body && req.body.lng);
+  if (!pos) return bad(res, 'Position invalide.');
+  await db.prepare('UPDATE lv_users SET last_lat = ?, last_lng = ?, last_acc = ?, last_seen = ?, geo_consent = 1 WHERE id = ?')
+    .run(pos.lat, pos.lng, Math.max(0, Math.round(Number(req.body.acc) || 0)), S.now(), req.lv.id);
+  res.json({ ok: true, lat: pos.lat, lng: pos.lng });
+}));
+// Changement du mot de passe par le client (« Sécurité »).
+client.post('/password', formLimiter, wrap(async (req, res) => {
+  const b = req.body || {};
+  const u = await db.prepare('SELECT password_hash FROM lv_users WHERE id = ?').get(req.lv.id);
+  if (!u || !(await verifyPassword(String(b.current || ''), u.password_hash))) return bad(res, 'Mot de passe actuel incorrect.');
+  const pw = String(b.password || '');
+  if (pw.length < 6) return bad(res, 'Le mot de passe doit contenir au moins 6 caractères.');
+  await db.prepare('UPDATE lv_users SET password_hash = ? WHERE id = ?').run(await hashPassword(pw), req.lv.id);
+  res.json({ ok: true });
 }));
 router.use('/client', client);
 
