@@ -1458,4 +1458,5 @@ body.capp-on main.page-mid { max-width: 560px; padding: 0 18px 40px; }
 .cs-total { color: var(--accent); font-size: 16px; }
 .cs-fail { color: var(--danger); }
 .cs-sum td { background: var(--surface-2); }
-#a-cstats .cell-sub, #a-cstats td:last-child { white-space: nowrap; }
+#a-cstats .cell-sub { white-space: nowrap; } #a-cstats th { white-space: normal; }
+.cs-ag { color: var(--accent); }
