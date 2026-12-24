@@ -539,8 +539,8 @@ async function buildBilan({ from, to }, partnerId) {
     totals.courier += cShare; totals.agency += fee - cShare; totals.partner_due += row.partner_net;
     if (o.stock_id) soldByStock[o.stock_id] = (soldByStock[o.stock_id] || 0) + Number(o.stock_qty || 0);
     const k = o.courier_id || 0;
-    const c = couriers[k] || (couriers[k] = { name: o.courier_name || 'Sans livreur', orders: 0, items: 0, collected: 0, share: 0 });
-    c.orders++; c.items += row.items; c.collected += row.collected; c.share += cShare;
+    const c = couriers[k] || (couriers[k] = { name: o.courier_name || 'Sans livreur', orders: 0, items: 0, collected: 0, share: 0, remit: 0 });
+    c.orders++; c.items += row.items; c.collected += row.collected; c.share += cShare; c.remit += S.cashToRemit(o);
     return row;
   });
 
@@ -626,7 +626,8 @@ courier.use(requireRole('coursier'));
 courier.get('/tour', wrap(async (req, res) => {
   const active = await db.prepare(ORDER_SELECT + " WHERE o.courier_id = ? AND o.status IN ('assignee', 'recuperee', 'en_cours', 'reportee') ORDER BY o.id").all(req.lv.id);
   const done = await db.prepare(ORDER_SELECT + " WHERE o.courier_id = ? AND o.status IN ('livree', 'echec') AND o.updated_at >= ? ORDER BY o.updated_at DESC").all(req.lv.id, S.today());
-  res.json({ active: active.map(decorate), done: done.map(decorate) });
+  const withGain = (o) => ({ ...decorate(o), gain: S.courierShare(o), held: S.cashHeld(o) });
+  res.json({ active: active.map(withGain), done: done.map(withGain) });
 }));
 
 const COURIER_NEXT = { assignee: ['recuperee'], reportee: ['recuperee', 'en_cours'], recuperee: ['en_cours'], en_cours: ['livree', 'echec', 'reportee'] };
@@ -676,7 +677,7 @@ const fresh = (u) => u && u.last_seen && (Date.now() - new Date(String(u.last_se
 courier.get('/available', wrap(async (req, res) => {
   const rows = await db.prepare(ORDER_SELECT + " WHERE o.status = 'confirmee' AND o.courier_id IS NULL ORDER BY o.updated_at").all();
   const me = await db.prepare('SELECT last_seen FROM lv_users WHERE id = ?').get(req.lv.id);
-  res.json({ orders: rows.map(decorate), location_ok: Boolean(fresh(me)) });
+  res.json({ orders: rows.map((o) => ({ ...decorate(o), gain: S.courierShare(o) })), location_ok: Boolean(fresh(me)) });
 }));
 courier.post('/orders/:id/take', wrap(async (req, res) => {
   const pos = geo(req.body && req.body.lat, req.body && req.body.lng);
@@ -697,7 +698,11 @@ courier.post('/orders/:id/take', wrap(async (req, res) => {
 courier.get('/cash', wrap(async (req, res) => {
   const rows = await db.prepare("SELECT * FROM lv_orders WHERE courier_id = ? AND status = 'livree' AND cash_remit_id IS NULL ORDER BY delivered_at DESC").all(req.lv.id);
   const remits = await db.prepare('SELECT * FROM lv_cash WHERE courier_id = ? ORDER BY id DESC LIMIT 50').all(req.lv.id);
-  res.json({ held: rows.reduce((s, o) => s + S.collectedAmount(o), 0), orders: rows.map(decorate), remits });
+  res.json({
+    held: rows.reduce((s, o) => s + S.cashToRemit(o), 0),
+    gains: rows.reduce((s, o) => s + S.courierShare(o), 0),
+    orders: rows.map((o) => ({ ...decorate(o), gain: S.courierShare(o), remit: S.cashToRemit(o), cash: S.cashHeld(o) })), remits,
+  });
 }));
 
 router.use('/courier', courier);
@@ -710,7 +715,7 @@ agency.use(requireRole('agence'));
 
 agency.get('/summary', wrap(async (req, res) => {
   const d = S.today();
-  const all = await db.prepare('SELECT status, cod_amount, fee, fee_payer, courier_id, cash_remit_id, payout_id, partner_id, created_at, delivered_at FROM lv_orders').all();
+  const all = await db.prepare('SELECT status, cod_amount, fee, fee_payer, distance_km, items_count, courier_id, cash_remit_id, payout_id, partner_id, created_at, delivered_at FROM lv_orders').all();
   const by = {};
   let todayNew = 0, todayDelivered = 0, cashOut = 0, payoutDue = 0, feesMonth = 0, unassigned = 0;
   const month = d.slice(0, 7);
@@ -720,7 +725,7 @@ agency.get('/summary', wrap(async (req, res) => {
     if (o.status === 'livree') {
       if (String(o.delivered_at).startsWith(d)) todayDelivered++;
       if (String(o.delivered_at).startsWith(month)) feesMonth += Number(o.fee);
-      if (!o.cash_remit_id && o.courier_id) cashOut += S.collectedAmount(o);
+      if (!o.cash_remit_id && o.courier_id) cashOut += S.cashToRemit(o);
       if (o.partner_id && o.cash_remit_id && !o.payout_id) payoutDue += S.partnerNet(o);
     }
     if (o.status === 'confirmee' && !o.courier_id) unassigned++;
@@ -953,7 +958,7 @@ agency.get('/cash', wrap(async (_req, res) => {
   const held = {};
   for (const o of rows) {
     const h = held[o.courier_id] || (held[o.courier_id] = { amount: 0, count: 0 });
-    h.amount += S.collectedAmount(o);
+    h.amount += S.cashToRemit(o);
     h.count++;
   }
   const remits = await db.prepare('SELECT r.*, u.name AS courier_name FROM lv_cash r LEFT JOIN lv_users u ON u.id = r.courier_id ORDER BY r.id DESC LIMIT 100').all();
@@ -963,7 +968,7 @@ agency.post('/cash/:courierId', wrap(async (req, res) => {
   const cid = int(req.params.courierId);
   const rows = await db.prepare("SELECT * FROM lv_orders WHERE status = 'livree' AND cash_remit_id IS NULL AND courier_id = ?").all(cid);
   if (!rows.length) return bad(res, 'Aucun encaissement à remettre pour ce livreur.');
-  const amount = rows.reduce((s, o) => s + S.collectedAmount(o), 0);
+  const amount = rows.reduce((s, o) => s + S.cashToRemit(o), 0);
   const r = await db.prepare('INSERT INTO lv_cash (courier_id, amount, orders_count, received_by, created_at) VALUES (?, ?, ?, ?, ?)')
     .run(cid, amount, rows.length, req.lv.name || 'Agence', S.now());
   for (const o of rows) await db.prepare('UPDATE lv_orders SET cash_remit_id = ? WHERE id = ?').run(r.lastInsertRowid, o.id);
@@ -1061,7 +1066,7 @@ agency.get('/bilan', wrap(async (req, res) => {
   const p = pid ? await db.prepare("SELECT business_name, name, phone FROM lv_users WHERE id = ? AND role = 'partenaire'").get(pid) : null;
   if (pid && !p) return bad(res, 'Partenaire introuvable.', 404);
   const b = await buildBilan(bilanPeriod(req.query), pid);
-  res.json({ ...b, partner: p ? { name: p.business_name || p.name, phone: p.phone } : null, shares: { fee_per_item: config.livreur.feePerItem, courier_per_item: config.livreur.courierPerItem } });
+  res.json({ ...b, partner: p ? { name: p.business_name || p.name, phone: p.phone } : null, shares: { fee_per_item: config.livreur.feePerItem, courier_per_item: config.livreur.courierPerItem, city_agency_pct: config.livreur.cityPricing.agency_pct, city_agency_min: config.livreur.cityPricing.agency_min } });
 }));
 
 // --- Collaborations avec les boutiques Karat (demande / acceptation) ---

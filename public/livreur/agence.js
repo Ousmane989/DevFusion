@@ -513,7 +513,7 @@
       const today = (r.data.remits || []).filter((x) => String(x.created_at).startsWith(new Date().toISOString().slice(0, 10))).reduce((s, x) => s + x.amount, 0);
       document.getElementById('a-cash-kpis').innerHTML = kpi('Chez les livreurs', money(total), list.filter((c) => c.amount).length + ' livreur(s)', true) + kpi('Reçu aujourd\'hui', money(today), 'Remises validées');
       document.getElementById('a-cash').innerHTML = list.length
-        ? '<table><thead><tr><th>Livreur</th><th>Téléphone</th><th class="num">Livraisons</th><th class="num">Montant détenu</th><th></th></tr></thead><tbody>' +
+        ? '<table><thead><tr><th>Livreur</th><th>Téléphone</th><th class="num">Livraisons</th><th class="num">À remettre (gain du livreur déduit)</th><th></th></tr></thead><tbody>' +
           list.map((c) => '<tr><td>' + esc(c.name) + '</td><td class="muted">' + esc(phoneFmt(c.phone)) + '</td><td class="num">' + c.count + '</td><td class="num"><b>' + money(c.amount) + '</b></td>' +
             '<td class="num">' + (c.amount || c.count ? '<button class="btn btn-primary btn-sm" data-remit="' + c.id + '" data-amount="' + c.amount + '" data-name="' + esc(c.name) + '">Recevoir la caisse</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
         : '<div class="empty">Aucun livreur.</div>';
@@ -546,7 +546,11 @@
     async tarifs() {
       const r = await api('/agency/zones');
       const rows = r.data.zones || [];
-      document.getElementById('a-zones').innerHTML = '<table><thead><tr><th>Zone</th><th>Région</th><th>Délai</th><th>Active</th><th></th></tr></thead><tbody>' +
+      document.getElementById('a-zones').innerHTML = '<div class="share-box"><h3>Part du livreur et part de l\'agence</h3><table><thead><tr><th>Type de livraison</th><th class="num">Prix</th><th class="num">Livreur</th><th class="num">Agence</th></tr></thead><tbody>' +
+        '<tr><td>Boutique / autre ville (par produit)</td><td class="num">' + money(perItem) + '</td><td class="num">' + money(100) + '</td><td class="num"><b>' + money(perItem - 100) + '</b></td></tr>' +
+        [100, 150, 200, 300].map((f) => { const cut = Math.min(f, Math.max(20, Math.round(f * 0.2 / 10) * 10)); return '<tr><td>Course en ville à ' + money(f) + '</td><td class="num">' + money(f) + '</td><td class="num">' + money(f - cut) + '</td><td class="num"><b>' + money(cut) + '</b></td></tr>'; }).join('') +
+        '</tbody></table><p class="muted" style="font-size:13px;margin:10px 0 0">Courses en ville : l\'agence prend 20 % du prix (au moins 20 MRU). Le livreur garde son gain et remet le reste de l\'argent à l\'agence.</p></div>' +
+        '<table><thead><tr><th>Zone</th><th>Région</th><th>Délai</th><th>Active</th><th></th></tr></thead><tbody>' +
         rows.map((z) => '<tr data-zone="' + z.id + '"><td><input name="name" value="' + esc(z.name) + '" style="min-width:140px" /></td><td><input name="region" value="' + esc(z.region) + '" style="min-width:140px" /></td>' +
           '<td><input name="delay" value="' + esc(z.delay) + '" style="min-width:110px" /></td>' +
           '<td><input name="active" type="checkbox"' + (z.active ? ' checked' : '') + ' style="width:auto" /></td><td><button class="btn btn-ghost btn-sm" data-save-zone="' + z.id + '">Enregistrer</button></td></tr>').join('') + '</tbody></table>' +
