@@ -148,6 +148,23 @@
   }
 
   // --------- Comptes ---------
+  // Pièce d'identité et contrat du livreur (envoyés à l'inscription).
+  const idCache = {};
+  function idBtn(u) {
+    idCache[u.id] = u;
+    const has = (u.docs || []).length;
+    return '<button class="btn ' + (has ? 'btn-dark' : 'btn-ghost') + ' btn-sm" data-idcard="' + u.id + '">' + (has ? 'Carte d\'identité' : 'Pas de carte') + '</button>';
+  }
+  function showId(id) {
+    const u = idCache[id];
+    if (!u) return;
+    const docs = u.docs || [];
+    const img = (k, l) => docs.indexOf(k) >= 0 ? '<div><p class="muted" style="margin:0 0 6px">' + l + '</p><a target="_blank" rel="noopener" href="/api/livreur/agency/users/' + u.id + '/doc/' + k + '"><img src="/api/livreur/agency/users/' + u.id + '/doc/' + k + '" alt="' + l + '" /></a></div>' : '';
+    modal(u.name, '<div class="id-view">' +
+      '<p style="margin:0">' + esc(phoneFmt(u.phone)) + (u.note ? ' · ' + esc(u.note) : '') + (u.vehicle ? ' · ' + esc(u.vehicle) : '') + '</p>' +
+      (docs.length ? img('id_front', 'Recto') + img('id_back', 'Verso') : '<div class="empty">Aucune photo de carte d\'identité (compte créé avant cette étape ou par l\'agence).</div>') +
+      '<p class="muted" style="margin:0">' + (u.contract_accepted_at ? 'Contrat accepté le ' + date(u.contract_accepted_at, true) + ' (version ' + esc(u.contract_version) + ') · <a target="_blank" rel="noopener" href="/livreur/contrat-livreur">Voir le contrat</a>' : 'Contrat non accepté en ligne.') + '</p></div>');
+  }
   function usersTable(rows, role) {
     if (!rows.length) return '<div class="empty">Aucun compte.</div>';
     const extra = role === 'coursier' ? '<th>Véhicule</th><th>Quartier</th>' : role === 'partenaire' ? '<th>Activité</th><th>Reversement</th>' : '';
@@ -158,6 +175,7 @@
         (role === 'partenaire' ? '<td class="muted">' + esc(u.activity || '—') + '</td><td class="muted">' + esc((u.payout_method || '—') + ' ' + (u.payout_number || '')) + '</td>' : '') +
         '<td>' + badge(u.status, LV.USER_STATUS[u.status]) + '</td><td class="muted">' + date(u.created_at) + '</td><td class="num"><div class="row-acts">' +
         (u.status !== 'active' ? '<button class="btn btn-success btn-sm" data-user="' + u.id + '" data-set="active">' + (u.status === 'pending' ? 'Valider' : 'Réactiver') + '</button> ' : '<button class="btn btn-ghost btn-sm" data-user="' + u.id + '" data-set="suspended">Suspendre</button> ') +
+        (role === 'coursier' ? idBtn(u) + ' ' : '') +
         '<button class="btn btn-ghost btn-sm" data-user="' + u.id + '" data-pw>Mot de passe</button>' +
         (role === 'partenaire' ? ' <button class="btn btn-ghost btn-sm" data-orders-of="' + u.id + '">Commandes</button>' +
           ' <button class="btn btn-danger btn-sm" data-del-partner="' + u.id + '" data-name="' + esc(u.business_name || u.name) + '">Supprimer</button>' : '') +
@@ -609,7 +627,7 @@
       '<div class="req-item"><span class="badge st-assignee">Nouveau livreur</span><div class="who"><b>' + esc(p.name) + '</b><span>' + esc(phoneFmt(p.phone)) + (p.vehicle ? ' · ' + esc(p.vehicle) : '') +
       (p.address ? ' · ' + esc(p.address) : '') + (p.note ? ' · ' + esc(p.note) : '') +
       (p.geo_consent ? ' · position autorisée ✓' : '') + ' · ' + date(p.created_at, true) + '</span></div>' +
-      '<div class="actions"><a class="btn btn-dark btn-sm" href="tel:+' + esc(p.phone) + '">Appeler</a><button class="btn btn-success btn-sm" data-user="' + p.id + '" data-set="active">Accepter</button>' +
+      '<div class="actions">' + idBtn(p) + '<a class="btn btn-dark btn-sm" href="tel:+' + esc(p.phone) + '">Appeler</a><button class="btn btn-success btn-sm" data-user="' + p.id + '" data-set="active">Accepter</button>' +
       '<button class="btn btn-danger btn-sm" data-user="' + p.id + '" data-set="suspended">Refuser</button></div></div>'));
     document.getElementById('a-requests-panel').classList.toggle('hidden', !rows.length);
     document.getElementById('a-requests').innerHTML = rows.join('');
@@ -623,6 +641,8 @@
   // --------- Actions (délégation) ---------
   document.addEventListener('click', async (e) => {
     const t = e.target;
+    const idc = t.closest && t.closest('[data-idcard]');
+    if (idc) { showId(idc.dataset.idcard); return; }
     let b;
     if (t.closest('[data-new-order]')) return newOrder();
     if ((b = t.closest('[data-new-user]'))) return newUser(b.dataset.newUser);

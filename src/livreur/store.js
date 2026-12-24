@@ -107,6 +107,15 @@ const SCHEMA = `
     created_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_lv_events_order ON lv_events(order_id);
+  CREATE TABLE IF NOT EXISTS lv_documents (
+    id ${ID},
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    mime TEXT NOT NULL DEFAULT 'image/jpeg',
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_lv_documents_user ON lv_documents (user_id);
   CREATE TABLE IF NOT EXISTS lv_cash (
     id ${ID},
     courier_id INTEGER NOT NULL,
@@ -241,6 +250,10 @@ function ensureReady() {
       // Commandes des clients du site : compte client + course en ville (points GPS, distance).
       for (const col of ['client_id INTEGER', 'pickup_lat REAL', 'pickup_lng REAL', 'drop_lat REAL', 'drop_lng REAL', 'distance_km REAL']) {
         try { await db.exec('ALTER TABLE lv_orders ADD COLUMN ' + col); } catch (_) { /* déjà présente */ }
+      }
+      // Contrat du livreur accepté à l'inscription (version et date).
+      for (const col of ["contract_version TEXT NOT NULL DEFAULT ''", "contract_accepted_at TEXT NOT NULL DEFAULT ''"]) {
+        try { await db.exec('ALTER TABLE lv_users ADD COLUMN ' + col); } catch (_) { /* déjà présente */ }
       }
       // Prix unitaire des articles (valeur du stock dans le bilan).
       try { await db.exec('ALTER TABLE lv_stock ADD COLUMN price INTEGER NOT NULL DEFAULT 0'); } catch (_) { /* déjà présente */ }
