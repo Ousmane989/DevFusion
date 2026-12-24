@@ -147,6 +147,18 @@
     });
   }
 
+  // Statistiques de livraisons par livreur (vue Livreurs) + export CSV.
+  let cstats = [];
+  function exportCstats() {
+    const head = ['Livreur', 'Téléphone', 'Aujourd\'hui', '7 derniers jours', 'Ce mois', 'Total livrées', 'Échecs', 'En cours', 'Gains du mois', 'Gains total', 'Dernière livraison'];
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [head.map(q).join(';')].concat(cstats.map((c) => [c.name, c.phone, c.today, c.week, c.month, c.total, c.failed, c.active, c.gains_month, c.gains_total, c.last].map(q).join(';')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'livraisons-par-livreur.csv';
+    a.click();
+  }
+
   // --------- Comptes ---------
   // Pièce d'identité et contrat du livreur (envoyés à l'inscription).
   const idCache = {};
@@ -493,6 +505,18 @@
     async livreurs() {
       await loadPeople();
       document.getElementById('a-couriers').innerHTML = usersTable(couriers, 'coursier');
+      const r = await api('/agency/courier-stats');
+      const list = (r.data && r.data.couriers) || [];
+      cstats = list;
+      const tot = list.reduce((a, c) => ({ today: a.today + c.today, week: a.week + c.week, month: a.month + c.month, total: a.total + c.total, failed: a.failed + c.failed }), { today: 0, week: 0, month: 0, total: 0, failed: 0 });
+      document.getElementById('a-cstats').innerHTML = !list.length ? '<div class="empty">Aucun livreur.</div>' :
+        '<table><thead><tr><th>Livreur</th><th class="num">Aujourd\'hui</th><th class="num">7 derniers jours</th><th class="num">Ce mois</th><th class="num">Total livrées</th><th class="num">Échecs</th><th class="num">En cours</th><th class="num">Gains du mois</th><th>Dernière livraison</th></tr></thead><tbody>' +
+        list.map((c) => '<tr><td><b>' + esc(c.name) + '</b><span class="cell-sub">' + esc(phoneFmt(c.phone)) + (c.status !== 'active' ? ' · ' + esc(LV.USER_STATUS[c.status] || c.status) : '') + '</span></td>' +
+          '<td class="num">' + c.today + '</td><td class="num">' + c.week + '</td><td class="num"><b>' + c.month + '</b></td><td class="num"><b class="cs-total">' + c.total + '</b></td>' +
+          '<td class="num' + (c.failed ? ' cs-fail' : '') + '">' + c.failed + '</td><td class="num">' + c.active + '</td><td class="num">' + money(c.gains_month) + '</td>' +
+          '<td class="muted">' + (c.last ? date(c.last, true) : '—') + '</td></tr>').join('') +
+        '<tr class="cs-sum"><td><b>Total</b></td><td class="num"><b>' + tot.today + '</b></td><td class="num"><b>' + tot.week + '</b></td><td class="num"><b>' + tot.month + '</b></td><td class="num"><b>' + tot.total + '</b></td><td class="num"><b>' + tot.failed + '</b></td><td></td><td></td><td></td></tr>' +
+        '</tbody></table>';
     },
     async partenaires() {
       await loadPeople();
@@ -641,6 +665,7 @@
   // --------- Actions (délégation) ---------
   document.addEventListener('click', async (e) => {
     const t = e.target;
+    if (t.closest && t.closest('[data-export-cstats]')) { exportCstats(); return; }
     const idc = t.closest && t.closest('[data-idcard]');
     if (idc) { showId(idc.dataset.idcard); return; }
     let b;

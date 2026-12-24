@@ -1455,3 +1455,7 @@ body.capp-on main.page-mid { max-width: 560px; padding: 0 18px 40px; }
 .contract-t th { font-size: 12.5px; text-transform: uppercase; color: var(--text-mute); letter-spacing: .03em; }
 .id-view { display: grid; gap: 12px; }
 .id-view img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.cs-total { color: var(--accent); font-size: 16px; }
+.cs-fail { color: var(--danger); }
+.cs-sum td { background: var(--surface-2); }
+#a-cstats .cell-sub, #a-cstats td:last-child { white-space: nowrap; }
