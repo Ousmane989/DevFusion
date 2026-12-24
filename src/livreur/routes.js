@@ -1042,17 +1042,18 @@ agency.get('/courier-stats', wrap(async (_req, res) => {
   const month = day.slice(0, 7);
   const week = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
   const stats = {};
-  for (const c of couriers) stats[c.id] = { ...c, today: 0, week: 0, month: 0, total: 0, failed: 0, active: 0, gains_month: 0, gains_total: 0, last: '' };
+  for (const c of couriers) stats[c.id] = { ...c, today: 0, week: 0, month: 0, total: 0, failed: 0, active: 0, gains_month: 0, gains_total: 0, agency_today: 0, agency_month: 0, agency_total: 0, last: '' };
   for (const o of rows) {
     const st = stats[o.courier_id];
     if (!st) continue;
     if (o.status === 'livree') {
       const d = String(o.delivered_at || o.updated_at || '');
       const g = S.courierShare(o);
-      st.total++; st.gains_total += g;
-      if (d.slice(0, 10) === day) st.today++;
+      const ag = Math.max(0, Number(o.fee || 0) - g);
+      st.total++; st.gains_total += g; st.agency_total += ag;
+      if (d.slice(0, 10) === day) { st.today++; st.agency_today += ag; }
       if (d.slice(0, 10) >= week) st.week++;
-      if (d.slice(0, 7) === month) { st.month++; st.gains_month += g; }
+      if (d.slice(0, 7) === month) { st.month++; st.gains_month += g; st.agency_month += ag; }
       if (d > st.last) st.last = d;
     } else if (o.status === 'echec' || o.status === 'retournee') st.failed++;
     else if (['assignee', 'recuperee', 'en_cours'].includes(o.status)) st.active++;

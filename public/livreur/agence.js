@@ -150,9 +150,9 @@
   // Statistiques de livraisons par livreur (vue Livreurs) + export CSV.
   let cstats = [];
   function exportCstats() {
-    const head = ['Livreur', 'Téléphone', 'Aujourd\'hui', '7 derniers jours', 'Ce mois', 'Total livrées', 'Échecs', 'En cours', 'Gains du mois', 'Gains total', 'Dernière livraison'];
+    const head = ['Livreur', 'Téléphone', 'Aujourd\'hui', '7 derniers jours', 'Ce mois', 'Total livrées', 'Échecs', 'En cours', 'Gains du livreur (mois)', 'Gains du livreur (total)', 'Part agence aujourd\'hui', 'Part agence (mois)', 'Part agence (total)', 'Dernière livraison'];
     const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const lines = [head.map(q).join(';')].concat(cstats.map((c) => [c.name, c.phone, c.today, c.week, c.month, c.total, c.failed, c.active, c.gains_month, c.gains_total, c.last].map(q).join(';')));
+    const lines = [head.map(q).join(';')].concat(cstats.map((c) => [c.name, c.phone, c.today, c.week, c.month, c.total, c.failed, c.active, c.gains_month, c.gains_total, c.agency_today, c.agency_month, c.agency_total, c.last].map(q).join(';')));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = 'livraisons-par-livreur.csv';
@@ -508,14 +508,20 @@
       const r = await api('/agency/courier-stats');
       const list = (r.data && r.data.couriers) || [];
       cstats = list;
-      const tot = list.reduce((a, c) => ({ today: a.today + c.today, week: a.week + c.week, month: a.month + c.month, total: a.total + c.total, failed: a.failed + c.failed }), { today: 0, week: 0, month: 0, total: 0, failed: 0 });
+      const tot = list.reduce((a, c) => ({ today: a.today + c.today, week: a.week + c.week, month: a.month + c.month, total: a.total + c.total, failed: a.failed + c.failed, gm: a.gm + c.gains_month, at: a.at + c.agency_today, am: a.am + c.agency_month, atot: a.atot + c.agency_total }), { today: 0, week: 0, month: 0, total: 0, failed: 0, gm: 0, at: 0, am: 0, atot: 0 });
+      document.getElementById('a-cs-kpis').innerHTML =
+        kpi('Part de l\'agence aujourd\'hui', money(tot.at), tot.today + ' livraison(s) aujourd\'hui', true) +
+        kpi('Part de l\'agence ce mois', money(tot.am), tot.month + ' livraison(s) ce mois') +
+        kpi('Part de l\'agence au total', money(tot.atot), tot.total + ' livraison(s) au total') +
+        kpi('Gains des livreurs ce mois', money(tot.gm), 'déjà gardés par les livreurs');
       document.getElementById('a-cstats').innerHTML = !list.length ? '<div class="empty">Aucun livreur.</div>' :
-        '<table><thead><tr><th>Livreur</th><th class="num">Aujourd\'hui</th><th class="num">7 derniers jours</th><th class="num">Ce mois</th><th class="num">Total livrées</th><th class="num">Échecs</th><th class="num">En cours</th><th class="num">Gains du mois</th><th>Dernière livraison</th></tr></thead><tbody>' +
-        list.map((c) => '<tr><td><b>' + esc(c.name) + '</b><span class="cell-sub">' + esc(phoneFmt(c.phone)) + (c.status !== 'active' ? ' · ' + esc(LV.USER_STATUS[c.status] || c.status) : '') + '</span></td>' +
+        '<table><thead><tr><th>Livreur</th><th class="num">Aujourd\'hui</th><th class="num">7 jours</th><th class="num">Ce mois</th><th class="num">Total</th><th class="num">Échecs</th><th class="num">Gain livreur (mois)</th><th class="num">Part agence (mois)</th><th class="num">Part agence (total)</th></tr></thead><tbody>' +
+        list.map((c) => '<tr><td><b>' + esc(c.name) + '</b><span class="cell-sub">' + (c.last ? 'Dernière : ' + date(c.last, true) : esc(phoneFmt(c.phone))) + (c.status !== 'active' ? ' · ' + esc(LV.USER_STATUS[c.status] || c.status) : '') + (c.active ? ' · ' + c.active + ' en cours' : '') + '</span></td>' +
           '<td class="num">' + c.today + '</td><td class="num">' + c.week + '</td><td class="num"><b>' + c.month + '</b></td><td class="num"><b class="cs-total">' + c.total + '</b></td>' +
-          '<td class="num' + (c.failed ? ' cs-fail' : '') + '">' + c.failed + '</td><td class="num">' + c.active + '</td><td class="num">' + money(c.gains_month) + '</td>' +
-          '<td class="muted">' + (c.last ? date(c.last, true) : '—') + '</td></tr>').join('') +
-        '<tr class="cs-sum"><td><b>Total</b></td><td class="num"><b>' + tot.today + '</b></td><td class="num"><b>' + tot.week + '</b></td><td class="num"><b>' + tot.month + '</b></td><td class="num"><b>' + tot.total + '</b></td><td class="num"><b>' + tot.failed + '</b></td><td></td><td></td><td></td></tr>' +
+          '<td class="num' + (c.failed ? ' cs-fail' : '') + '">' + c.failed + '</td><td class="num">' + money(c.gains_month) + '</td>' +
+          '<td class="num cs-ag"><b>' + money(c.agency_month) + '</b></td><td class="num cs-ag"><b>' + money(c.agency_total) + '</b></td></tr>').join('') +
+        '<tr class="cs-sum"><td><b>Total</b></td><td class="num"><b>' + tot.today + '</b></td><td class="num"><b>' + tot.week + '</b></td><td class="num"><b>' + tot.month + '</b></td><td class="num"><b>' + tot.total + '</b></td><td class="num"><b>' + tot.failed + '</b></td>' +
+        '<td class="num"><b>' + money(tot.gm) + '</b></td><td class="num cs-ag"><b>' + money(tot.am) + '</b></td><td class="num cs-ag"><b>' + money(tot.atot) + '</b></td></tr>' +
         '</tbody></table>';
     },
     async partenaires() {
