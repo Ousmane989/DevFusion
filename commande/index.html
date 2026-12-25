@@ -26,7 +26,7 @@ body {
   margin: 0; padding-top: var(--barre);
   background: #fff; color: var(--texte);
   font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  overflow-wrap: break-word;
+  overflow-wrap: break-word; overflow-x: clip;
 }
 h1, h2, p { margin: 0; }
 h1, h2 { line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
@@ -56,10 +56,31 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* 2. Produit */
 .achat { display: grid; gap: 24px; padding-block: 16px 48px; }
-.photo { aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: var(--fond-doux); display: grid; place-items: center; }
+.galerie { position: relative; }
+.photo { position: relative; aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: var(--fond-doux); box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--principale) 55%, transparent); }
+.glisse { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.glisse::-webkit-scrollbar { display: none; }
+.vue { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; display: grid; place-items: center; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vue.active img { animation: zoom 7s ease-out both; }
 .vide { text-align: center; color: var(--doux); padding: 24px; }
 .vide svg { width: 72px; height: 72px; display: block; margin: 0 auto 12px; color: var(--principale); }
+.vue.active .vide svg { animation: flotte 3s ease-in-out infinite; }
+.fleche {
+  position: absolute; top: 50%; margin-top: -24px; width: 48px; height: 48px; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / .92); color: #17141a; display: grid; place-items: center; box-shadow: 0 3px 12px rgb(0 0 0 / .2); transition: transform .2s;
+}
+.fleche:active { transform: scale(.85); }
+.fleche svg { width: 22px; height: 22px; }
+#precedente { left: 12px; } #suivante { right: 12px; }
+.compteur { position: absolute; right: 14px; bottom: 14px; padding: 5px 13px; border-radius: 99px; background: rgb(23 20 26 / .82); color: #fff; font-size: 15px; font-weight: 700; }
+.vignettes { display: flex; gap: 10px; overflow-x: auto; padding: 14px 3px 4px; scrollbar-width: none; }
+.vignettes button {
+  flex: 0 0 66px; height: 66px; padding: 0; border: 3px solid transparent; border-radius: 16px; overflow: hidden;
+  background: var(--fond-doux); color: var(--doux); font-weight: 800; opacity: .65; transition: transform .3s cubic-bezier(.3,1.8,.5,1), opacity .3s, border-color .3s;
+}
+.vignettes button[aria-current="true"] { border-color: var(--principale); opacity: 1; transform: translateY(-4px); }
+.vignettes img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fiche { display: grid; gap: 10px; align-content: start; margin-top: 20px; }
 h1 { font-size: clamp(29px, 7.5vw, 42px); font-weight: 800; }
 .prix { font-size: 29px; font-weight: 800; color: var(--principale); line-height: 1.2; }
@@ -103,7 +124,7 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
   background: #25d366; color: #05291a; font-size: clamp(16px, 4.6vw, 19px); font-weight: 800; line-height: 1.2;
 }
 .commander svg { width: 28px; height: 28px; flex: none; }
-.commander:active { transform: scale(.985); }
+.commander:active { transform: scale(.95); }
 .note { font-size: 15px; color: var(--doux); text-align: center; }
 .flottant {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15;
@@ -123,6 +144,61 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 
 .pied { background: var(--secondaire); color: var(--sur-secondaire); padding: 28px 90px 32px 16px; font-size: 16px; }
 
+/* ---------- Animations ---------- */
+@keyframes zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+@keyframes flotte { 50% { transform: translateY(-9px) rotate(-3deg); } }
+@keyframes derive { to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.25); } }
+@keyframes mot { from { opacity: 0; transform: translateY(.9em) rotate(5deg); } }
+@keyframes eclat { 0%, 55% { transform: translateX(-130%) skewX(-20deg); } 90%, 100% { transform: translateX(430%) skewX(-20deg); } }
+@keyframes respire { 50% { scale: 1.025; } }
+@keyframes onde { from { transform: scale(1); opacity: .55; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes salue { 0%, 84%, 100% { transform: rotate(0); } 88%, 94% { transform: rotate(-16deg); } 91%, 97% { transform: rotate(16deg); } }
+@keyframes etoile { from { opacity: 0; transform: scale(0) rotate(-140deg); } 70% { transform: scale(1.35) rotate(10deg); } }
+@keyframes tracer { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* Barre de progression de lecture */
+.progression { position: fixed; top: var(--barre); left: 0; right: 0; height: 4px; z-index: 19; background: var(--secondaire); transform: scaleX(0); transform-origin: left; }
+
+/* Halos colorés derrière le produit */
+main { position: relative; }
+.halos { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.halos i { position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--principale) 26%, transparent), transparent); animation: derive 9s ease-in-out infinite alternate; }
+.halos i:nth-child(1) { left: -170px; top: 120px; --dx: 130px; --dy: 90px; }
+.halos i:nth-child(2) { right: -190px; top: 480px; --dx: -120px; --dy: -110px; animation-duration: 12s; }
+.halos i:nth-child(3) { left: -150px; top: 980px; --dx: 170px; --dy: 120px; animation-duration: 14s; }
+
+/* Apparition au défilement (activée par le script) */
+.anime [data-a] { opacity: 0; transform: translateY(38px); transition: opacity .6s, transform .8s cubic-bezier(.2,1.3,.4,1); transition-delay: var(--d, 0s); }
+.anime [data-a="gauche"] { transform: translateX(-30px); }
+.anime [data-a="droite"] { transform: translateX(30px); }
+.anime [data-a="zoom"] { transform: scale(.86); }
+.anime [data-a].vu { opacity: 1; transform: none; }
+h1 span { display: inline-block; }
+.anime h1 span { animation: mot .7s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(.25s + var(--i) * .08s); }
+
+/* Champs : coche verte quand la saisie est correcte */
+.saisie { position: relative; }
+.saisie input { padding-right: 50px; transition: border-color .25s, background .25s, box-shadow .25s; }
+.saisie svg { position: absolute; right: 14px; top: 50%; width: 26px; height: 26px; margin-top: -13px; padding: 5px; border-radius: 50%; background: #14804a; color: #fff; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.9,.5,1); pointer-events: none; }
+.saisie.bon svg { transform: scale(1); }
+.saisie.bon path { stroke-dasharray: 24; animation: tracer .45s .12s both; }
+
+.quantite button { transition: transform .18s cubic-bezier(.3,1.9,.5,1), background .2s; }
+.quantite button:active { transform: scale(.82); }
+.commander { position: relative; overflow: hidden; transition: transform .15s; animation: respire 2.2s ease-in-out infinite; box-shadow: 0 12px 26px -10px rgb(20 140 75 / .8); }
+.commander::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 26%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent); animation: eclat 3.6s ease-in-out infinite; }
+.commander svg { animation: salue 3.6s infinite; }
+.flottant::before, .flottant::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #1fa855; z-index: -1; animation: onde 2.4s ease-out infinite; }
+.flottant::after { animation-delay: 1.2s; }
+.flottant svg { animation: salue 5s infinite; }
+.etoiles i { display: inline-block; font-style: normal; }
+.anime .etoiles i { opacity: 0; }
+.anime .vu .etoiles i { opacity: 1; animation: etoile .55s both; animation-delay: calc(.25s + var(--i) * .11s); }
+.confetti { position: fixed; z-index: 30; width: 10px; height: 15px; border-radius: 2px; pointer-events: none; }
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sans-animation *, .sans-animation *::before, .sans-animation *::after { animation: none !important; transition: none !important; }
+
 @media (max-width: 859px) {
   /* Le bouton flottant s'efface quand il recouvrirait le bouton de commande. */
   .flottant.efface { opacity: 0; visibility: hidden; }
@@ -133,59 +209,62 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
   .photo { aspect-ratio: auto; height: min(56vh, 520px); }
   form { padding: 32px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .piste { animation: none; }
-  .barre { overflow-x: auto; }
-}
+.sans-animation .barre { overflow-x: auto; }
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 18 5.5-5 3.5 3 3-2.500 4.500 4"/></g></symbol>
   <symbol id="whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
 </svg>
 
 <div class="barre" id="barre"><div class="piste" id="piste"></div></div>
+<div class="progression" id="progression" aria-hidden="true"></div>
 <div class="rappel" id="rappel" hidden><div class="cadre" id="rappel-texte"></div></div>
 <header class="boutique"><div class="cadre" data-texte="boutique"></div></header>
 
 <main>
+  <div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="cadre achat">
     <section class="produit">
-      <div class="photo" id="photo">
-        <div class="vide">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 18 5.5-5 3.5 3 3-2.500 4.500 4"/></svg>
-          Photo du produit
+      <div class="galerie" data-a="zoom" role="group" aria-label="Photos du produit">
+        <div class="photo">
+          <div class="glisse" id="glisse" tabindex="0" aria-label="Faites glisser pour voir les photos"></div>
+          <button class="fleche" id="precedente" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button class="fleche" id="suivante" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          <div class="compteur" id="compteur"></div>
         </div>
+        <div class="vignettes" id="vignettes"></div>
       </div>
       <div class="fiche">
         <h1 data-texte="produit"></h1>
-        <p class="prix" id="prix"></p>
-        <p class="description" data-texte="description"></p>
+        <p class="prix" id="prix" data-a="gauche"></p>
+        <p class="description" data-a data-texte="description"></p>
       </div>
     </section>
 
-    <form id="commande" novalidate>
+    <form id="commande" novalidate data-a>
       <h2>Passer ma commande</h2>
 
-      <div class="champ">
+      <div class="champ" data-a="gauche">
         <label for="nom">Nom complet <i aria-hidden="true">*</i></label>
-        <input id="nom" name="nom" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur">
+        <div class="saisie"><input id="nom" name="nom" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="nom-erreur"></div>
       </div>
-      <div class="champ">
+      <div class="champ" data-a="droite">
         <label for="telephone">Téléphone <i aria-hidden="true">*</i></label>
-        <input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required aria-describedby="telephone-erreur">
+        <div class="saisie"><input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required aria-describedby="telephone-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="telephone-erreur"></div>
       </div>
-      <div class="champ">
+      <div class="champ" data-a="gauche">
         <label for="ville">Ville <i aria-hidden="true">*</i></label>
-        <input id="ville" name="ville" autocomplete="address-level2" maxlength="60" required aria-describedby="ville-erreur">
+        <div class="saisie"><input id="ville" name="ville" autocomplete="address-level2" maxlength="60" required aria-describedby="ville-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="ville-erreur"></div>
       </div>
-      <div class="champ">
+      <div class="champ" data-a="droite">
         <label for="adresse">Adresse <i aria-hidden="true">*</i></label>
-        <input id="adresse" name="adresse" autocomplete="street-address" maxlength="160" placeholder="Quartier, rue, point de repère" required aria-describedby="adresse-erreur">
+        <div class="saisie"><input id="adresse" name="adresse" autocomplete="street-address" maxlength="160" placeholder="Quartier, rue, point de repère" required aria-describedby="adresse-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="adresse-erreur"></div>
       </div>
 
@@ -198,12 +277,13 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
         </div>
       </div>
 
-      <div class="champ">
+      <div class="champ" data-a="gauche">
         <label for="remarque">Remarque <small>(facultatif)</small></label>
         <textarea id="remarque" name="remarque" rows="2" maxlength="400"></textarea>
       </div>
 
-      <div class="recap" aria-live="polite">
+      <div class="invisible" id="annonce" aria-live="polite"></div>
+      <div class="recap" data-a="zoom">
         <div class="ligne"><span id="detail"></span><b id="sous-total"></b></div>
         <div class="ligne"><span>Livraison</span><b>Livraison gratuite</b></div>
         <div class="ligne total"><span>Total</span><b id="total"></b></div>
@@ -219,7 +299,7 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 
   <section class="avis" id="avis">
     <div class="cadre">
-      <h2>Avis clients</h2>
+      <h2 data-a="gauche">Avis clients</h2>
       <div class="cartes" id="cartes"></div>
     </div>
   </section>
@@ -258,11 +338,22 @@ const CONFIGURATION = {
   // Message prérempli du bouton rond flottant
   question: "Bonjour, j'ai une question sur ce produit :",
 
-  // --- Photo ---
-  // Placez l'image dans le même dossier que cette page et écrivez son nom : "produit.jpg"
-  // Vous pouvez aussi coller un lien complet : "https://..."
-  // Conseil : image carrée, environ 1000 x 1000 pixels, moins de 200 Ko.
-  photo: "",
+  // --- Photos ---
+  // Mettez autant de photos que vous voulez, une par ligne. La première s'affiche en premier.
+  // Placez les images dans le même dossier que cette page et écrivez leurs noms,
+  // ou collez des liens complets ("https://...").
+  // Conseil : images carrées, environ 1000 x 1000 pixels, moins de 200 Ko chacune.
+  // Tant que la liste est vide, des emplacements d'exemple s'affichent.
+  photos: [
+    // "photo1.jpg",
+    // "photo2.jpg",
+    // "photo3.jpg",
+  ],
+  // Secondes entre deux photos en défilement automatique (0 = pas de défilement)
+  secondesParPhoto: 4,
+
+  // --- Animations ---
+  animations: true,   // false = page sans animation
 
   // --- Couleurs (codes hexadécimaux à 6 chiffres) ---
   couleurPrincipale: "#98132e",   // barre défilante, prix, total
@@ -313,6 +404,11 @@ const CONFIGURATION = {
     return e;
   };
 
+  // Animations : coupées si vous le choisissez, ou si le téléphone du client demande moins d'animations
+  const bouge = C.animations && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.add(bouge && "IntersectionObserver" in window ? "anime" : "sans-animation");
+  const animer = (e, images, options) => { if (bouge && e.animate) return e.animate(images, options); };
+
   // Valeurs nettoyées
   const prix = Number(String(C.prix).replace(/\s/g, "").replace(",", "."));
   const prixValide = prix > 0 && Number.isFinite(prix);
@@ -341,13 +437,85 @@ const CONFIGURATION = {
   document.querySelectorAll("[data-texte]").forEach(e => { e.textContent = C[e.dataset.texte]; });
   document.title = `${C.produit} | ${C.boutique}`;
   $("prix").textContent = montant(prix);
+  const titre = document.querySelector("h1");
+  titre.replaceChildren(...C.produit.split(/\s+/).flatMap((mot, i) => {
+    const e = element("span", mot);
+    e.style.setProperty("--i", i);
+    return [e, " "];
+  }));
 
-  // Photo (l'emplacement vide reste affiché si l'image est absente)
-  if (C.photo) {
-    const image = new Image();
-    image.alt = C.produit;
-    image.onload = () => $("photo").replaceChildren(image);
-    image.src = C.photo;
+  // Galerie de photos
+  {
+    const glisse = $("glisse"), vignettes = $("vignettes");
+    const sources = C.photos.filter(Boolean);
+    let actuelle = 0, minuterie;
+    const vide = texte => {
+      const e = element("div", null, "vide");
+      e.innerHTML = '<svg aria-hidden="true"><use href="#image"/></svg>';
+      e.append(texte);
+      return e;
+    };
+    const ajouter = (contenu, miniature, source) => {
+      const vue = element("div", null, "vue");
+      const bouton = element("button");
+      bouton.type = "button";
+      vue.append(contenu);
+      bouton.append(miniature);
+      bouton.onclick = () => { arreter(); aller([...vignettes.children].indexOf(bouton)); };
+      glisse.append(vue);
+      vignettes.append(bouton);
+      // Une photo introuvable est retirée de la galerie
+      if (source) contenu.onerror = () => {
+        vue.remove(); bouton.remove();
+        if (!glisse.children.length) ajouter(vide("Photo introuvable"), "1");
+        marquer(0);
+      };
+    };
+    const marquer = i => {
+      const n = glisse.children.length;
+      actuelle = Math.max(0, Math.min(n - 1, i));
+      [...glisse.children].forEach((v, j) => v.classList.toggle("active", j === actuelle));
+      [...vignettes.children].forEach((v, j) => {
+        v.setAttribute("aria-label", `Voir la photo ${j + 1}`);
+        v.setAttribute("aria-current", String(j === actuelle));
+      });
+      const v = vignettes.children[actuelle];
+      vignettes.scrollTo({ left: v.offsetLeft - vignettes.clientWidth / 2 + 33, behavior: bouge ? "smooth" : "auto" });
+      $("compteur").textContent = `${actuelle + 1} / ${n}`;
+      for (const id of ["precedente", "suivante", "compteur", "vignettes"]) $(id).hidden = n < 2;
+    };
+    const aller = i => {
+      const n = glisse.children.length;
+      glisse.scrollTo({ left: ((i + n) % n) * glisse.clientWidth, behavior: bouge ? "smooth" : "auto" });
+    };
+    const arreter = () => clearInterval(minuterie);
+    if (sources.length) sources.forEach((source, i) => {
+      const image = new Image(), mini = new Image();
+      image.alt = `${C.produit}, photo ${i + 1}`;
+      mini.alt = "";
+      if (i) image.loading = "lazy";
+      ajouter(image, mini, source);
+      image.src = mini.src = source;
+    });
+    else for (let i = 1; i <= 4; i++) ajouter(vide(`Photo ${i}`), String(i));
+    marquer(0);
+
+    glisse.addEventListener("scroll", () => {
+      const i = Math.round(glisse.scrollLeft / glisse.clientWidth);
+      if (i !== actuelle) marquer(i);
+    }, { passive: true });
+    $("precedente").onclick = () => { arreter(); aller(actuelle - 1); };
+    $("suivante").onclick = () => { arreter(); aller(actuelle + 1); };
+    glisse.onkeydown = e => {
+      const sens = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (sens) { e.preventDefault(); arreter(); aller(actuelle + sens); }
+    };
+    // Le défilement automatique s'arrête dès que le client touche la galerie
+    glisse.addEventListener("pointerdown", arreter);
+    glisse.addEventListener("wheel", arreter, { passive: true });
+    if (bouge && C.secondesParPhoto > 0) minuterie = setInterval(() => {
+      if (!document.hidden && scrollY < innerHeight * .7) aller(actuelle + 1);
+    }, C.secondesParPhoto * 1000);
   }
 
   // Barre défilante : deux moitiés identiques, chacune plus large que l'écran
@@ -377,7 +545,14 @@ const CONFIGURATION = {
     const etoiles = element("div", null, "etoiles");
     etoiles.setAttribute("role", "img");
     etoiles.setAttribute("aria-label", `Note : ${note} sur 5`);
-    etoiles.append(element("span", "★".repeat(note)), "★".repeat(5 - note));
+    const pleines = element("span");
+    for (let i = 0; i < note; i++) {
+      const e = element("i", "★");
+      e.style.setProperty("--i", i);
+      pleines.append(e);
+    }
+    etoiles.append(pleines, "★".repeat(5 - note));
+    carte.dataset.a = "";
     const pied = element("footer");
     pied.append(element("b", a.prenom), `, ${a.ville}`);
     carte.append(etoiles, element("p", a.commentaire), pied);
@@ -386,20 +561,41 @@ const CONFIGURATION = {
 
   // Quantité et total
   const MAX = 999;
-  let quantite = 1;
+  let quantite = 1, montre = prix, image;
+  // Fait défiler les chiffres jusqu'au nouveau total
+  const compter = cible => {
+    const ecrire = n => { $("sous-total").textContent = $("total").textContent = montant(n); };
+    cancelAnimationFrame(image);
+    if (!bouge || !prixValide || cible === montre) { montre = cible; return ecrire(cible); }
+    const depart = montre, debut = performance.now();
+    $("annonce").textContent = `Total : ${montant(cible)}`;
+    animer($("total"), [{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 450 });
+    const pas = t => {
+      const x = Math.min(1, Math.max(0, (t - debut) / 450));
+      montre = x === 1 ? cible : depart + (cible - depart) * (1 - (1 - x) ** 3);
+      ecrire(x < 1 && Number.isInteger(prix) ? Math.round(montre) : montre);
+      if (x < 1) image = requestAnimationFrame(pas);
+    };
+    image = requestAnimationFrame(pas);
+  };
   const afficher = () => {
     $("moins").disabled = quantite <= 1;
     $("plus").disabled = quantite >= MAX;
     $("detail").textContent = `${quantite} × ${montant(prix)}`;
-    $("sous-total").textContent = $("total").textContent = montant(prix * quantite);
+    compter(prix * quantite);
   };
   const changer = n => {
     quantite = Math.min(MAX, Math.max(1, n || 1));
     $("quantite").value = quantite;
     afficher();
   };
-  $("moins").onclick = () => changer(quantite - 1);
-  $("plus").onclick = () => changer(quantite + 1);
+  const pousser = sens => {
+    changer(quantite + sens);
+    animer($("quantite"), [{ transform: `translateY(${sens * 18}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 280, easing: "cubic-bezier(.3,1.8,.5,1)" });
+  };
+  $("moins").onclick = () => pousser(-1);
+  $("plus").onclick = () => pousser(1);
   $("quantite").oninput = e => {
     e.target.value = e.target.value.replace(/\D/g, "");
     quantite = Math.max(1, Number(e.target.value) || 1);
@@ -421,12 +617,14 @@ const CONFIGURATION = {
     const message = regles[id](valeur(id)) || "";
     $(id).setAttribute("aria-invalid", String(!!message));
     $(`${id}-erreur`).textContent = message;
+    $(id).parentElement.classList.toggle("bon", !message);
     return !message;
   };
   for (const id in regles) {
     $(id).addEventListener("blur", () => { if (valeur(id)) verifier(id); });
     $(id).addEventListener("input", () => {
       if ($(id).getAttribute("aria-invalid") === "true") verifier(id);
+      else $(id).parentElement.classList.toggle("bon", !regles[id](valeur(id)));
       $("erreur-generale").textContent = "";
     });
   }
@@ -438,6 +636,8 @@ const CONFIGURATION = {
     const invalides = Object.keys(regles).filter(id => !verifier(id));
     if (invalides.length) {
       $("erreur-generale").textContent = "Corrigez les champs signalés en rouge pour continuer.";
+      invalides.forEach(id => animer($(id).parentElement,
+        [0, -10, 10, -7, 7, -3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 450 }));
       $(invalides[0]).focus();
       return;
     }
@@ -469,7 +669,44 @@ const CONFIGURATION = {
     document.body.append(lien);
     lien.click();
     lien.remove();
+    feter();
   });
+
+  // Confettis au moment de la commande
+  const feter = () => {
+    if (!bouge) return;
+    const { left, width, top } = $("commander").getBoundingClientRect();
+    const couleurs = [C.couleurPrincipale, C.couleurSecondaire, "#25d366", "#ffc53d"];
+    for (let i = 0; i < 60; i++) {
+      const e = element("i", null, "confetti");
+      e.style.cssText = `left:${left + width * Math.random()}px;top:${top}px;background:${couleurs[i % 4]}`;
+      document.body.append(e);
+      const x = (Math.random() - .5) * 320, y = 180 + Math.random() * 320, tour = Math.random() * 1000 - 500;
+      const a = animer(e, [
+        { transform: "none", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" },
+        { transform: `translate(${x}px,${-y}px) rotate(${tour}deg)`, opacity: 1, offset: .4, easing: "cubic-bezier(.5,0,.9,.6)" },
+        { transform: `translate(${x * 1.4}px,${innerHeight * .5}px) rotate(${tour * 2}deg)`, opacity: 0 },
+      ], { duration: 1700 + Math.random() * 1100 });
+      if (a) a.onfinish = () => e.remove(); else e.remove();
+    }
+  };
+
+  // Apparition des blocs au défilement et barre de progression
+  if (document.documentElement.classList.contains("anime")) {
+    const apparition = new IntersectionObserver(entrees => entrees.forEach(x => {
+      if (!x.isIntersecting) return;
+      x.target.classList.add("vu");
+      apparition.unobserve(x.target);
+    }), { rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll("[data-a]").forEach(e => apparition.observe(e));
+    document.querySelectorAll(".carte").forEach((e, i) => e.style.setProperty("--d", (i % 3) * .12 + "s"));
+  }
+  const avancer = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $("progression").style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  };
+  addEventListener("scroll", avancer, { passive: true });
+  avancer();
 
   // Bouton flottant
   if (numeroValide) $("flottant").href = lienWhatsApp(`${C.question} ${C.produit}`);
@@ -490,7 +727,7 @@ const CONFIGURATION = {
     !prixValide && "prix",
     aRemplir(C.devise) && "devise",
     !numeroValide && "numéro WhatsApp",
-    !C.photo && "photo",
+    !C.photos.filter(Boolean).length && "photos",
     C.avis.some(a => /avis à remplacer/i.test(a.commentaire)) && "avis clients",
   ].filter(Boolean);
   if (manque.length) {
