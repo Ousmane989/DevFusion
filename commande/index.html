@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander en ligne</title>
+<meta name="description" content="Commandez en quelques secondes. Livraison gratuite et paiement à la livraison.">
+<style>
+/* Les couleurs se changent dans le bloc CONFIGURATION du script, pas ici. */
+:root {
+  --principale: #98132e;
+  --secondaire: #17141a;
+  --sur-principale: #fff;
+  --sur-secondaire: #fff;
+  --texte: #17141a;
+  --doux: #625c66;
+  --ligne: #d9d5dc;
+  --fond-doux: #f6f4f6;
+  --erreur: #b3140f;
+  --barre: 44px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: calc(var(--barre) + 20px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; padding-top: var(--barre);
+  background: #fff; color: var(--texte);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--secondaire); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.cadre { width: min(1120px, 100% - 32px); margin-inline: auto; }
+
+/* 1. Barre défilante */
+.barre {
+  position: fixed; inset: 0 0 auto; z-index: 20; height: var(--barre);
+  display: flex; align-items: center; overflow: hidden;
+  background: var(--principale); color: var(--sur-principale);
+  font-weight: 700; font-size: 15px; white-space: nowrap;
+}
+.piste { display: flex; flex: none; animation: defile 20s linear infinite; will-change: transform; }
+.groupe { display: flex; flex: none; }
+.groupe span { flex: none; padding-left: 22px; }
+.groupe span::after { content: "★"; padding-left: 22px; }
+@keyframes defile { to { transform: translateX(-50%); } }
+
+/* Rappel visible tant que la configuration est incomplète */
+.rappel { background: #fff3c4; color: #453400; font-size: 15px; padding: 12px 0; }
+
+.boutique { padding: 16px 0; text-align: center; font-weight: 800; font-size: 19px; border-bottom: 1px solid var(--ligne); }
+
+/* 2. Produit */
+.achat { display: grid; gap: 24px; padding-block: 16px 48px; }
+.photo { aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: var(--fond-doux); display: grid; place-items: center; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vide { text-align: center; color: var(--doux); padding: 24px; }
+.vide svg { width: 72px; height: 72px; display: block; margin: 0 auto 12px; color: var(--principale); }
+.fiche { display: grid; gap: 10px; align-content: start; margin-top: 20px; }
+h1 { font-size: clamp(29px, 7.5vw, 42px); font-weight: 800; }
+.prix { font-size: 29px; font-weight: 800; color: var(--principale); line-height: 1.2; }
+.description { color: var(--doux); max-width: 60ch; }
+
+/* 3. Formulaire */
+form { border: 2.5px solid var(--secondaire); border-radius: 30px; padding: 26px 18px 20px; display: grid; gap: 18px; background: #fff; }
+h2 { font-size: 26px; font-weight: 800; }
+.champ { display: grid; gap: 6px; }
+label, .etiquette { font-weight: 700; font-size: 16px; }
+label i { color: var(--erreur); font-style: normal; }
+label small { font-weight: 400; color: var(--doux); font-size: 15px; }
+.champ input, .champ textarea {
+  width: 100%; min-height: 56px; padding: 14px 16px;
+  border: 1.5px solid #8d8692; border-radius: 14px; background: #fff;
+}
+.champ textarea { min-height: 88px; resize: vertical; display: block; }
+.champ :is(input, textarea):focus { border-color: var(--principale); outline: 3px solid color-mix(in srgb, var(--principale) 25%, transparent); outline-offset: 0; }
+.champ [aria-invalid="true"] { border-color: var(--erreur); background: #fff6f5; }
+.erreur { color: var(--erreur); font-size: 15px; font-weight: 600; }
+.erreur:empty { display: none; }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ligne > * { min-width: auto; }
+.quantite { display: flex; align-items: center; gap: 4px; }
+.quantite button {
+  width: 50px; height: 50px; border: 0; border-radius: 14px;
+  background: var(--secondaire); color: var(--sur-secondaire); display: grid; place-items: center;
+}
+.quantite button:disabled { background: #e6e2e8; color: #8d8692; cursor: default; }
+.quantite svg { width: 22px; height: 22px; }
+.quantite input { width: 52px; height: 50px; border: 0; background: none; text-align: center; font-size: 21px; font-weight: 800; border-radius: 10px; }
+.recap { background: var(--fond-doux); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.recap b { text-align: right; font-variant-numeric: tabular-nums; }
+.recap .total { border-top: 1px solid var(--ligne); padding-top: 12px; margin-top: 4px; font-size: 19px; font-weight: 800; }
+.recap .total b { font-size: 25px; line-height: 1.2; color: var(--principale); }
+
+/* 4. WhatsApp */
+.commander {
+  width: 100%; min-height: 66px; padding: 14px 10px; border: 0; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #25d366; color: #05291a; font-size: clamp(16px, 4.6vw, 19px); font-weight: 800; line-height: 1.2;
+}
+.commander svg { width: 28px; height: 28px; flex: none; }
+.commander:active { transform: scale(.985); }
+.note { font-size: 15px; color: var(--doux); text-align: center; }
+.flottant {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15;
+  width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+  background: #1fa855; color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .28); transition: opacity .2s, visibility .2s;
+}
+.flottant svg { width: 34px; height: 34px; }
+
+/* 5. Avis */
+.avis { background: var(--fond-doux); padding-block: 44px 52px; }
+.cartes { display: grid; gap: 14px; margin-top: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.carte { margin: 0; background: #fff; border-radius: 20px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.etoiles { font-size: 23px; letter-spacing: 2px; line-height: 1; color: #d3ced6; }
+.etoiles span { color: #e09a00; }
+.carte footer { color: var(--doux); font-size: 16px; }
+.carte footer b { color: var(--texte); }
+
+.pied { background: var(--secondaire); color: var(--sur-secondaire); padding: 28px 90px 32px 16px; font-size: 16px; }
+
+@media (max-width: 859px) {
+  /* Le bouton flottant s'efface quand il recouvrirait le bouton de commande. */
+  .flottant.efface { opacity: 0; visibility: hidden; }
+}
+@media (min-width: 860px) {
+  .achat { grid-template-columns: 1fr 1fr; gap: 48px; padding-block: 36px 72px; align-items: start; }
+  .produit { position: sticky; top: calc(var(--barre) + 24px); }
+  .photo { aspect-ratio: auto; height: min(56vh, 520px); }
+  form { padding: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piste { animation: none; }
+  .barre { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+</svg>
+
+<div class="barre" id="barre"><div class="piste" id="piste"></div></div>
+<div class="rappel" id="rappel" hidden><div class="cadre" id="rappel-texte"></div></div>
+<header class="boutique"><div class="cadre" data-texte="boutique"></div></header>
+
+<main>
+  <div class="cadre achat">
+    <section class="produit">
+      <div class="photo" id="photo">
+        <div class="vide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 18 5.5-5 3.5 3 3-2.500 4.500 4"/></svg>
+          Photo du produit
+        </div>
+      </div>
+      <div class="fiche">
+        <h1 data-texte="produit"></h1>
+        <p class="prix" id="prix"></p>
+        <p class="description" data-texte="description"></p>
+      </div>
+    </section>
+
+    <form id="commande" novalidate>
+      <h2>Passer ma commande</h2>
+
+      <div class="champ">
+        <label for="nom">Nom complet <i aria-hidden="true">*</i></label>
+        <input id="nom" name="nom" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur">
+        <div class="erreur" id="nom-erreur"></div>
+      </div>
+      <div class="champ">
+        <label for="telephone">Téléphone <i aria-hidden="true">*</i></label>
+        <input id="telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required aria-describedby="telephone-erreur">
+        <div class="erreur" id="telephone-erreur"></div>
+      </div>
+      <div class="champ">
+        <label for="ville">Ville <i aria-hidden="true">*</i></label>
+        <input id="ville" name="ville" autocomplete="address-level2" maxlength="60" required aria-describedby="ville-erreur">
+        <div class="erreur" id="ville-erreur"></div>
+      </div>
+      <div class="champ">
+        <label for="adresse">Adresse <i aria-hidden="true">*</i></label>
+        <input id="adresse" name="adresse" autocomplete="street-address" maxlength="160" placeholder="Quartier, rue, point de repère" required aria-describedby="adresse-erreur">
+        <div class="erreur" id="adresse-erreur"></div>
+      </div>
+
+      <div class="ligne">
+        <label for="quantite">Quantité</label>
+        <div class="quantite">
+          <button type="button" id="moins" aria-label="Diminuer la quantité"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input id="quantite" name="quantite" inputmode="numeric" autocomplete="off" maxlength="3" value="1">
+          <button type="button" id="plus" aria-label="Augmenter la quantité"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+      </div>
+
+      <div class="champ">
+        <label for="remarque">Remarque <small>(facultatif)</small></label>
+        <textarea id="remarque" name="remarque" rows="2" maxlength="400"></textarea>
+      </div>
+
+      <div class="recap" aria-live="polite">
+        <div class="ligne"><span id="detail"></span><b id="sous-total"></b></div>
+        <div class="ligne"><span>Livraison</span><b>Livraison gratuite</b></div>
+        <div class="ligne total"><span>Total</span><b id="total"></b></div>
+      </div>
+
+      <div class="erreur" id="erreur-generale" role="alert"></div>
+      <button class="commander" id="commander" type="submit">
+        <svg aria-hidden="true"><use href="#whatsapp"/></svg>Commander sur WhatsApp
+      </button>
+      <p class="note">WhatsApp s'ouvre avec votre commande déjà écrite. Il ne reste qu'à l'envoyer.</p>
+    </form>
+  </div>
+
+  <section class="avis" id="avis">
+    <div class="cadre">
+      <h2>Avis clients</h2>
+      <div class="cartes" id="cartes"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied"><b data-texte="boutique"></b></footer>
+
+<a class="flottant" id="flottant" target="_blank" rel="noopener" aria-label="Poser une question sur WhatsApp">
+  <svg aria-hidden="true"><use href="#whatsapp"/></svg>
+</a>
+
+<noscript><p class="cadre">Activez JavaScript dans votre navigateur pour passer commande.</p></noscript>
+
+<script>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║                        CONFIGURATION                         ║
+   ║   Modifiez uniquement ce bloc. Gardez les guillemets "..."   ║
+   ║   et la virgule à la fin de chaque ligne.                    ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+const CONFIGURATION = {
+
+  // --- Boutique et produit ---
+  boutique: "[NOM DE LA BOUTIQUE]",
+  produit: "[NOM DU PRODUIT]",
+  description: "[COURTE DESCRIPTION : à quoi sert le produit et pourquoi le choisir, en une ou deux phrases.]",
+
+  // --- Prix ---
+  // Chiffres seulement, sans séparateur de milliers. Exemples : "15000" ou "19.99"
+  prix: "[PRIX]",
+  // Exemples : "FCFA", "€", "MRU", "DH"
+  devise: "[DEVISE]",
+
+  // --- WhatsApp ---
+  // Indicatif du pays + numéro, sans + ni espaces. Exemple de forme : "221XXXXXXXXX"
+  whatsapp: "[INDICATIF + NUMÉRO]",
+  // Message prérempli du bouton rond flottant
+  question: "Bonjour, j'ai une question sur ce produit :",
+
+  // --- Photo ---
+  // Placez l'image dans le même dossier que cette page et écrivez son nom : "produit.jpg"
+  // Vous pouvez aussi coller un lien complet : "https://..."
+  // Conseil : image carrée, environ 1000 x 1000 pixels, moins de 200 Ko.
+  photo: "",
+
+  // --- Couleurs (codes hexadécimaux à 6 chiffres) ---
+  couleurPrincipale: "#98132e",   // barre défilante, prix, total
+  couleurSecondaire: "#17141a",   // contour du formulaire, boutons + et -, pied de page
+
+  // --- Messages de la barre défilante ---
+  messages: [
+    "Livraison gratuite",
+    "Paiement à la livraison",
+    "Qualité garantie",
+  ],
+
+  // --- Avis clients ---
+  // Ajouter : copiez un bloc { ... }, et collez-le à la suite.
+  // Supprimer : effacez un bloc entier. Sans aucun avis, la section disparaît.
+  // note : un nombre de 1 à 5.
+  avis: [
+    {
+      prenom: "[Prénom]",
+      ville: "[Ville]",
+      note: 5,
+      commentaire: "Avis à remplacer. Collez ici le commentaire d'un vrai client.",
+    },
+    {
+      prenom: "[Prénom]",
+      ville: "[Ville]",
+      note: 5,
+      commentaire: "Avis à remplacer. Collez ici le commentaire d'un vrai client.",
+    },
+    {
+      prenom: "[Prénom]",
+      ville: "[Ville]",
+      note: 4,
+      commentaire: "Avis à remplacer. Collez ici le commentaire d'un vrai client.",
+    },
+  ],
+};
+/* ═══════════════════ FIN DE LA CONFIGURATION ═══════════════════
+   Rien à modifier en dessous de cette ligne. */
+
+{
+  const C = CONFIGURATION;
+  const $ = id => document.getElementById(id);
+  const element = (balise, texte, classe) => {
+    const e = document.createElement(balise);
+    if (texte != null) e.textContent = texte;
+    if (classe) e.className = classe;
+    return e;
+  };
+
+  // Valeurs nettoyées
+  const prix = Number(String(C.prix).replace(/\s/g, "").replace(",", "."));
+  const prixValide = prix > 0 && Number.isFinite(prix);
+  const numero = String(C.whatsapp).replace(/\D/g, "").replace(/^00/, "");
+  const numeroValide = /^\d{8,15}$/.test(numero);
+  const montant = n => {
+    if (!prixValide) return `[PRIX] ${C.devise}`;
+    const d = Number.isInteger(prix) ? 0 : 2;
+    return n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "\u00a0" + C.devise;
+  };
+  const lienWhatsApp = texte => `https://wa.me/${numero}?text=${encodeURIComponent(texte)}`;
+
+  // Couleurs, avec un texte blanc ou noir selon la plus lisible
+  const texteSur = hex => {
+    const [r, v, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * v + .0722 * b > .18 ? "#111" : "#fff";
+  };
+  for (const [nom, couleur] of [["principale", C.couleurPrincipale], ["secondaire", C.couleurSecondaire]]) {
+    if (!/^#[0-9a-f]{6}$/i.test(couleur)) continue;
+    document.documentElement.style.setProperty(`--${nom}`, couleur);
+    document.documentElement.style.setProperty(`--sur-${nom}`, texteSur(couleur));
+  }
+
+  // Textes
+  document.querySelectorAll("[data-texte]").forEach(e => { e.textContent = C[e.dataset.texte]; });
+  document.title = `${C.produit} | ${C.boutique}`;
+  $("prix").textContent = montant(prix);
+
+  // Photo (l'emplacement vide reste affiché si l'image est absente)
+  if (C.photo) {
+    const image = new Image();
+    image.alt = C.produit;
+    image.onload = () => $("photo").replaceChildren(image);
+    image.src = C.photo;
+  }
+
+  // Barre défilante : deux moitiés identiques, chacune plus large que l'écran
+  const dessinerBarre = () => {
+    const piste = $("piste");
+    if (!C.messages.length) return;
+    const serie = () => C.messages.map(m => element("span", m));
+    const groupe = element("div", null, "groupe");
+    groupe.append(...serie());
+    piste.replaceChildren(groupe);
+    const copies = Math.ceil(innerWidth / groupe.offsetWidth);
+    for (let i = 1; i < copies; i++) serie().forEach(s => { s.ariaHidden = "true"; groupe.append(s); });
+    const double = groupe.cloneNode(true);
+    double.setAttribute("aria-hidden", "true");
+    piste.append(double);
+    piste.style.animationDuration = groupe.offsetWidth / 45 + "s"; // 45 pixels par seconde
+  };
+  dessinerBarre();
+  let largeur = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerBarre(); } });
+
+  // Avis
+  $("avis").hidden = !C.avis.length;
+  $("cartes").append(...C.avis.map(a => {
+    const note = Math.min(5, Math.max(0, Math.round(Number(a.note) || 0)));
+    const carte = element("article", null, "carte");
+    const etoiles = element("div", null, "etoiles");
+    etoiles.setAttribute("role", "img");
+    etoiles.setAttribute("aria-label", `Note : ${note} sur 5`);
+    etoiles.append(element("span", "★".repeat(note)), "★".repeat(5 - note));
+    const pied = element("footer");
+    pied.append(element("b", a.prenom), `, ${a.ville}`);
+    carte.append(etoiles, element("p", a.commentaire), pied);
+    return carte;
+  }));
+
+  // Quantité et total
+  const MAX = 999;
+  let quantite = 1;
+  const afficher = () => {
+    $("moins").disabled = quantite <= 1;
+    $("plus").disabled = quantite >= MAX;
+    $("detail").textContent = `${quantite} × ${montant(prix)}`;
+    $("sous-total").textContent = $("total").textContent = montant(prix * quantite);
+  };
+  const changer = n => {
+    quantite = Math.min(MAX, Math.max(1, n || 1));
+    $("quantite").value = quantite;
+    afficher();
+  };
+  $("moins").onclick = () => changer(quantite - 1);
+  $("plus").onclick = () => changer(quantite + 1);
+  $("quantite").oninput = e => {
+    e.target.value = e.target.value.replace(/\D/g, "");
+    quantite = Math.max(1, Number(e.target.value) || 1);
+    afficher();
+  };
+  $("quantite").onblur = () => changer(quantite);
+  changer(1);
+
+  // Vérification des champs
+  const regles = {
+    nom: v => v.length < 2 && "Indiquez votre nom complet.",
+    telephone: v => !v ? "Indiquez votre numéro de téléphone."
+      : (!/^[+\d\s().\/-]+$/.test(v) || !/^\d{8,15}$/.test(v.replace(/\D/g, ""))) && "Ce numéro semble incorrect. Il doit contenir entre 8 et 15 chiffres.",
+    ville: v => v.length < 2 && "Indiquez votre ville.",
+    adresse: v => v.length < 3 && "Indiquez votre adresse de livraison.",
+  };
+  const valeur = id => $(id).value.trim();
+  const verifier = id => {
+    const message = regles[id](valeur(id)) || "";
+    $(id).setAttribute("aria-invalid", String(!!message));
+    $(`${id}-erreur`).textContent = message;
+    return !message;
+  };
+  for (const id in regles) {
+    $(id).addEventListener("blur", () => { if (valeur(id)) verifier(id); });
+    $(id).addEventListener("input", () => {
+      if ($(id).getAttribute("aria-invalid") === "true") verifier(id);
+      $("erreur-generale").textContent = "";
+    });
+  }
+
+  // Envoi de la commande
+  $("commande").addEventListener("submit", e => {
+    e.preventDefault();
+    changer(quantite);
+    const invalides = Object.keys(regles).filter(id => !verifier(id));
+    if (invalides.length) {
+      $("erreur-generale").textContent = "Corrigez les champs signalés en rouge pour continuer.";
+      $(invalides[0]).focus();
+      return;
+    }
+    if (!numeroValide || !prixValide) {
+      $("erreur-generale").textContent = "Commande impossible : le prix ou le numéro WhatsApp de la boutique n'est pas encore configuré.";
+      return;
+    }
+    $("erreur-generale").textContent = "";
+    const remarque = valeur("remarque");
+    const message = [
+      `Bonjour ${C.boutique}, je souhaite passer commande.`,
+      "",
+      `*Produit :* ${C.produit}`,
+      `*Prix unitaire :* ${montant(prix)}`,
+      `*Quantité :* ${quantite}`,
+      "*Livraison :* gratuite",
+      `*Total :* ${montant(prix * quantite)}`,
+      "",
+      `*Nom :* ${valeur("nom")}`,
+      `*Téléphone :* ${valeur("telephone")}`,
+      `*Ville :* ${valeur("ville")}`,
+      `*Adresse :* ${valeur("adresse")}`,
+      ...(remarque ? [`*Remarque :* ${remarque}`] : []),
+    ].join("\n").replace(/[\u00a0\u202f]/g, " ");
+    const lien = element("a");
+    lien.href = lienWhatsApp(message);
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    document.body.append(lien);
+    lien.click();
+    lien.remove();
+  });
+
+  // Bouton flottant
+  if (numeroValide) $("flottant").href = lienWhatsApp(`${C.question} ${C.produit}`);
+  else $("flottant").onclick = () => $("rappel").scrollIntoView({ block: "center" });
+  if ("IntersectionObserver" in window) {
+    const observateur = new IntersectionObserver(
+      ([x]) => $("flottant").classList.toggle("efface", x.isIntersecting),
+      { rootMargin: "-84% 0px 0px 0px" });
+    observateur.observe($("commander"));
+  }
+
+  // Rappel pour vous : disparaît dès que tout est rempli
+  const aRemplir = v => /^\s*(\[.*)?$/.test(v);
+  const manque = [
+    aRemplir(C.boutique) && "nom de la boutique",
+    aRemplir(C.produit) && "nom du produit",
+    aRemplir(C.description) && "description",
+    !prixValide && "prix",
+    aRemplir(C.devise) && "devise",
+    !numeroValide && "numéro WhatsApp",
+    !C.photo && "photo",
+    C.avis.some(a => /avis à remplacer/i.test(a.commentaire)) && "avis clients",
+  ].filter(Boolean);
+  if (manque.length) {
+    $("rappel-texte").textContent = `À compléter avant la mise en ligne : ${manque.join(", ")}.`;
+    $("rappel").hidden = false;
+  }
+}
+</script>
+</body>
+</html>
