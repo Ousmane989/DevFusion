@@ -90,8 +90,8 @@ const real = (o) => p({ is_example: 0, featured: 1, price: 0, stock: 0, needs: '
 const pics = (...n) => JSON.stringify(n.map((x) => `/img/produits/${x}`));
 const KARITE = {
   category: 'corps', name_fr: 'Chantilly karité', name_ar: 'كريمة الشيا المخفوقة',
-  short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الشيا والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
-  benefits_fr: 'Hydrate, nourrit et adoucit la peau\nApporte de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux\nLe karité, un beurre cher à la tradition africaine', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيمنح الشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر\nالشيا، زبدة عزيزة على التقاليد الإفريقية',
+  short_fr: 'Source de bien-être, le beurre de karité accompagne depuis toujours la tradition africaine. Notre chantilly l’associe au beurre de cacao et aux huiles de coco, de ricin, d’amande douce, de jojoba et de tournesol, enrichis en extrait de carotte et en vitamine E.', short_ar: 'زبدة الشيا مصدر للراحة، ورفيقة التقاليد الإفريقية منذ القدم. نمزجها في هذه الكريمة المخفوقة مع زبدة الكاكاو وزيوت جوز الهند والخروع واللوز الحلو والجوجوبا ودوّار الشمس، معزّزة بخلاصة الجزر وفيتامين E.',
+  benefits_fr: 'Hydrate, nourrit et adoucit la peau\nLaisse une peau douce et soyeuse\nDonne de l’éclat au teint et de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيترك البشرة ناعمة وحريرية\nيمنح الوجه إشراقًا والشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر',
   ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
   usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
 };
@@ -103,16 +103,16 @@ const VASELINE = {
   usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
 };
 exports.RANGE = [
-  real({ ...KARITE, slug: 'chantilly-karite', size: '100 ml', images: pics('chantilly-karite-100ml-1', 'chantilly-karite-etiquette') }),
-  real({ ...KARITE, slug: 'chantilly-karite-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-karite-200ml-1', 'chantilly-karite-etiquette') }),
+  real({ ...KARITE, slug: 'chantilly-karite-200-ml', size: '200 ml', images: pics('chantilly-karite-200ml-coffret', 'chantilly-karite-200ml-pot', 'chantilly-karite-etiquette') }),
   real({
-    slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: pics('lait-corps-nourrissant-200ml-1', 'lait-corps-nourrissant-etiquette'),
+    slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: pics('lait-corps-nourrissant-coffret', 'lait-corps-nourrissant-pot', 'lait-corps-nourrissant-etiquette'),
     name_fr: 'Lait corps nourrissant', name_ar: 'حليب الجسم المغذي',
-    short_fr: 'La douceur du beurre de karité et des huiles précieuses, dans un lait fondant pour le visage et le corps.', short_ar: 'نعومة زبدة الشيا والزيوت الثمينة في حليب يذوب على بشرة الوجه والجسم.',
-    benefits_fr: 'Nourrit et hydrate les peaux sèches\nTexture fondante qui pénètre rapidement\nLaisse la peau souple, douce et délicatement satinée', benefits_ar: 'يغذّي البشرة الجافة ويرطّبها\nقوام يذوب ويُمتص بسرعة\nيترك البشرة ليّنة وناعمة ومخملية برقة',
+    short_fr: 'Un soin complet aux huiles précieuses qui nourrit et adoucit la peau. Son lait fondant, au beurre de karité, convient à tous les types de peaux, pour le visage et le corps.', short_ar: 'عناية متكاملة بالزيوت الثمينة تغذّي البشرة وتنعّمها. حليب يذوب على البشرة بزبدة الشيا، يناسب جميع أنواع البشرة، للوجه والجسم.',
+    benefits_fr: 'Nourrit et adoucit la peau\nConvient à tous les types de peaux\nTexture fondante qui pénètre rapidement\nLaisse la peau souple, douce et délicatement satinée', benefits_ar: 'يغذّي البشرة وينعّمها\nيناسب جميع أنواع البشرة\nقوام يذوب ويُمتص بسرعة\nيترك البشرة ليّنة وناعمة ومخملية برقة',
     ingredients: 'Contient du beurre de karité et des huiles précieuses.\n[LISTE COMPLÈTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette]',
     usage_fr: 'Appliquez chaque jour sur l’ensemble du corps.\nMassez légèrement jusqu’à pénétration complète.', usage_ar: 'ضعه يوميًا على كامل الجسم.\nدلّك بلطف حتى الامتصاص التام.',
   }),
+  real({ ...KARITE, slug: 'chantilly-karite', featured: 0, size: '100 ml', images: pics('chantilly-karite-100ml-1', 'chantilly-karite-etiquette') }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-1', 'chantilly-de-vaseline-100ml-1') }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-de-vaseline-200ml-1', 'chantilly-de-vaseline-etiquette') }),
   real({
