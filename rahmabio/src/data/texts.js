@@ -8,10 +8,10 @@ const deep = (v) => (typeof v === 'string' ? fine(v) : Array.isArray(v) ? v.map(
 
 exports.fr = deep({
   about: [
-    ['Ce que nous choisissons', 'Uniquement des cosmétiques bio. Des plantes que l’on reconnaît, des formules que l’on peut lire, des textures que l’on a plaisir à retrouver chaque jour.'],
+    ['Ce que nous choisissons', 'Des plantes que l’on reconnaît, des formules que l’on peut lire, des textures que l’on a plaisir à retrouver chaque jour.'],
     ['Ce que nous vous devons', 'La vérité, d’abord. Nous affichons la liste complète des ingrédients, nous vous disons quand un soin ne vous convient peut-être pas, et nous ne promettons jamais de miracle. Un cosmétique embellit, assouplit, parfume. Pour un problème de peau, c’est un médecin qu’il faut voir.'],
   ],
-  founders: 'Notre histoire',
+  founders: 'Découvrez Rahmabio',
   founders_todo: '[À COMPLÉTER : qui a créé Rahmabio, où et quand, et ce qui vous a donné envie de commencer]',
   faq_title: 'Questions fréquentes',
   faq: [
@@ -66,10 +66,10 @@ exports.wa = {
 
 exports.ar = {
   about: [
-    ['ما الذي نختاره', 'مستحضرات تجميل عضوية فقط. نباتات نعرفها، وتركيبات يمكن قراءتها، وقوام نستمتع به كل يوم.'],
+    ['ما الذي نختاره', 'نباتات نعرفها، وتركيبات يمكن قراءتها، وقوام نستمتع به كل يوم.'],
     ['ما ندين لك به', 'الصدق أولًا. ننشر قائمة المكوّنات كاملة، ونخبرك إن كان المنتج قد لا يناسبك، ولا نعد أبدًا بالمعجزات. المستحضر يجمّل ويليّن ويعطّر، أما مشاكل البشرة فمكانها عند الطبيب.'],
   ],
-  founders: 'قصتنا',
+  founders: 'اكتشفوا Rahmabio',
   founders_todo: '[يُستكمل: من أسّس Rahmabio، أين ومتى، وما الذي دفعكم إلى البداية]',
   faq_title: 'الأسئلة الشائعة',
   faq: [

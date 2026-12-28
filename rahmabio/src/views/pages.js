@@ -158,8 +158,8 @@ function about(ctx) {
   const { lang, settings } = ctx; const T = (k) => t(lang, k); const X = TEXT[lang].about;
   const own = lang === 'ar' ? settings.story_ar : settings.story_fr;
   const body = `<div class="wrap page-head block" style="margin-top:0"><div class="about"><div class="prose"><h1>${T('story_title')}</h1><p class="lead">${T('story_1')}</p><p>${T('story_2')}</p>
-  ${X.map(([h, p]) => `<section data-reveal><h2>${h}</h2><p>${p}</p></section>`).join('')}
   <section data-reveal><h2>${TEXT[lang].founders}</h2>${own ? lines(own).map((p) => `<p>${esc(p)}</p>`).join('') : `<p class="slot">${TEXT[lang].founders_todo}</p>`}</section>
+  ${X.map(([h, p]) => `<section data-reveal><h2>${h}</h2><p>${p}</p></section>`).join('')}
   <p style="margin-top:2.4rem">${btn(T('hero_cta'), { to: href(lang, '/boutique') })}</p></div>
   <div class="story-photo">${pic('/img/histoire', { sizes: '(min-width: 900px) 42vw, 90vw' })}</div></div></div>`;
   return layout(ctx, { title: T('about'), description: T('story_2'), path: '/a-propos', page: 'about', body, image: '/img/histoire' });

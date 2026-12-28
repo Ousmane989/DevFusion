@@ -147,7 +147,8 @@ exports.SETTINGS = {
     { name: 'Sedad', number: '', active: true },
   ],
   announcement_fr: '', announcement_ar: '',
-  story_fr: '', story_ar: '',
+  story_fr: 'Votre nouvelle marque de cosmétiques inspirés de la nature, dédiée à la beauté, au bien-être et au soin de votre peau.\nLa nature au service de votre beauté\u00a0!\nRévélez votre beauté avec des produits traditionnels tels que le beurre de karité, le beurre de cacao et des huiles végétales, naturellement saines et nourrissantes.',
+  story_ar: 'علامتكم الجديدة لمستحضرات تجميل مستوحاة من الطبيعة، في خدمة الجمال والراحة والعناية ببشرتكم.\nالطبيعة في خدمة جمالكم!\nأبرزوا جمالكم مع منتجات تقليدية مثل زبدة الكاريتي وزبدة الكاكاو وزيوت نباتية صحية ومغذية بطبيعتها.',
   returns_days: '',
   legal_name: '', legal_id: '', legal_manager: '', legal_host: '',
 };
