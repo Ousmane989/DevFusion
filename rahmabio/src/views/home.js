@@ -20,7 +20,7 @@ function videoCard(lang, v, i) {
   return `<li class="tt"><div class="tt-frame" data-tiktok="${esc(v.video_id)}" data-title="${esc(title)}"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(title)}</a></div></li>`;
 }
 
-function home(ctx, { featured, videos, reviews, categories }) {
+function home(ctx, { featured, videos, reviews, categories, oil }) {
   const { lang, settings, base } = ctx;
   const T = (k) => t(lang, k);
   const steps = [1, 2, 3].map((n) => `<li class="cap" data-step="${n}"><h3>${T(`bottle_${n}_t`)}</h3><p>${T(`bottle_${n}`)}</p></li>`).join('');
@@ -49,7 +49,7 @@ function home(ctx, { featured, videos, reviews, categories }) {
   <div class="scene-pin">
     <div class="scene-text"><h2 id="scene-t">${T('bottle_title')}</h2><ol class="caps">${steps}</ol></div>
     <div class="stage" aria-hidden="true">${bottle()}${INGREDIENTS}</div>
-    <p class="scene-end">${T('bottle_end')}</p>
+    <p class="scene-end">${btn(T('bottle_end'), { to: href(lang, oil ? '/produit/' + oil.slug : '/boutique') })}</p>
   </div>
 </section>
 
