@@ -297,3 +297,8 @@ Un abonnement expiré repasse en `locked`.
 > Note : les statistiques du tableau de bord sont générées de façon
 > déterministe (démo). Branchez-les sur vos vraies données de ventes en
 > production.
+
+## 🌿 Rahmabio — cosmétiques bio
+
+Boutique autonome, français et arabe, dans le dossier `rahmabio/`.
+Installation, administration et mise en ligne : [`rahmabio/README.md`](rahmabio/README.md).

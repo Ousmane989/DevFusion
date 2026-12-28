@@ -1,0 +1,35 @@
+{
+  "name": "rahmabio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rahmabio — boutique en ligne de cosmétiques bio (français / arabe). Projet autonome.",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "assets": "node tools/copy-assets.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "postgres": "^3.4.9",
+    "serverless-http": "^3.2.0"
+  },
+  "optionalDependencies": { "better-sqlite3": "^11.3.0" },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^5.0.0",
+    "@fontsource-variable/markazi-text": "^5.0.0",
+    "@fontsource/cormorant-garamond": "^5.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.0.0",
+    "gsap": "^3.12.5"
+  },
+  "license": "UNLICENSED"
+}
