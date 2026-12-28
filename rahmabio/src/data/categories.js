@@ -2,7 +2,7 @@
 
 // Les univers de la boutique. `slug` sert d'adresse : /boutique/visage
 exports.CATEGORIES = [
-  { slug: 'visage', photo: '/img/produits/baume-a-levres-pour-elle-pot', fr: 'Soins du visage', ar: 'العناية بالوجه', desc_fr: 'Nettoyer, hydrater, prendre un instant pour soi.', desc_ar: 'تنظيف وترطيب ولحظة هدوء لنفسك.' },
+  { slug: 'visage', photo: '/img/produits/baumes-a-levres-duo', fr: 'Soins du visage', ar: 'العناية بالوجه', desc_fr: 'Nettoyer, hydrater, prendre un instant pour soi.', desc_ar: 'تنظيف وترطيب ولحظة هدوء لنفسك.' },
   { slug: 'corps', photo: '/img/rayons/corps', fr: 'Soins du corps', ar: 'العناية بالجسم', desc_fr: 'Beurres et soins généreux, à masser doucement.', desc_ar: 'زبدة وعناية سخيّة تُدلَّك برفق.' },
   { slug: 'cheveux', fr: 'Cheveux', ar: 'الشعر', desc_fr: 'Des gestes simples pour toutes les chevelures.', desc_ar: 'خطوات بسيطة لكل أنواع الشعر.' },
   { slug: 'huiles', photo: '/img/rayons/huiles', fr: 'Huiles végétales', ar: 'الزيوت النباتية', desc_fr: 'Des huiles à masser doucement, pour la peau et les cheveux.', desc_ar: 'زيوت تُدلَّك برفق للبشرة والشعر.' },

@@ -133,7 +133,7 @@ exports.RANGE = [
     caution_fr: `${CAUTION_FR}\nNe vaporisez pas près d’une flamme ni sur une peau irritée.`, caution_ar: `${CAUTION_AR}\nلا ترشّه قرب اللهب ولا على بشرة متهيّجة.`,
   }),
   ...[['elle', 'Pour elle', 'لها', '10 g'], ['lui', 'Pour lui', 'له', '15 g']].map(([k, fr, ar, size]) => real({
-    slug: `baume-a-levres-pour-${k}`, category: 'visage', size, images: pics(`baume-a-levres-pour-${k}-pot`, `baume-a-levres-pour-${k}-marbre`, `baume-a-levres-pour-${k}-1`),
+    slug: `baume-a-levres-pour-${k}`, category: 'visage', size, images: pics(`baume-a-levres-pour-${k}-pot`, `baume-a-levres-pour-${k}-marbre`, 'baumes-a-levres-duo'),
     name_fr: `Baume à lèvres ${fr.toLowerCase()}`, name_ar: `بلسم الشفاه ${ar}`,
     short_fr: 'Un petit baume fait avec amour, à garder toujours sur soi.', short_ar: 'بلسم صغير صُنع بحب، يرافقك أينما كنت.',
     benefits_fr: 'Laisse les lèvres douces et confortables\nPetit format, facile à emporter', benefits_ar: 'يترك الشفاه ناعمة ومرتاحة\nحجم صغير يسهل حمله',
