@@ -97,7 +97,7 @@ const KARITE = {
 };
 const VASELINE = {
   category: 'corps', name_fr: 'Chantilly de vaseline', name_ar: 'كريمة الفازلين المخفوقة',
-  short_fr: 'Vaseline fouettée aux huiles végétales, douceur et protection pour le visage et le corps.', short_ar: 'فازلين مخفوق مع زيوت نباتية، نعومة وحماية للوجه والجسم.',
+  short_fr: 'Douceur et protection pour le visage et le corps. Une vaseline fouettée, associée aux beurres de karité et de cacao, aux huiles de coco, de ricin, d’amande douce, de jojoba et de tournesol, et à l’extrait de carotte.', short_ar: 'نعومة وحماية للوجه والجسم. فازلين مخفوق مع زبدة الشيا وزبدة الكاكاو وزيوت جوز الهند والخروع واللوز الحلو والجوجوبا ودوّار الشمس وخلاصة الجزر.',
   benefits_fr: 'Forme un film protecteur qui retient l’hydratation\nAdoucit les peaux sèches et rugueuses\nIdéale pour les coudes, les genoux, les talons et les mains\nTexture fouettée, légère et fondante\nConvient à toute la famille', benefits_ar: 'يشكّل طبقة واقية تحفظ الترطيب\nينعّم البشرة الجافة والخشنة\nمثالي للمرفقين والركبتين والكعبين واليدين\nقوام مخفوق وخفيف يذوب على البشرة\nمناسبة لكامل أفراد الأسرة',
   ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette des pots photographiés mentionne aussi vitamine E, parfum et colorant]',
   usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
@@ -113,7 +113,7 @@ exports.RANGE = [
     usage_fr: 'Appliquez chaque jour sur l’ensemble du corps.\nMassez légèrement jusqu’à pénétration complète.', usage_ar: 'ضعه يوميًا على كامل الجسم.\nدلّك بلطف حتى الامتصاص التام.',
   }),
   real({ ...KARITE, slug: 'chantilly-karite', featured: 0, size: '100 ml', images: pics('chantilly-karite-100ml-1', 'chantilly-karite-etiquette') }),
-  real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-1', 'chantilly-de-vaseline-100ml-1') }),
+  real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-100ml-coffret', 'chantilly-de-vaseline-100ml-pot', 'chantilly-de-vaseline-1') }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-de-vaseline-200ml-1', 'chantilly-de-vaseline-etiquette') }),
   real({
     slug: 'melange-huiles-precieuses', category: 'huiles', size: '', images: pics('melange-huiles-precieuses-1'),
