@@ -37,7 +37,7 @@ function home(ctx, { featured, videos, reviews, categories, oil }) {
 
 <section class="wrap block">
   <h2 data-reveal>${T('cats_title')}</h2>
-  <ul class="cats${categories.length < 6 ? ' is-few' : ''}" data-stagger>${categories.map((c) => `<li><a href="${href(lang, '/boutique/' + c.slug)}"><span class="cat-photo">${pic('/img/categories/' + c.slug, { sizes: '(min-width: 1000px) 15vw, 45vw', w: 480, h: 600 })}</span><span class="cat-name">${c[lang]}</span></a></li>`).join('')}</ul>
+  <ul class="cats${categories.length < 6 ? ' is-few' : ''}" data-stagger>${categories.map((c) => `<li><a href="${href(lang, '/boutique/' + c.slug)}"><span class="cat-photo">${pic(c.photo || '/img/categories/' + c.slug, { sizes: '(min-width: 1000px) 15vw, 45vw', w: 480, h: 600 })}</span><span class="cat-name">${c[lang]}</span></a></li>`).join('')}</ul>
 </section>
 
 <section class="wrap block">

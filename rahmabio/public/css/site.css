@@ -431,6 +431,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0
   .card-media,.card-media img,.cat-photo img,.wa,.toast{transform:none!important}
 }
 /* Peu de rayons : grandes vignettes côte à côte. */
+@media(max-width:699px){.cats.is-few li:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - .5rem);justify-self:center}}
 @media(min-width:700px){.cats.is-few{grid-template-columns:repeat(auto-fit,minmax(200px,300px))}}
 .buy+.buy{margin-top:.8rem}
 .btn-wa .btn-label{display:inline-flex;align-items:center;justify-content:center;gap:.6rem}
