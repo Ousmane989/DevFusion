@@ -16,7 +16,7 @@
       var ok = (!cat || c.dataset.cat === cat) && (!type || c.dataset.needs.split(' ').indexOf(type) >= 0) && Number(c.dataset.price) <= top && words.every(function (w) { return c._t.indexOf(w) >= 0; });
       c.hidden = !ok; return ok;
     });
-    var by = { prix: function (a, b) { return a.dataset.price - b.dataset.price; }, '-prix': function (a, b) { return b.dataset.price - a.dataset.price; }, nom: function (a, b) { return a.dataset.name.localeCompare(b.dataset.name, RB.data.lang); } }[tri] || function (a, b) { return a.dataset.sort - b.dataset.sort; };
+    var by = { prix: function (a, b) { return (a.dataset.price - 0 || 1e9) - (b.dataset.price - 0 || 1e9); }, '-prix': function (a, b) { return b.dataset.price - a.dataset.price; }, nom: function (a, b) { return a.dataset.name.localeCompare(b.dataset.name, RB.data.lang); } }[tri] || function (a, b) { return a.dataset.sort - b.dataset.sort; };
     cards.slice().sort(by).forEach(function (c) { grid.appendChild(c); });
     out.textContent = RB.money(top);
     $('#shop-count').textContent = shown.length + ' ' + (shown.length > 1 ? T.count_many : T.count_one);

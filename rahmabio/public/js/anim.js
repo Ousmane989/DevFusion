@@ -85,7 +85,7 @@
     var petals = $$('.bl', bloom);
     gsap.timeline({ defaults: { ease: 'power3.out' } })
       .fromTo($('.dot', bloom), { scale: calm ? 1 : 0, opacity: calm ? 0 : 1, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.4 })
-      .fromTo(petals, calm ? { opacity: 0 } : { scale: 0, opacity: 0, rotation: function (i) { return i % 2 ? -26 : 26; }, svgOrigin: '100 148' }, { scale: 1, opacity: 1, rotation: 0, duration: 0.9, stagger: calm ? 0 : 0.14 }, 0.15)
+      .fromTo(petals, calm ? { opacity: 0 } : { scale: 0, opacity: 0, rotation: function (i) { return i % 2 ? -26 : 26; }, svgOrigin: '130 203.9' }, { scale: 1, opacity: 1, rotation: 0, duration: 0.9, stagger: calm ? 0 : 0.14 }, 0.15)
       .fromTo($$('[data-thanks]'), { opacity: 0, y: calm ? 0 : 14 }, { opacity: 1, y: 0, duration: 0.7, stagger: calm ? 0 : 0.1 }, calm ? 0.1 : 0.55);
   }
 

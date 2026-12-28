@@ -2,7 +2,7 @@
 
 const crypto = require('crypto');
 const { t } = require('../i18n');
-const { logo, symbol, LEAVES } = require('../brand');
+const { logo, LEAVES } = require('../brand');
 const { ICON, esc, json, href, asset, btn } = require('./ui');
 
 // Seul script intégré à la page : il décide, avant le premier affichage, si
@@ -56,7 +56,7 @@ ${ld.map((x) => `<script type="application/ld+json">${json(x)}</script>`).join('
 </head>
 <body class="page-${page}">
 <a class="skip" href="#contenu">${T('skip')}</a>
-${page === 'home' ? `<div class="intro" aria-hidden="true">${symbol({ cls: 'intro-mark' })}<span class="logo-name" dir="ltr">Rahmabio</span></div>` : ''}
+${page === 'home' ? `<div class="intro" aria-hidden="true">${logo()}</div>` : ''}
 ${announcement ? `<p class="announce">${esc(announcement)}</p>` : ''}
 <header class="top">
   <button class="icon-btn only-mobile" type="button" data-open="menu" aria-expanded="false" aria-controls="menu" aria-label="${T('menu')}">${ICON.menu}</button>

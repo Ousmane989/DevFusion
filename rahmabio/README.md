@@ -16,24 +16,22 @@ Au premier démarrage en local, le compte administrateur et son mot de passe
 s'affichent dans la console. En production, ils viennent de `ADMIN_EMAIL` et
 `ADMIN_PASSWORD` (voir `.env.example`).
 
-## Mettre le vrai logo
+## Logo
 
-Le logo actuel est un **dessin provisoire**. Tout est dans `src/brand.js` : en-tête,
-pied de page, icône du navigateur, animation d'ouverture et page de remerciement.
-
-1. Remplacer les cinq tracés de feuilles, le point et leurs couleurs par ceux du
-   fichier d'origine (SVG de préférence), sans rien modifier d'autre.
-2. Si le nom est dessiné dans le logo, remplacer aussi le texte par son tracé.
-3. Passer `PROVISIONAL` à `false`.
+Le logo officiel est vectorisé dans `src/brand.js` ; toutes les pages, les animations et
+l'icône du navigateur l'utilisent. Avec le fichier d'origine (SVG, PDF ou AI), il suffit
+d'y remplacer les tracés.
 
 ## À compléter
 
-La page d'accueil de `/admin` liste ce qui manque : numéro WhatsApp, numéros de
+La page d'accueil de `/admin` liste ce qui manque : prix et stock, ingrédients, numéros de
 paiement mobile, frais et délais de livraison, certification, vidéos TikTok, avis,
 histoire, mentions légales. Tant qu'une information manque, le site affiche un
 emplacement « à compléter ».
 
-- **Produits** : les 8 fiches sont marquées « Exemple ». Les modifier ou les
+- **Gamme Rahmabio** : 5 produits réels, sans prix. Ils s'affichent avec « Prix à confirmer »
+  et ne peuvent être commandés qu'une fois le prix et le stock saisis.
+- **Exemples** : les 8 autres fiches sont marquées « Exemple ». Les modifier ou les
   supprimer dans `/admin`. Les exemples ne sont pas proposés aux moteurs de recherche.
 - **Photos** : celles fournies sont des images de synthèse provisoires. Les photos de
   produits se remplacent dans `/admin` ; celles de l'accueil et des catégories dans

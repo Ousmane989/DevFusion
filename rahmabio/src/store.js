@@ -22,7 +22,7 @@ async function setup() {
   // supprimés dans l'administration, ils ne reviennent jamais.
   const claimed = await db.run("INSERT INTO rb_settings (key, value) VALUES ('seeded', '1') ON CONFLICT (key) DO NOTHING");
   if (claimed.changes) {
-    for (const p of seed.PRODUCTS) await insert('rb_products', { ...p, created_at: db.now(), updated_at: db.now() });
+    for (const p of [...seed.PRODUCTS, ...seed.RANGE]) await insert('rb_products', { ...p, created_at: db.now(), updated_at: db.now() });
     for (const v of seed.VIDEOS) await insert('rb_videos', v);
   }
   const n = await db.get('SELECT COUNT(*) AS n FROM rb_admins');
@@ -104,7 +104,7 @@ async function quote({ items, promo, zone, lang }, c = db) {
   const wanted = cleanItems(items);
   const lines = []; const missing = [];
   for (const it of wanted) {
-    const p = parse(await c.get('SELECT * FROM rb_products WHERE id = ? AND active = 1', it.id));
+    const p = parse(await c.get('SELECT * FROM rb_products WHERE id = ? AND active = 1 AND price > 0', it.id));
     if (!p) { missing.push(it.id); continue; }
     lines.push({ id: p.id, slug: p.slug, name: name(p, lang), name_fr: p.name_fr, size: p.size, image: p.images[0] || '', price: p.price, stock: p.stock, qty: it.qty, total: p.price * it.qty });
   }

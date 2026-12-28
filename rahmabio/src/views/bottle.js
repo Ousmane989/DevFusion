@@ -2,7 +2,7 @@
 
 // Le « moment fort » : un flacon au centre et ses ingrédients autour.
 // Tout est vectoriel (quelques Ko) et net sur tous les écrans.
-const { symbol } = require('../brand');
+const { logo } = require('../brand');
 
 const bottle = () => `<div class="bottle"><svg viewBox="0 0 220 470" focusable="false">
 <defs>
@@ -24,8 +24,8 @@ const bottle = () => `<div class="bottle"><svg viewBox="0 0 220 470" focusable="
 <path d="M36 214v206" stroke="#fff" stroke-opacity=".26" stroke-width="5" stroke-linecap="round"/>
 <rect x="26" y="238" width="168" height="158" fill="url(#g-label)"/>
 <path d="M26 244h168M26 390h168" stroke="#84A074" stroke-opacity=".6"/>
-<text x="110" y="366" text-anchor="middle" font-family="'Cormorant Garamond', serif" font-size="33" font-weight="600" fill="#24452F">Rahmabio</text>
-</svg>${symbol({ cls: 'bottle-mark', leafCls: 'bl' })}</div>`;
+
+</svg>${logo('bottle-mark')}</div>`;
 
 const veined = (c, vein) => `<svg viewBox="0 0 60 140"><path fill="${c}" d="M30 138C2 108-2 48 30 2c32 46 28 106 0 136Z"/><path fill="#fff" fill-opacity=".1" d="M30 138C2 108-2 48 30 2Z"/><path d="M30 134V20M30 112 14 92M30 112l16-20M30 88 11 66M30 88l19-22M30 64 15 46M30 64l15-18" stroke="${vein}" stroke-opacity=".5" stroke-width="1.4" fill="none"/></svg>`;
 const aloe = '<svg viewBox="0 0 60 140"><path fill="#6f9a56" d="M12 138C4 90 16 34 46 2c4 40 8 92-6 136Z"/><path fill="#9cc07c" d="M24 138C18 92 26 44 46 2c-2 44 0 92-8 136Z"/><path d="m13 104-6-3M14 82l-6-4M19 60l-6-4M27 38l-5-5" stroke="#52793d" stroke-width="2.4" stroke-linecap="round"/></svg>';

@@ -46,9 +46,8 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .no-photo{display:block;aspect-ratio:4/5;background:var(--wash)}
 
 /* Logo */
-.logo{display:inline-flex;align-items:center;gap:.5rem}
+.logo{display:block;width:7rem;height:auto;overflow:visible}
 .logo-mark{width:2.5rem;height:auto;overflow:visible}
-.logo-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.75rem;line-height:1;color:#24452F;letter-spacing:-.01em}
 
 /* Boutons : une goutte verte s'étale depuis le point de contact */
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:3.4rem;padding:.7rem 1.9rem;border:0;border-radius:2rem;background:var(--leaf);color:#fff;font-weight:700;font-size:1.1875rem;line-height:1.2;text-decoration:none;text-align:center;touch-action:manipulation}
@@ -84,7 +83,6 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .menu nav{display:grid;margin-block:auto;gap:.2rem}
 .menu nav a{font:500 2.3rem/1.3 var(--title);text-decoration:none;padding:.25rem 0}
 .menu-foot{display:flex;align-items:center;justify-content:space-between}
-@media(max-width:480px){.top .logo-mark{width:2.1rem}.top .logo-name{font-size:1.5rem}.top .logo{gap:.35rem}}
 @media(min-width:1000px){
   .only-mobile{display:none}.only-desktop{display:inline-grid}
   .top{grid-template-columns:auto 1fr auto;gap:2.5rem;padding-block:.8rem}
@@ -96,8 +94,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 
 /* Ouverture : CSS pur, démarre au premier affichage, 2 s au plus, ne capte aucun clic */
 .intro{display:none}
-.intro .logo-name{font-size:2.6rem}
-.intro-mark{width:9.5rem;height:auto;overflow:visible}
+.intro .logo{width:min(64vw,17rem)}
 .intro .lf{transform-box:view-box;transform-origin:50% 90.2%;animation:unfold .72s var(--ease) both}
 .intro .lf-1{animation-delay:.12s}.intro .lf-2{animation-delay:.26s}.intro .lf-3{animation-delay:.4s}.intro .lf-4{animation-delay:.54s}.intro .lf-5{animation-delay:.68s}
 .intro .dot{transform-box:fill-box;transform-origin:center;animation:pop .35s var(--ease) both}
@@ -182,7 +179,7 @@ html.with-intro.intro-skip .intro{animation:out .2s both}
 .stage{position:relative;width:min(92vw,56svh,36rem);aspect-ratio:1/1.12}
 .bottle{position:absolute;inset:4% 0 2%;margin:auto;width:41%;display:grid;place-items:center}
 .bottle>svg:first-child{width:100%;height:100%}
-.bottle-mark{position:absolute;width:34%;height:auto;top:56%}
+.bottle-mark{position:absolute;width:58%;height:auto;top:56%}
 .ing{position:absolute;left:var(--x);top:var(--y);width:var(--w);translate:-50% -50%;transform:rotate(var(--a))}
 [dir=rtl] .ing{left:calc(100% - var(--x))}
 .ing svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 5px rgb(36 69 47/.16))}

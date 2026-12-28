@@ -4,7 +4,7 @@ const { t, money } = require('../i18n');
 const { symbol } = require('../brand');
 const { name } = require('../store');
 const { CATEGORIES, NEEDS } = require('../data/categories');
-const { ICON, esc, lines, href, pic, btn, card, priceHtml, asset } = require('./ui');
+const { ICON, esc, lines, href, pic, btn, card, priceHtml, askPrice, asset } = require('./ui');
 const { layout } = require('./layout');
 const { videoCard } = require('./home');
 const TEXT = require('../data/texts');
@@ -20,7 +20,7 @@ function shop(ctx, { cat, products, query }) {
   const { lang } = ctx; const T = (k) => t(lang, k);
   const q = { search: String(query.q || '').slice(0, 80), need: String(query.type || ''), max: Number(query.max) || 0, sort: String(query.tri || '') };
   const top = Math.max(100, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 100) * 100);
-  const low = Math.min(top, Math.floor(Math.min(top, ...products.map((p) => p.price)) / 100) * 100);
+  const low = Math.min(top, Math.floor(Math.min(top, ...products.filter((p) => p.price).map((p) => p.price)) / 100) * 100);
   const title = cat ? cat[lang] : T('shop_title');
   const path = cat ? '/boutique/' + cat.slug : '/boutique';
   const groups = ['peau', 'cheveux'].map((g) => `<optgroup label="${g === 'peau' ? (lang === 'ar' ? 'البشرة' : 'Peau') : (lang === 'ar' ? 'الشعر' : 'Cheveux')}">${options(NEEDS.filter((n) => n.group === g).map((n) => [n.slug, n[lang]]), q.need)}</optgroup>`).join('');
@@ -39,7 +39,7 @@ function shop(ctx, { cat, products, query }) {
     // Sans script, le serveur filtre déjà ; avec script, tout est présent et filtré sur place.
     const text = `${name(p, lang)} ${name(p, lang, 'short')} ${p.ingredients}`.toLowerCase();
     const hide = (cat && p.category !== cat.slug) || (q.need && !p.needs.includes(q.need)) || (q.max && p.price > q.max) || (q.search && !text.includes(q.search.toLowerCase()));
-    const c = card(lang, p);
+    const c = card(lang, p, { wa: ctx.settings.whatsapp });
     return hide ? c.replace('<li ', '<li hidden ') : c;
   }).join('')}</ul>
   <p class="empty" id="shop-empty" hidden>${T('empty_shop')}</p>
@@ -66,8 +66,9 @@ function product(ctx, { p, similar }) {
       <h1>${esc(n)}</h1>
       <p class="lead">${esc(short)}</p>
       <div class="p-price">${priceHtml(lang, p)}<span>${T('size')}${lang === 'fr' ? '\u00a0' : ''}: <bdi>${esc(p.size)}</bdi></span></div>
-      <p class="p-stock${p.stock > 0 && p.stock <= 5 ? ' is-low' : ''}">${p.stock <= 0 ? T('sold_out') : p.stock <= 5 ? T('low_stock', { n: p.stock }) : T('in_stock')}</p>
-      ${p.stock > 0 ? `<div class="buy"><div class="qty"><button type="button" data-step-qty="-1" aria-label="${T('less')}">${ICON.minus}</button><input id="qty" type="number" inputmode="numeric" value="1" min="1" max="${Math.min(99, p.stock)}" aria-label="${T('qty')}"><button type="button" data-step-qty="1" aria-label="${T('more')}">${ICON.plus}</button></div>${btn(T('add_cart'), { attrs: `type="button" data-add="${p.id}" data-qty="#qty"` })}</div>` : ''}
+      ${p.price ? '' : `<div class="buy">${btn(T('ask_price'), { to: askPrice(lang, ctx.settings.whatsapp, n), attrs: 'target="_blank" rel="noopener"' })}</div>`}
+      ${!p.price ? '' : `<p class="p-stock${p.stock > 0 && p.stock <= 5 ? ' is-low' : ''}">${p.stock <= 0 ? T('sold_out') : p.stock <= 5 ? T('low_stock', { n: p.stock }) : T('in_stock')}</p>`}
+      ${p.price && p.stock > 0 ? `<div class="buy"><div class="qty"><button type="button" data-step-qty="-1" aria-label="${T('less')}">${ICON.minus}</button><input id="qty" type="number" inputmode="numeric" value="1" min="1" max="${Math.min(99, p.stock)}" aria-label="${T('qty')}"><button type="button" data-step-qty="1" aria-label="${T('more')}">${ICON.plus}</button></div>${btn(T('add_cart'), { attrs: `type="button" data-add="${p.id}" data-qty="#qty"` })}</div>` : ''}
       <div class="p-notes">${needs.length ? `<p>${T('suits')}${lang === 'fr' ? '\u00a0' : ''}: ${needs.map(esc).join(lang === 'ar' ? '، ' : ', ')}</p>` : ''}<p>${T('pay_line')}</p></div>
       <div class="share"><span>${T('share')}</span><a class="icon-btn" data-share-wa href="https://wa.me/?text=${encodeURIComponent(base + href(lang, path))}" target="_blank" rel="noopener" aria-label="${T('share_wa')}">${ICON.whatsapp}</a><button class="icon-btn" type="button" data-share-tt aria-label="${T('share_tt')}">${ICON.tiktok}</button></div>
       ${p.is_example ? `<p class="ex-note">${T('example_note')}</p>` : ''}
@@ -81,12 +82,12 @@ function product(ctx, { p, similar }) {
     <section data-reveal><h2>${T('certification')}</h2><p class="${/^\[/.test(name(p, lang, 'cert')) || !name(p, lang, 'cert') ? 'slot' : ''}">${name(p, lang, 'cert') ? esc(name(p, lang, 'cert')) : T('cert_slot')}</p></section>
     ${video ? `<section class="p-video"><h2>${T('video_label')}</h2><ul>${videoCard(lang, { video_id: video[1], url: p.tiktok_url, title_fr: n, title_ar: n }, 0)}</ul></section>` : ''}
   </div>
-  ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x)).join('')}</ul></section>` : ''}
+  ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x, { wa: ctx.settings.whatsapp })).join('')}</ul></section>` : ''}
 </div>`;
   return layout(ctx, {
-    title: n, description: `${short} ${p.size}, ${money(lang, p.price)}.`, path, page: 'product', body, noindex: !!p.is_example,
+    title: n, description: `${short} ${p.size}${p.price ? `, ${money(lang, p.price)}` : ''}.`, path, page: 'product', body, noindex: !!p.is_example,
     image: p.images[0] || '/img/hero',
-    ld: p.is_example ? [] : [crumbsLd(ctx, crumb), { '@context': 'https://schema.org', '@type': 'Product', name: n, description: short, sku: `RB${p.id}`, image: p.images.map((i) => `${base}${i}-1000.webp`), brand: { '@type': 'Brand', name: 'Rahmabio' }, offers: { '@type': 'Offer', url: base + href(lang, path), price: p.price, priceCurrency: 'MRU', availability: `https://schema.org/${p.stock > 0 ? 'InStock' : 'OutOfStock'}` } }],
+    ld: p.is_example ? [] : [crumbsLd(ctx, crumb), { '@context': 'https://schema.org', '@type': 'Product', name: n, description: short, sku: `RB${p.id}`, image: p.images.map((i) => `${base}${i}-1000.webp`), brand: { '@type': 'Brand', name: 'Rahmabio' }, ...(p.price ? { offers: { '@type': 'Offer', url: base + href(lang, path), price: p.price, priceCurrency: 'MRU', availability: `https://schema.org/${p.stock > 0 ? 'InStock' : 'OutOfStock'}` } } : {}) }],
   });
 }
 
@@ -170,7 +171,7 @@ function contact(ctx) {
     <div class="field"><label for="k-contact">${T('c_contact')}</label><input id="k-contact" name="contact" required maxlength="200" dir="auto"></div>
     <div class="field"><label for="k-body">${T('c_body')}</label><textarea id="k-body" name="body" rows="6" required maxlength="3000"></textarea></div>
     <p class="form-msg" role="status"></p>${btn(T('c_send'), { attrs: 'type="submit"' })}</form>
-  <div><dl><div><dt>WhatsApp</dt><dd>${s.whatsapp ? `<a data-wa href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener" dir="ltr">+${esc(s.whatsapp)}</a>` : `<span class="todo">${T('number_todo')}</span>`}</dd></div>
+  <div><dl><div><dt>WhatsApp</dt><dd>${s.whatsapp ? `<a data-wa href="https://wa.me/${esc(s.whatsapp)}" target="_blank" rel="noopener" dir="ltr">+${esc(s.whatsapp.replace(/^(222)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4 $5'))}</a>` : `<span class="todo">${T('number_todo')}</span>`}</dd></div>
     <div><dt>${T('phone')}</dt><dd>${tel(s.phone)}</dd></div>
     <div><dt>${T('email')}</dt><dd>${s.email ? `<a href="mailto:${esc(s.email)}" dir="ltr">${esc(s.email)}</a>` : todo(lang)}</dd></div>
     <div><dt>${T('address')}</dt><dd>${todo(lang, s['address_' + lang])}</dd></div><div><dt>${T('hours')}</dt><dd>${todo(lang, s['hours_' + lang])}</dd></div>

@@ -11,7 +11,6 @@ const db = require('../db');
 const store = require('../store');
 const { config } = require('../config');
 const seed = require('../data/seed');
-const { PROVISIONAL } = require('../brand');
 const { CATEGORIES, NEEDS, ORDER_STATUS, PAYMENT_STATUS } = require('../data/categories');
 
 const { str, UserError } = store;
@@ -69,10 +68,11 @@ router.get('/overview', wrap(async (_req, res) => {
   const n = async (q, ...a) => Number((await db.get(q, ...a)).n);
   const s = await store.getSettings();
   const month = db.now().slice(0, 7);
-  const products = await db.all('SELECT id, name_fr, stock, is_example, cert_fr FROM rb_products WHERE active = 1 ORDER BY stock, id');
+  const products = await db.all('SELECT id, name_fr, stock, price, ingredients, is_example, cert_fr FROM rb_products WHERE active = 1 ORDER BY stock, id');
   const videos = await db.all('SELECT video_id FROM rb_videos WHERE active = 1');
   const todo = [
-    [PROVISIONAL, 'Installer le vrai logo : celui du site est un dessin provisoire (fichier src/brand.js)', ''],
+    [products.some((p) => !p.price), `Fixer le prix et le stock de ${products.filter((p) => !p.price).length} produit(s) : ils ne peuvent pas encore être commandés`, 'produits'],
+    [products.some((p) => /\[/.test(p.ingredients)), 'Compléter ou vérifier les listes d’ingrédients marquées entre crochets', 'produits'],
     [products.some((p) => p.is_example), `Remplacer les produits d’exemple (${products.filter((p) => p.is_example).length} en ligne)`, 'produits'],
     [products.some((p) => /^\[/.test(p.cert_fr)), 'Renseigner la certification des produits, justificatif à l’appui', 'produits'],
     [!s.whatsapp, 'Ajouter le numéro WhatsApp', 'reglages'],
@@ -91,7 +91,7 @@ router.get('/overview', wrap(async (_req, res) => {
     monthOrders: await n("SELECT COUNT(*) AS n FROM rb_orders WHERE status <> 'annulee' AND created_at LIKE ?", month + '%'),
     monthTotal: await n("SELECT COALESCE(SUM(total), 0) AS n FROM rb_orders WHERE status <> 'annulee' AND created_at LIKE ?", month + '%'),
     unread: await n('SELECT COUNT(*) AS n FROM rb_messages WHERE is_read = 0'),
-    low: products.filter((p) => p.stock <= 5).map(({ id, name_fr, stock }) => ({ id, name_fr, stock })),
+    low: products.filter((p) => p.price && p.stock <= 5).map(({ id, name_fr, stock }) => ({ id, name_fr, stock })),
     todo,
   });
 }));

@@ -43,7 +43,7 @@ function home(ctx, { featured, videos, reviews }) {
 
 <section class="wrap block">
   <div class="split-head" data-reveal><div><h2>${T('best_title')}</h2><p>${T('best_text')}</p></div><a class="link" href="${href(lang, '/boutique')}">${T('see_all')}</a></div>
-  <ul class="grid" data-stagger>${featured.map((p) => card(lang, p)).join('')}</ul>
+  <ul class="grid" data-stagger>${featured.map((p) => card(lang, p, { wa: settings.whatsapp })).join('')}</ul>
 </section>
 
 <section class="scene" aria-labelledby="scene-t">

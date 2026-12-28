@@ -12,6 +12,8 @@ const T = {
   other_lang: ['العربية', 'Français'], new_tab: ['nouvel onglet', 'نافذة جديدة'],
   todo: ['À compléter', 'يُستكمل لاحقًا'], example: ['Exemple', 'مثال'], currency: ['MRU', 'MRU'],
   tiktok_page: ['Rahmabio sur TikTok', 'Rahmabio على تيك توك'], whatsapp_us: ['Nous écrire sur WhatsApp', 'راسلنا على واتساب'],
+  price_todo: ['Prix à confirmer', 'السعر يُؤكَّد لاحقًا'], ask_price: ['Demander le prix', 'اسأل عن السعر'],
+  wa_price: ['Bonjour Rahmabio, quel est le prix de « {name} » ?', 'السلام عليكم Rahmabio، ما سعر «{name}»؟'],
   footer_note: ['Rahma, c’est la douceur et la bienveillance. Nous essayons d’en mettre un peu dans chaque soin.', 'الرحمة لطف ورفق، ونحاول أن نضع شيئًا منها في كل منتج.'],
   footer_help: ['Vous accompagner', 'نحن معك'], footer_house: ['La maison', 'Rahmabio'],
   rights: ['Tous droits réservés.', 'جميع الحقوق محفوظة.'],

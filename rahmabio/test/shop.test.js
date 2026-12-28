@@ -35,8 +35,8 @@ test('toutes les pages répondent dans les deux langues', async () => {
   assert.equal((await call('GET', '/nexiste-pas')).status, 404);
 });
 
-test('les textes des produits d’exemple ne promettent rien de médical', () => {
-  for (const p of require('../src/data/seed').PRODUCTS) assert.doesNotMatch(JSON.stringify(p), /guéri|garanti|maladie|eczéma|psoriasis|anti-?rides|efface|élimine/i, p.slug);
+test('les textes des produits ne promettent rien de médical', () => {
+  for (const p of [...require('../src/data/seed').PRODUCTS, ...require('../src/data/seed').RANGE]) assert.doesNotMatch(JSON.stringify(p), /guéri|garanti|maladie|eczéma|psoriasis|anti-?rides|efface|élimine/i, p.slug);
 });
 
 test('l’administration est fermée sans connexion', async () => {
@@ -72,6 +72,12 @@ test('saisies refusées', async () => {
   for (const [x, f] of [[{ name: '' }, 'name'], [{ phone: '123' }, 'phone'], [{ zone: 'lune' }, 'zone'], [{ address: '' }, 'address'], [{ payment: 'or' }, 'payment'], [{ payment: 'mobile', provider: 'Autre' }, 'provider'], [{ items: [] }, 'cart'], [{ items: [{ id: 1, qty: -4 }] }, 'cart']]) {
     const r = await call('POST', '/api/orders', order({ zone, ...x })); assert.equal(r.status, 400, f); assert.equal(r.json.field, f);
   }
+});
+
+test('un produit sans prix est visible mais pas commandable', async () => {
+  const p = await db.get("SELECT * FROM rb_products WHERE slug = 'chantilly-karite'");
+  const r = await call('GET', '/produit/chantilly-karite'); assert.match(r.text, /Prix à confirmer/); assert.doesNotMatch(r.text, /"price":|data-add="\d+" data-qty/);
+  assert.equal((await call('POST', '/api/orders', order({ zone, items: [{ id: p.id, qty: 1 }] }))).status, 400);
 });
 
 test('codes promo : remise, limite d’utilisation', async () => {
