@@ -142,7 +142,7 @@ exports.RANGE = [
     usage_ar: k === 'ricin' ? 'ضع كمية صغيرة على المنطقة المراد العناية بها.\nدلّك بلطف.' : 'ضع بضع قطرات في يديك.\nدلّك بلطف حتى الامتصاص.',
   })),
   real({
-    slug: 'parfum-10-ml', category: 'parfums', size: '10 ml', images: pics('parfum-10ml-marbre', 'parfum-10ml-flacon'),
+    slug: 'parfum-10-ml', category: 'parfums', size: '10 ml', images: pics('parfum-10ml-marbre', 'parfums-sac', 'parfum-10ml-flacon'),
     name_fr: 'Parfum Rahmabio', name_ar: 'عطر Rahmabio',
     short_fr: 'Le parfum Rahmabio dans un petit vaporisateur, à garder toujours sur soi.', short_ar: 'عطر Rahmabio في بخاخ صغير يرافقك أينما كنت.',
     benefits_fr: 'Vaporisateur de 10 ml, facile à glisser dans un sac\nUne touche de parfum à tout moment de la journée', benefits_ar: 'بخاخ 10 مل يسهل وضعه في الحقيبة\nلمسة عطر في أي وقت من اليوم',
