@@ -1,0 +1,29 @@
+'use strict';
+
+// Les six univers de la boutique. `slug` sert d'adresse : /boutique/visage
+exports.CATEGORIES = [
+  { slug: 'visage', fr: 'Soins du visage', ar: 'العناية بالوجه', desc_fr: 'Nettoyer, hydrater, prendre un instant pour soi.', desc_ar: 'تنظيف وترطيب ولحظة هدوء لنفسك.' },
+  { slug: 'corps', fr: 'Soins du corps', ar: 'العناية بالجسم', desc_fr: 'Beurres et soins généreux, à masser doucement.', desc_ar: 'زبدة وعناية سخيّة تُدلَّك برفق.' },
+  { slug: 'cheveux', fr: 'Cheveux', ar: 'الشعر', desc_fr: 'Des gestes simples pour toutes les chevelures.', desc_ar: 'خطوات بسيطة لكل أنواع الشعر.' },
+  { slug: 'huiles', fr: 'Huiles végétales', ar: 'الزيوت النباتية', desc_fr: 'Une plante, une huile, rien de superflu.', desc_ar: 'نبتة واحدة، زيت واحد، بلا إضافات.' },
+  { slug: 'savons', fr: 'Savons naturels', ar: 'الصابون الطبيعي', desc_fr: 'Des pains de savon à la mousse douce.', desc_ar: 'قطع صابون برغوة ناعمة.' },
+  { slug: 'coffrets', fr: 'Coffrets cadeaux', ar: 'علب الهدايا', desc_fr: 'Offrir un peu de douceur à ceux que l’on aime.', desc_ar: 'أهدِ قليلًا من اللطف لمن تحب.' },
+];
+
+// Filtre « type de peau ou de cheveux ».
+exports.NEEDS = [
+  { slug: 'peau-seche', group: 'peau', fr: 'Peau sèche', ar: 'بشرة جافة' },
+  { slug: 'peau-mixte', group: 'peau', fr: 'Peau mixte à grasse', ar: 'بشرة مختلطة إلى دهنية' },
+  { slug: 'peau-sensible', group: 'peau', fr: 'Peau sensible', ar: 'بشرة حساسة' },
+  { slug: 'peau-normale', group: 'peau', fr: 'Peau normale', ar: 'بشرة عادية' },
+  { slug: 'cheveux-secs', group: 'cheveux', fr: 'Cheveux secs', ar: 'شعر جاف' },
+  { slug: 'cheveux-boucles', group: 'cheveux', fr: 'Cheveux bouclés à crépus', ar: 'شعر مجعّد' },
+  { slug: 'cheveux-gras', group: 'cheveux', fr: 'Cheveux gras', ar: 'شعر دهني' },
+];
+
+exports.PROVIDERS = ['Bankily', 'Masrvi', 'Sedad'];
+
+exports.ORDER_STATUS = {
+  nouvelle: 'Nouvelle', confirmee: 'Confirmée', expediee: 'En livraison', livree: 'Livrée', annulee: 'Annulée',
+};
+exports.PAYMENT_STATUS = { a_payer: 'À payer', a_verifier: 'À vérifier', payee: 'Payée', remboursee: 'Remboursée' };

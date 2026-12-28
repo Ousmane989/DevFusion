@@ -1,0 +1,148 @@
+'use strict';
+
+// ------------------------------------------------------------------
+// 8 PRODUITS D'EXEMPLE — à remplacer dans l'espace administrateur.
+// Noms, prix, contenances et compositions sont FICTIFS. Chaque fiche porte
+// is_example = 1 : badge « Exemple » sur le site et page non indexée.
+// ------------------------------------------------------------------
+const CERT_FR = '[CERTIFICATION À COMPLÉTER : organisme, référence et justificatif]';
+const CERT_AR = '[الشهادة: تُستكمل — الجهة والمرجع والوثيقة]';
+const CAUTION_FR = 'Usage externe uniquement.\nFaites un essai au creux du coude 24 h avant la première utilisation.\nÉvitez le contact avec les yeux.\nTenez hors de portée des enfants.\nEn cas de grossesse, d’allergie connue ou de traitement en cours, demandez conseil à un professionnel de santé.';
+const CAUTION_AR = 'للاستعمال الخارجي فقط.\nجرّبي كمية صغيرة على باطن المرفق قبل 24 ساعة من أول استعمال.\nتجنّبي ملامسة العينين.\nيُحفظ بعيدًا عن متناول الأطفال.\nفي حالة الحمل أو الحساسية أو أثناء أي علاج، استشيري مختصًا في الصحة.';
+
+const p = (o) => ({ cert_fr: CERT_FR, cert_ar: CERT_AR, caution_fr: CAUTION_FR, caution_ar: CAUTION_AR, is_example: 1, active: 1, featured: 0, compare_price: 0, ...o });
+const img1 = (slug) => JSON.stringify([`/img/produits/${slug}-1`]);
+const img = (slug) => JSON.stringify([`/img/produits/${slug}-1`, `/img/produits/${slug}-2`]);
+
+exports.PRODUCTS = [
+  p({
+    slug: 'creme-visage-aloe-vera', category: 'visage', size: '50 ml', price: 690, stock: 24, featured: 1, needs: 'peau-seche,peau-sensible,peau-normale',
+    name_fr: 'Crème visage à l’aloe vera', name_ar: 'كريم الوجه بالألوفيرا',
+    short_fr: 'Une crème légère et fraîche pour accompagner la peau du matin au soir.', short_ar: 'كريم خفيف ومنعش يرافق بشرتك من الصباح إلى المساء.',
+    benefits_fr: 'Laisse la peau souple et confortable\nTexture fondante, sans film gras\nParfum discret de plante fraîche', benefits_ar: 'يترك البشرة ليّنة ومرتاحة\nقوام يذوب دون أثر دهني\nرائحة نباتية خفيفة',
+    ingredients: 'Aloe Barbadensis Leaf Juice*, Aqua, Helianthus Annuus Seed Oil*, Butyrospermum Parkii Butter*, Glycerin, Cetearyl Alcohol, Glyceryl Stearate, Tocopherol, Benzyl Alcohol, Dehydroacetic Acid.',
+    usage_fr: 'Prélevez une noisette de crème.\nRéchauffez-la entre vos doigts.\nAppliquez sur le visage et le cou propres, par petits mouvements vers le haut.', usage_ar: 'خذي كمية بحجم حبة بندق.\nدفّئيها بين أصابعك.\nضعيها على وجه وعنق نظيفين بحركات خفيفة نحو الأعلى.',
+  }),
+  p({
+    slug: 'serum-visage-graines-de-figue', category: 'visage', size: '30 ml', price: 890, stock: 15, featured: 1, needs: 'peau-seche,peau-mixte,peau-normale',
+    name_fr: 'Sérum aux graines de figue de Barbarie', name_ar: 'سيروم بذور التين الشوكي',
+    short_fr: 'Quelques gouttes suffisent pour un massage du soir, lent et apaisant.', short_ar: 'بضع قطرات تكفي لتدليك مسائي هادئ.',
+    benefits_fr: 'Nourrit la peau et lui donne un bel éclat naturel\nToucher sec, pénètre rapidement\nFlacon compte-gouttes facile à doser', benefits_ar: 'يغذّي البشرة ويمنحها إشراقة طبيعية\nملمس جاف يتشرّب بسرعة\nقطّارة سهلة الاستعمال',
+    ingredients: 'Opuntia Ficus-Indica Seed Oil*, Simmondsia Chinensis Seed Oil*, Argania Spinosa Kernel Oil*, Tocopherol, Pelargonium Graveolens Oil*, Citronellol**, Geraniol**, Linalool**.',
+    usage_fr: 'Déposez 3 à 4 gouttes au creux de la main.\nPressez doucement sur le visage propre et légèrement humide.\nMassez du centre vers l’extérieur.', usage_ar: 'ضعي 3 إلى 4 قطرات في راحة اليد.\nاضغطي بلطف على وجه نظيف ورطب قليلًا.\nدلّكي من الوسط نحو الخارج.',
+  }),
+  p({
+    slug: 'beurre-corporel-karite', category: 'corps', size: '200 ml', price: 540, stock: 30, featured: 1, needs: 'peau-seche,peau-sensible,peau-normale',
+    name_fr: 'Beurre corporel au karité', name_ar: 'زبدة الجسم بالكاريتي',
+    short_fr: 'Un beurre onctueux qui fond au contact de la peau après la douche.', short_ar: 'زبدة كريمية تذوب على البشرة بعد الاستحمام.',
+    benefits_fr: 'Enveloppe les peaux sèches d’une sensation de confort\nIdéal sur les coudes, les genoux et les mains\nUne petite quantité suffit', benefits_ar: 'تمنح البشرة الجافة إحساسًا بالراحة\nمناسبة للمرفقين والركبتين واليدين\nكمية قليلة تكفي',
+    ingredients: 'Butyrospermum Parkii Butter*, Cocos Nucifera Oil*, Helianthus Annuus Seed Oil*, Cera Alba*, Tocopherol, Vanilla Planifolia Fruit Extract*.',
+    usage_fr: 'Prélevez un peu de beurre et chauffez-le entre vos paumes.\nMassez sur la peau encore tiède.\nLaissez pénétrer avant de vous habiller.', usage_ar: 'خذي قليلًا من الزبدة ودفّئيها بين راحتيك.\nدلّكي البشرة وهي دافئة.\nانتظري حتى تتشرّبها قبل ارتداء الملابس.',
+  }),
+  p({
+    slug: 'masque-cheveux-hibiscus', category: 'cheveux', size: '250 ml', price: 620, stock: 18, featured: 1, needs: 'cheveux-secs,cheveux-boucles',
+    name_fr: 'Masque cheveux à l’hibiscus', name_ar: 'قناع الشعر بالكركديه',
+    short_fr: 'Un soin crémeux pour démêler sans tirer et retrouver des longueurs souples.', short_ar: 'عناية كريمية لفك التشابك بلطف وأطراف ليّنة.',
+    benefits_fr: 'Facilite le démêlage\nLaisse les longueurs douces et brillantes\nPensé pour les cheveux secs, bouclés ou crépus', benefits_ar: 'يسهّل فك التشابك\nيترك الأطراف ناعمة ولامعة\nمناسب للشعر الجاف والمجعّد',
+    ingredients: 'Aqua, Hibiscus Sabdariffa Flower Extract*, Cocos Nucifera Oil*, Cetearyl Alcohol, Behentrimonium Chloride, Aloe Barbadensis Leaf Juice*, Glycerin, Benzyl Alcohol, Dehydroacetic Acid.',
+    usage_fr: 'Appliquez sur cheveux lavés et essorés, des longueurs aux pointes.\nLaissez poser 10 à 15 minutes.\nDémêlez délicatement puis rincez.', usage_ar: 'ضعيه على شعر مغسول ومعصور، من الأطوال إلى الأطراف.\nاتركيه من 10 إلى 15 دقيقة.\nفكّي التشابك برفق ثم اشطفي.',
+  }),
+  p({
+    slug: 'huile-de-baobab', category: 'huiles', size: '100 ml', price: 480, stock: 20, needs: 'peau-seche,peau-normale,cheveux-secs,cheveux-boucles',
+    name_fr: 'Huile de baobab', name_ar: 'زيت الباوباب',
+    short_fr: 'L’arbre du Sahel dans un flacon : une huile dorée pour la peau et les cheveux.', short_ar: 'شجرة الساحل في قارورة: زيت ذهبي للبشرة والشعر.',
+    benefits_fr: 'Assouplit la peau après le bain\nGaine les longueurs sèches\nS’utilise pure ou mélangée à votre crème', benefits_ar: 'يليّن البشرة بعد الاستحمام\nيغلّف الأطراف الجافة\nيُستعمل وحده أو مع كريمك المفضّل',
+    ingredients: 'Adansonia Digitata Seed Oil*.',
+    usage_fr: 'Versez quelques gouttes dans la main.\nMassez la peau encore humide.\nPour les cheveux, appliquez une petite quantité sur les pointes.', usage_ar: 'ضعي بضع قطرات في اليد.\nدلّكي البشرة وهي رطبة.\nللشعر، ضعي كمية صغيرة على الأطراف.',
+  }),
+  p({
+    slug: 'huile-dargan', category: 'huiles', size: '50 ml', price: 560, compare_price: 650, stock: 12, needs: 'peau-seche,peau-mixte,cheveux-secs',
+    name_fr: 'Huile d’argan', name_ar: 'زيت الأرغان',
+    short_fr: 'Le grand classique des rituels de beauté, pressé à froid.', short_ar: 'كلاسيكية طقوس الجمال، معصور على البارد.',
+    benefits_fr: 'Nourrit la peau, les ongles et les pointes\nFini satiné, sans lourdeur\nUn seul ingrédient', benefits_ar: 'يغذّي البشرة والأظافر وأطراف الشعر\nلمسة حريرية دون ثقل\nمكوّن واحد فقط',
+    ingredients: 'Argania Spinosa Kernel Oil*.',
+    usage_fr: 'Déposez 2 à 5 gouttes selon la zone.\nMassez jusqu’à absorption.\nConservez à l’abri de la lumière.', usage_ar: 'ضعي من 2 إلى 5 قطرات حسب المنطقة.\nدلّكي حتى الامتصاص.\nيُحفظ بعيدًا عن الضوء.',
+  }),
+  p({
+    slug: 'savon-olive-et-avoine', category: 'savons', size: '100 g', price: 180, stock: 60, needs: 'peau-sensible,peau-normale,peau-seche',
+    name_fr: 'Savon à l’olive et à l’avoine', name_ar: 'صابون الزيتون والشوفان',
+    short_fr: 'Un pain de savon à la mousse crémeuse, pour toute la famille.', short_ar: 'قطعة صابون برغوة كريمية لكل العائلة.',
+    benefits_fr: 'Nettoie en douceur\nMousse fine et crémeuse\nEmballage réduit au minimum', benefits_ar: 'ينظّف بلطف\nرغوة ناعمة وكريمية\nتغليف في حدّه الأدنى',
+    ingredients: 'Sodium Olivate*, Sodium Cocoate*, Aqua, Glycerin, Avena Sativa Kernel Flour*, Butyrospermum Parkii Butter*.',
+    usage_fr: 'Faites mousser entre vos mains mouillées.\nMassez puis rincez.\nLaissez sécher le savon sur un porte-savon ajouré.', usage_ar: 'ارغيه بين يديك المبللتين.\nدلّكي ثم اشطفي.\nاتركي الصابون يجف على حامل مثقوب.',
+  }),
+  p({
+    slug: 'coffret-douceur', category: 'coffrets', size: '100 g + 100 ml + 200 ml', price: 1290, stock: 8, needs: 'peau-seche,peau-normale,peau-sensible',
+    name_fr: 'Coffret Douceur', name_ar: 'علبة اللطف',
+    short_fr: 'Un savon, une huile et un beurre corporel réunis pour offrir un vrai moment de calme.', short_ar: 'صابون وزيت وزبدة للجسم، معًا لإهداء لحظة هدوء حقيقية.',
+    benefits_fr: 'Trois soins complémentaires\nPrêt à offrir\nUne attention simple et utile', benefits_ar: 'ثلاث عنايات متكاملة\nجاهزة للإهداء\nلفتة بسيطة ونافعة',
+    ingredients: 'Savon : Sodium Olivate*, Sodium Cocoate*, Aqua, Glycerin, Avena Sativa Kernel Flour*.\nHuile : Adansonia Digitata Seed Oil*.\nBeurre : Butyrospermum Parkii Butter*, Cocos Nucifera Oil*, Tocopherol.',
+    usage_fr: 'Commencez par le savon sous la douche.\nMassez l’huile sur la peau humide.\nTerminez par le beurre sur les zones sèches.', usage_ar: 'ابدئي بالصابون أثناء الاستحمام.\nدلّكي الزيت على البشرة الرطبة.\nاختمي بالزبدة على المناطق الجافة.',
+  }),
+].map((x, i) => ({ ...x, featured: 0, sort: 10 + i, images: img(x.slug) }));
+
+// ------------------------------------------------------------------
+// GAMME RAHMABIO — relevée sur les étiquettes fournies par la boutique.
+// Prix et stock non communiqués : price 0 = « Prix à confirmer », commande
+// impossible tant que le prix n'est pas saisi dans l'administration.
+// ------------------------------------------------------------------
+const real = (o) => p({ is_example: 0, featured: 1, price: 0, stock: 0, needs: '', ...o });
+exports.RANGE = [
+  real({
+    slug: 'chantilly-karite', category: 'corps', size: '100 ml', images: img1('chantilly-karite'),
+    name_fr: 'Chantilly karité', name_ar: 'شانتيي الكاريتي',
+    short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الكاريتي والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
+    benefits_fr: 'Nourrit et adoucit la peau\nUn seul pot pour le visage, le corps et les cheveux\nKarité et cacao fouettés avec des huiles végétales', benefits_ar: 'يغذّي البشرة وينعّمها\nعلبة واحدة للوجه والجسم والشعر\nكاريتي وكاكاو مخفوقان مع زيوت نباتية',
+    ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
+    usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
+  }),
+  real({
+    slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: img1('lait-corps-nourrissant'),
+    name_fr: 'Lait corps nourrissant', name_ar: 'حليب مغذٍّ للجسم',
+    short_fr: 'Un lait aux huiles précieuses, qui nourrit et adoucit la peau du visage et du corps.', short_ar: 'حليب بالزيوت الثمينة يغذّي بشرة الوجه والجسم وينعّمها.',
+    benefits_fr: 'Nourrit et adoucit la peau\nPour le visage et le corps\nEnrichi en huiles précieuses', benefits_ar: 'يغذّي البشرة وينعّمها\nللوجه والجسم\nغنيّ بالزيوت الثمينة',
+    ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette reçue]',
+    usage_fr: 'Appliquez sur une peau propre et sèche.\nMassez jusqu’à absorption.', usage_ar: 'ضعه على بشرة نظيفة وجافة.\nدلّك حتى الامتصاص.',
+  }),
+  real({
+    slug: 'chantilly-de-vaseline', category: 'corps', size: '100 ml', images: JSON.stringify(['/img/produits/chantilly-de-vaseline-1', '/img/produits/chantilly-de-vaseline-2']),
+    name_fr: 'Chantilly de vaseline', name_ar: 'شانتيي الفازلين',
+    short_fr: 'Vaseline fouettée aux huiles végétales, douceur et protection pour le visage et le corps.', short_ar: 'فازلين مخفوق مع زيوت نباتية، نعومة وحماية للوجه والجسم.',
+    benefits_fr: 'Laisse la peau douce et souple\nProtège du dessèchement\nPour le visage et le corps', benefits_ar: 'يترك البشرة ناعمة وليّنة\nيحمي من الجفاف\nللوجه والجسم',
+    ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette de la photo mentionne aussi vitamine E, parfum et colorant]',
+    usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
+  }),
+  ...[['elle', 'Pour elle', 'لها'], ['lui', 'Pour lui', 'له']].map(([k, fr, ar]) => real({
+    slug: `baume-a-levres-pour-${k}`, category: 'visage', size: '10 g', images: img1(`baume-a-levres-pour-${k}`),
+    name_fr: `Baume à lèvres ${fr.toLowerCase()}`, name_ar: `بلسم الشفاه ${ar}`,
+    short_fr: 'Un petit baume fait avec amour, à garder toujours sur soi.', short_ar: 'بلسم صغير صُنع بحب، يرافقك أينما كنت.',
+    benefits_fr: 'Laisse les lèvres douces et confortables\nPetit format de 10 g, facile à emporter', benefits_ar: 'يترك الشفاه ناعمة ومرتاحة\nحجم صغير 10 غ يسهل حمله',
+    ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette reçue]',
+    usage_fr: 'Appliquez une fine couche sur les lèvres.\nRenouvelez dès que vous en avez envie.', usage_ar: 'ضع طبقة رقيقة على الشفاه.\nكرّر كلما رغبت.',
+  })),
+].map((x, i) => ({ ...x, sort: i }));
+
+// Emplacements TikTok : tant que l'adresse est vide, le site affiche [LIEN VIDÉO n].
+exports.VIDEOS = [1, 2, 3, 4, 5].map((n) => ({ url: '', video_id: '', title_fr: '', title_ar: '', sort: n, active: 1 }));
+
+// Réglages par défaut. Une valeur vide s'affiche « à compléter » sur le site.
+exports.SETTINGS = {
+  whatsapp: '22231405124', phone: '+222 31 40 51 24', email: 'rahmabio24@gmail.com',
+  address_fr: 'Teyarett, Nouakchott', address_ar: 'تيارت، نواكشوط', hours_fr: '', hours_ar: '',
+  tiktok_page: 'https://www.tiktok.com/@rahmabiocosmetique1',
+  // fee null = frais non fixés : « à confirmer » côté client, jamais un montant inventé.
+  zones: [
+    { id: 'nouakchott', fr: 'Nouakchott', ar: 'نواكشوط', fee: null, delay_fr: '', delay_ar: '' },
+    { id: 'autres', fr: 'Autres villes de Mauritanie', ar: 'مدن موريتانية أخرى', fee: null, delay_fr: '', delay_ar: '' },
+  ],
+  free_shipping_from: 0,
+  providers: [
+    { name: 'Bankily', number: '', active: true },
+    { name: 'Masrvi', number: '', active: true },
+    { name: 'Sedad', number: '', active: true },
+  ],
+  announcement_fr: '', announcement_ar: '',
+  story_fr: '', story_ar: '',
+  returns_days: '',
+  legal_name: '', legal_id: '', legal_manager: '', legal_host: '',
+};
