@@ -92,14 +92,14 @@ const KARITE = {
   category: 'corps', name_fr: 'Chantilly karité', name_ar: 'كريمة الشيا المخفوقة',
   short_fr: 'Source de bien-être, le beurre de karité accompagne depuis toujours la tradition africaine. Notre chantilly l’associe au beurre de cacao et aux huiles de coco et d’amande douce, enrichis en extrait de carotte et en vitamine E.', short_ar: 'زبدة الشيا مصدر للراحة، ورفيقة التقاليد الإفريقية منذ القدم. نمزجها في هذه الكريمة المخفوقة مع زبدة الكاكاو وزيتي جوز الهند واللوز الحلو، معزّزة بخلاصة الجزر وفيتامين E.',
   benefits_fr: 'Hydrate, nourrit et adoucit la peau\nLaisse une peau douce et soyeuse\nDonne de l’éclat au teint et de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيترك البشرة ناعمة وحريرية\nيمنح الوجه إشراقًا والشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر',
-  ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
+  ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile d’amande douce, extrait de carotte, vitamine E.',
   usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
 };
 const VASELINE = {
   category: 'corps', name_fr: 'Chantilly de vaseline', name_ar: 'كريمة الفازلين المخفوقة',
   short_fr: 'Douceur et protection pour le visage et le corps. Une vaseline fouettée, associée aux beurres de karité et de cacao, aux huiles de coco et d’amande douce, et à l’extrait de carotte.', short_ar: 'نعومة وحماية للوجه والجسم. فازلين مخفوق مع زبدة الشيا وزبدة الكاكاو وزيتي جوز الهند واللوز الحلو وخلاصة الجزر.',
   benefits_fr: 'Forme un film protecteur qui retient l’hydratation\nAdoucit les peaux sèches et rugueuses\nIdéale pour les coudes, les genoux, les talons et les mains\nTexture fouettée, légère et fondante\nConvient à toute la famille', benefits_ar: 'يشكّل طبقة واقية تحفظ الترطيب\nينعّم البشرة الجافة والخشنة\nمثالي للمرفقين والركبتين والكعبين واليدين\nقوام مخفوق وخفيف يذوب على البشرة\nمناسبة لكامل أفراد الأسرة',
-  ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette des pots photographiés mentionne aussi vitamine E, parfum et colorant]',
+  ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile d’amande douce, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette des pots photographiés mentionne aussi vitamine E, parfum et colorant]',
   usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
 };
 exports.RANGE = [
