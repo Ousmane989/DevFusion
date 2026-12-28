@@ -87,31 +87,34 @@ exports.PRODUCTS = [
 // impossible tant que le prix n'est pas saisi dans l'administration.
 // ------------------------------------------------------------------
 const real = (o) => p({ is_example: 0, featured: 1, price: 0, stock: 0, needs: '', ...o });
+const pics = (...n) => JSON.stringify(n.map((x) => `/img/produits/${x}`));
+const KARITE = {
+  category: 'corps', name_fr: 'Chantilly karité', name_ar: 'شانتيي الكاريتي',
+  short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الكاريتي والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
+  benefits_fr: 'Hydrate, nourrit et adoucit la peau\nApporte de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux\nLe karité, un beurre cher à la tradition africaine', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيمنح الشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر\nالكاريتي، زبدة عزيزة على التقاليد الإفريقية',
+  ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
+  usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
+};
+const VASELINE = {
+  category: 'corps', name_fr: 'Chantilly de vaseline', name_ar: 'شانتيي الفازلين',
+  short_fr: 'Vaseline fouettée aux huiles végétales, douceur et protection pour le visage et le corps.', short_ar: 'فازلين مخفوق مع زيوت نباتية، نعومة وحماية للوجه والجسم.',
+  benefits_fr: 'Forme un film protecteur qui retient l’hydratation\nAdoucit les peaux sèches et rugueuses\nIdéale pour les coudes, les genoux, les talons et les mains\nTexture fouettée, légère et fondante', benefits_ar: 'يشكّل طبقة واقية تحفظ الترطيب\nينعّم البشرة الجافة والخشنة\nمثالي للمرفقين والركبتين والكعبين واليدين\nقوام مخفوق وخفيف يذوب على البشرة',
+  ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette des pots photographiés mentionne aussi vitamine E, parfum et colorant]',
+  usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
+};
 exports.RANGE = [
+  real({ ...KARITE, slug: 'chantilly-karite', size: '100 ml', images: pics('chantilly-karite-100ml-1', 'chantilly-karite-etiquette') }),
+  real({ ...KARITE, slug: 'chantilly-karite-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-karite-200ml-1', 'chantilly-karite-etiquette') }),
   real({
-    slug: 'chantilly-karite', category: 'corps', size: '100 ml', images: img1('chantilly-karite'),
-    name_fr: 'Chantilly karité', name_ar: 'شانتيي الكاريتي',
-    short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الكاريتي والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
-    benefits_fr: 'Nourrit et adoucit la peau\nUn seul pot pour le visage, le corps et les cheveux\nKarité et cacao fouettés avec des huiles végétales', benefits_ar: 'يغذّي البشرة وينعّمها\nعلبة واحدة للوجه والجسم والشعر\nكاريتي وكاكاو مخفوقان مع زيوت نباتية',
-    ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
-    usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
-  }),
-  real({
-    slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: img1('lait-corps-nourrissant'),
+    slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: pics('lait-corps-nourrissant-200ml-1', 'lait-corps-nourrissant-etiquette'),
     name_fr: 'Lait corps nourrissant', name_ar: 'حليب مغذٍّ للجسم',
-    short_fr: 'Un lait aux huiles précieuses, qui nourrit et adoucit la peau du visage et du corps.', short_ar: 'حليب بالزيوت الثمينة يغذّي بشرة الوجه والجسم وينعّمها.',
-    benefits_fr: 'Nourrit et adoucit la peau\nPour le visage et le corps\nEnrichi en huiles précieuses', benefits_ar: 'يغذّي البشرة وينعّمها\nللوجه والجسم\nغنيّ بالزيوت الثمينة',
-    ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette reçue]',
-    usage_fr: 'Appliquez sur une peau propre et sèche.\nMassez jusqu’à absorption.', usage_ar: 'ضعه على بشرة نظيفة وجافة.\nدلّك حتى الامتصاص.',
+    short_fr: 'La douceur du beurre de karité et des huiles précieuses, dans un lait fondant pour le visage et le corps.', short_ar: 'نعومة زبدة الكاريتي والزيوت الثمينة في حليب يذوب على بشرة الوجه والجسم.',
+    benefits_fr: 'Nourrit et hydrate les peaux sèches\nTexture fondante qui pénètre rapidement\nLaisse la peau souple, douce et délicatement satinée', benefits_ar: 'يغذّي البشرة الجافة ويرطّبها\nقوام يذوب ويُمتص بسرعة\nيترك البشرة ليّنة وناعمة ومخملية برقة',
+    ingredients: 'Contient du beurre de karité et des huiles précieuses.\n[LISTE COMPLÈTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette]',
+    usage_fr: 'Appliquez chaque jour sur l’ensemble du corps.\nMassez légèrement jusqu’à pénétration complète.', usage_ar: 'ضعه يوميًا على كامل الجسم.\nدلّك بلطف حتى الامتصاص التام.',
   }),
-  real({
-    slug: 'chantilly-de-vaseline', category: 'corps', size: '100 ml', images: JSON.stringify(['/img/produits/chantilly-de-vaseline-1', '/img/produits/chantilly-de-vaseline-2']),
-    name_fr: 'Chantilly de vaseline', name_ar: 'شانتيي الفازلين',
-    short_fr: 'Vaseline fouettée aux huiles végétales, douceur et protection pour le visage et le corps.', short_ar: 'فازلين مخفوق مع زيوت نباتية، نعومة وحماية للوجه والجسم.',
-    benefits_fr: 'Laisse la peau douce et souple\nProtège du dessèchement\nPour le visage et le corps', benefits_ar: 'يترك البشرة ناعمة وليّنة\nيحمي من الجفاف\nللوجه والجسم',
-    ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette de la photo mentionne aussi vitamine E, parfum et colorant]',
-    usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
-  }),
+  real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-1', 'chantilly-de-vaseline-100ml-1') }),
+  real({ ...VASELINE, slug: 'chantilly-de-vaseline-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-de-vaseline-200ml-1', 'chantilly-de-vaseline-etiquette') }),
   ...[['elle', 'Pour elle', 'لها'], ['lui', 'Pour lui', 'له']].map(([k, fr, ar]) => real({
     slug: `baume-a-levres-pour-${k}`, category: 'visage', size: '10 g', images: img1(`baume-a-levres-pour-${k}`),
     name_fr: `Baume à lèvres ${fr.toLowerCase()}`, name_ar: `بلسم الشفاه ${ar}`,

@@ -93,6 +93,13 @@ test('TikTok : seuls les liens TikTok passent', async () => {
   assert.match((await call('GET', '/')).text, /7301234567890123456/);
 });
 
+test('un produit sans prix se modifie mais ne se commande pas', async () => {
+  const p = (await call('GET', A + '/products')).json.find((y) => y.slug === 'chantilly-karite-200-ml');
+  assert.equal((await call('PUT', A + `/products/${p.id}`, { ...p, price: '', stock: 5, name_fr: 'Chantilly karité, grand pot' })).status, 200);
+  assert.match((await call('GET', '/produit/' + p.slug)).text, /grand pot/);
+  assert.notEqual((await call('POST', '/api/orders', order({ zone, items: [{ id: p.id, qty: 1 }] }))).status, 201);
+});
+
 test('le contenu saisi est échappé', async () => {
   const x = '<script>alert(1)</script>';
   await call('POST', A + '/reviews', { name: x, text_fr: x, active: true });

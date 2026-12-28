@@ -133,7 +133,6 @@ async function productFrom(b, id) {
   p.category = b.category;
   p.needs = (Array.isArray(b.needs) ? b.needs : []).filter((x) => NEEDS.some((n) => n.slug === x)).join(',');
   p.price = int(b.price); p.compare_price = int(b.compare_price); p.stock = int(b.stock, 1_000_000); p.sort = int(b.sort, 100000);
-  if (!p.price) throw new UserError('Indiquez un prix.', 'price');
   p.featured = flag(b.featured); p.active = flag(b.active); p.is_example = flag(b.is_example);
   p.images = JSON.stringify((Array.isArray(b.images) ? b.images : []).filter((x) => typeof x === 'string' && /^\/(img|media)\/[\w/-]+$/.test(x)).slice(0, 8));
   p.tiktok_url = (await tiktok(b.tiktok_url)).url;
