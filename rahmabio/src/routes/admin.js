@@ -112,8 +112,8 @@ async function tiktok(url) {
   const allowed = (x) => x.protocol === 'https:' && /^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/.test(x.hostname);
   for (let i = 0; i < 4; i += 1) {
     if (!allowed(cur)) throw new UserError('Collez un lien https://www.tiktok.com/…');
-    const m = /^\/(@[\w.-]+)\/video\/(\d{5,25})/.exec(cur.pathname);
-    if (m) return { url: `https://www.tiktok.com/${m[1]}/video/${m[2]}`, video_id: m[2] };
+    const m = /^\/(@[\w.-]+)\/(video|photo)\/(\d{5,25})/.exec(cur.pathname);
+    if (m) return { url: `https://www.tiktok.com/${m[1]}/${m[2]}/${m[3]}`, video_id: m[3] };
     let loc = null;
     try { loc = (await fetch(cur, { redirect: 'manual', signal: AbortSignal.timeout(6000) })).headers.get('location'); } catch (_) { /* réseau */ }
     if (!loc) break;

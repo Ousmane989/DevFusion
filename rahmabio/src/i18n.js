@@ -45,6 +45,7 @@ const T = {
   story_cta: ['Lire notre histoire', 'اقرأ قصتنا'],
   tiktok_title: ['Suivez-nous sur TikTok', 'تابعونا على تيك توك'],
   tiktok_text: ['Gestes, textures et coulisses, en vidéo.', 'خطوات وقوام وكواليس، بالفيديو.'],
+  tiktok_open: ['Ouvrir sur TikTok', 'افتح على تيك توك'],
   tiktok_cta: ['Voir notre page TikTok', 'زوروا صفحتنا على تيك توك'],
   video_slot: ['LIEN VIDÉO', 'رابط الفيديو'], video_label: ['Vidéo TikTok', 'فيديو تيك توك'],
   reviews_title: ['Vos mots', 'كلماتكم'],

@@ -17,7 +17,7 @@ const words = (s) => esc(s).split(' ').map((w) => `<span class="w">${w}</span>`)
 function videoCard(lang, v, i) {
   const title = (lang === 'ar' ? v.title_ar : v.title_fr) || `${t(lang, 'video_label')} ${i + 1}`;
   if (!v.video_id) return `<li class="tt"><div class="tt-frame tt-empty">${symbol()}<p>[${t(lang, 'video_slot')} ${i + 1}]</p></div></li>`;
-  return `<li class="tt"><div class="tt-frame" data-tiktok="${esc(v.video_id)}" data-title="${esc(title)}"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(title)}</a></div></li>`;
+  return `<li class="tt"><div class="tt-frame" data-tiktok="${esc(v.video_id)}" data-title="${esc(title)}"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(title)}</a></div><a class="tt-open" href="${esc(v.url)}" target="_blank" rel="noopener">${t(lang, 'tiktok_open')}</a></li>`;
 }
 
 function home(ctx, { featured, videos, reviews, categories, oil }) {
@@ -65,7 +65,7 @@ function home(ctx, { featured, videos, reviews, categories, oil }) {
 
 <section class="block tiktok">
   <div class="wrap split-head" data-reveal><div><h2>${T('tiktok_title')}</h2><p>${T('tiktok_text')}</p></div>${btn(T('tiktok_cta'), { to: settings.tiktok_page, cls: 'btn-line', attrs: 'target="_blank" rel="noopener"' })}</div>
-  <ul class="tt-row" data-stagger tabindex="0" aria-label="${T('tiktok_title')}">${videos.slice(0, 6).map((v, i) => videoCard(lang, v, i)).join('')}</ul>
+  <ul class="tt-row" data-stagger tabindex="0" aria-label="${T('tiktok_title')}">${(videos.some((v) => v.video_id) ? videos.filter((v) => v.video_id) : videos).slice(0, 6).map((v, i) => videoCard(lang, v, i)).join('')}</ul>
 </section>
 
 <section class="wrap block">

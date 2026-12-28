@@ -60,7 +60,7 @@ function product(ctx, { p, similar }) {
   const path = '/produit/' + p.slug;
   const crumb = [[T('home'), '/'], [T('shop'), '/boutique'], ...(cat ? [[cat[lang], '/boutique/' + cat.slug]] : []), [n, '']];
   const list = (s, cls, tag = 'ul') => `<${tag} class="${cls}">${lines(s).map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
-  const video = /\/video\/(\d+)/.exec(p.tiktok_url || '');
+  const video = /\/(?:video|photo)\/(\d+)/.exec(p.tiktok_url || '');
   const body = `<div class="wrap">
   ${crumbs(lang, crumb)}
   <div class="product">

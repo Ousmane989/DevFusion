@@ -214,6 +214,7 @@ html.with-intro.intro-skip .intro{animation:out .2s both}
 .tt-frame{position:relative;aspect-ratio:9/16;border-radius:0 2.6rem 0 2.6rem;overflow:hidden;background:var(--forest);color:#fff;display:grid;place-items:center;text-align:center}
 .tt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tt-frame a{padding:1rem}
+.tt-open{display:inline-block;padding:.75rem 0;font-weight:600}
 .tt-empty{background:var(--wash);color:var(--brown);align-content:center;gap:1.1rem;font-weight:600;border:1.5px dashed var(--sage)}
 .tt-empty .logo-mark{width:4.4rem;opacity:.5}
 @media(min-width:1200px){.tt-row{justify-content:center}.tt{flex-basis:calc((min(100vw,88rem) - 2*var(--pad) - 4rem)/5)}}
