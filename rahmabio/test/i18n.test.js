@@ -13,7 +13,7 @@ test('chaque texte existe en français et en arabe, avec les mêmes variables', 
   }
 });
 test('catégories, besoins et produits d’exemple sont complets', () => {
-  assert.equal(CATEGORIES.length, 6); assert.equal(PRODUCTS.length, 8);
+  assert.equal(CATEGORIES.length, 7); assert.equal(PRODUCTS.length, 8);
   for (const x of [...CATEGORIES, ...NEEDS]) assert.match(x.ar, /[\u0600-\u06ff]/);
   for (const p of PRODUCTS) { assert.equal(p.is_example, 1); assert.match(p.name_ar, /[\u0600-\u06ff]/); assert.match(p.cert_fr, /compléter/i); }
 });

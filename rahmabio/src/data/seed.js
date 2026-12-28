@@ -123,11 +123,20 @@ exports.RANGE = [
     ingredients: '[LISTE DES HUILES À COMPLÉTER : elle ne figure pas sur le dépliant reçu]',
     usage_fr: 'Versez quelques gouttes dans vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'ضع بضع قطرات في يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
   }),
-  ...[['elle', 'Pour elle', 'لها'], ['lui', 'Pour lui', 'له']].map(([k, fr, ar]) => real({
-    slug: `baume-a-levres-pour-${k}`, category: 'visage', size: '10 g', images: img1(`baume-a-levres-pour-${k}`),
+  real({
+    slug: 'parfum-10-ml', category: 'parfums', size: '10 ml', images: pics('parfum-10ml-marbre', 'parfum-10ml-flacon'),
+    name_fr: 'Parfum Rahmabio', name_ar: 'عطر Rahmabio',
+    short_fr: 'Le parfum Rahmabio dans un petit vaporisateur, à garder toujours sur soi.', short_ar: 'عطر Rahmabio في بخاخ صغير يرافقك أينما كنت.',
+    benefits_fr: 'Vaporisateur de 10 ml, facile à glisser dans un sac\nUne touche de parfum à tout moment de la journée', benefits_ar: 'بخاخ 10 مل يسهل وضعه في الحقيبة\nلمسة عطر في أي وقت من اليوم',
+    ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur la photo reçue]',
+    usage_fr: 'Vaporisez à distance sur la peau ou les vêtements.\nSur les vêtements, faites d’abord un essai sur une partie cachée.', usage_ar: 'رُشّ العطر من مسافة على البشرة أو الملابس.\nعلى الملابس، جرّبه أولًا على جزء غير ظاهر.',
+    caution_fr: `${CAUTION_FR}\nNe vaporisez pas près d’une flamme ni sur une peau irritée.`, caution_ar: `${CAUTION_AR}\nلا ترشّه قرب اللهب ولا على بشرة متهيّجة.`,
+  }),
+  ...[['elle', 'Pour elle', 'لها', '10 g'], ['lui', 'Pour lui', 'له', '15 g']].map(([k, fr, ar, size]) => real({
+    slug: `baume-a-levres-pour-${k}`, category: 'visage', size, images: pics(`baume-a-levres-pour-${k}-pot`, `baume-a-levres-pour-${k}-marbre`, `baume-a-levres-pour-${k}-1`),
     name_fr: `Baume à lèvres ${fr.toLowerCase()}`, name_ar: `بلسم الشفاه ${ar}`,
     short_fr: 'Un petit baume fait avec amour, à garder toujours sur soi.', short_ar: 'بلسم صغير صُنع بحب، يرافقك أينما كنت.',
-    benefits_fr: 'Laisse les lèvres douces et confortables\nPetit format de 10 g, facile à emporter', benefits_ar: 'يترك الشفاه ناعمة ومرتاحة\nحجم صغير 10 غ يسهل حمله',
+    benefits_fr: 'Laisse les lèvres douces et confortables\nPetit format, facile à emporter', benefits_ar: 'يترك الشفاه ناعمة ومرتاحة\nحجم صغير يسهل حمله',
     ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette reçue]',
     usage_fr: 'Appliquez une fine couche sur les lèvres.\nRenouvelez dès que vous en avez envie.', usage_ar: 'ضع طبقة رقيقة على الشفاه.\nكرّر كلما رغبت.',
   })),
