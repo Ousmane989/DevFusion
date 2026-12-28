@@ -39,7 +39,6 @@ const T = {
   commit_1_t: ['Respecter votre peau', 'احترام بشرتك'], commit_1: ['Des soins doux aux beurres et huiles végétales, pour toute la famille.', 'عناية لطيفة بالزبدة والزيوت النباتية، لكامل أفراد الأسرة.'],
   commit_2_t: ['Produire en Mauritanie', 'منتج في موريتانيا'], commit_2: ['Nos soins soutiennent l’économie locale et le travail des femmes.', 'منتجاتنا تدعم الاقتصاد المحلي وتمكين المرأة.'],
   commit_3_t: ['Rester honnêtes', 'الصدق معكم'], commit_3: ['Une production responsable et de qualité. Un soin prend soin : il ne guérit pas, et nous ne vous dirons jamais le contraire.', 'إنتاج مسؤول وذو جودة عالية. المستحضر يعتني بالبشرة ولا يعالج الأمراض، ولن نقول لك غير ذلك أبدًا.'],
-  cert_slot: ['[CERTIFICATION À COMPLÉTER : nom de l’organisme, logo officiel et numéro]', '[الشهادة: تُستكمل — اسم الجهة والشعار الرسمي والرقم]'],
   story_title: ['Rahma, un mot qui prend soin', 'الرحمة، كلمة تعتني بك'],
   story_1: ['En arabe, « rahma » parle de douceur, de tendresse et de bienveillance. C’est le geste d’une mère qui masse les mains de son enfant, l’huile que l’on réchauffe avant de la partager.', 'الرحمة في لغتنا لطف وحنان ورفق. هي يد أمٍّ تدلّك يدي طفلها، وزيت ندفّئه قبل أن نتقاسمه.'],
   story_2: ['Nous avons donné ce nom à notre boutique pour ne pas l’oublier : prendre soin de sa peau, c’est d’abord être doux avec soi-même.', 'اخترنا هذا الاسم حتى لا ننسى أن العناية بالبشرة تبدأ بالرفق بالنفس.'],

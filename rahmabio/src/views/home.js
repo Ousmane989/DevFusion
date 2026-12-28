@@ -56,7 +56,6 @@ function home(ctx, { featured, videos, reviews, categories, oil }) {
 <section class="wrap block">
   <h2 data-reveal>${T('commit_title')}</h2>
   <ul class="commit" data-stagger>${[1, 2, 3].map((n) => `<li>${leafSvg(['#24452F', '#5A8A3C', '#84A074'][n - 1], 'commit-leaf')}<h3>${T(`commit_${n}_t`)}</h3><p>${T(`commit_${n}`)}</p></li>`).join('')}</ul>
-  <p class="slot" data-reveal>${T('cert_slot')}</p>
 </section>
 
 <section class="wrap block story">

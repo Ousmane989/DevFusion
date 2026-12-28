@@ -74,7 +74,6 @@ router.get('/overview', wrap(async (_req, res) => {
     [products.some((p) => !p.price), `Fixer le prix de ${products.filter((p) => !p.price).length} produit(s)${s.sales_mode === 'whatsapp' ? ' : le site affiche « Prix sur WhatsApp »' : ' : ils ne peuvent pas encore être commandés'}`, 'produits'],
     [products.some((p) => /\[/.test(p.ingredients)), 'Compléter ou vérifier les listes d’ingrédients marquées entre crochets', 'produits'],
     [products.some((p) => p.is_example), `Remplacer les produits d’exemple (${products.filter((p) => p.is_example).length} en ligne)`, 'produits'],
-    [products.some((p) => /^\[/.test(p.cert_fr)), 'Renseigner la certification des produits, justificatif à l’appui', 'produits'],
     [!s.whatsapp, 'Ajouter le numéro WhatsApp', 'reglages'],
     [!s.phone || !s.email || !s.address_fr, 'Compléter le téléphone, l’e-mail et l’adresse', 'reglages'],
     [s.sales_mode !== 'whatsapp' && s.providers.some((p) => p.active && !p.number), 'Ajouter les numéros de paiement mobile', 'reglages'],

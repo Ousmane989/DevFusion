@@ -82,7 +82,7 @@ function product(ctx, { p, similar }) {
     <section data-reveal><h2>${T('usage')}</h2>${list(name(p, lang, 'usage'), 'steps', 'ol')}</section>
     <section data-reveal><h2>${T('ingredients')}</h2>${lines(p.ingredients).map((x) => `<p class="inci" lang="la">${esc(x)}</p>`).join('')}${/\*/.test(p.ingredients) ? `<p class="small">${T('ingredients_note')}</p>` : ''}</section>
     <section data-reveal><h2>${T('caution')}</h2>${list(name(p, lang, 'caution'), 'leafy')}</section>
-    <section data-reveal><h2>${T('certification')}</h2><p class="${/^\[/.test(name(p, lang, 'cert')) || !name(p, lang, 'cert') ? 'slot' : ''}">${name(p, lang, 'cert') ? esc(name(p, lang, 'cert')) : T('cert_slot')}</p></section>
+    ${name(p, lang, 'cert') && !/^\[/.test(name(p, lang, 'cert')) ? `<section data-reveal><h2>${T('certification')}</h2><p>${esc(name(p, lang, 'cert'))}</p></section>` : ''}
     ${video ? `<section class="p-video"><h2>${T('video_label')}</h2><ul>${videoCard(lang, { video_id: video[1], url: p.tiktok_url, title_fr: n, title_ar: n }, 0)}</ul></section>` : ''}
   </div>
   ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x, { settings: ctx.settings })).join('')}</ul></section>` : ''}
