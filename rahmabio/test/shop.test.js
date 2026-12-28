@@ -40,13 +40,23 @@ test('les textes des produits ne promettent rien de médical', () => {
 });
 
 test('l’administration est fermée sans connexion', async () => {
-  for (const [m, u] of [['GET', '/me'], ['GET', '/overview'], ['GET', '/orders'], ['GET', '/orders.csv'], ['PATCH', '/orders/1'], ['GET', '/products'], ['POST', '/products'], ['DELETE', '/products/1'], ['PATCH', '/products/1/stock'], ['POST', '/media'], ['GET', '/promos'], ['POST', '/promos'], ['POST', '/videos'], ['POST', '/reviews'], ['GET', '/messages'], ['GET', '/subscribers.csv'], ['GET', '/settings'], ['PUT', '/settings'], ['POST', '/password']]) {
+  for (const [m, u] of [['GET', '/me'], ['GET', '/overview'], ['GET', '/orders'], ['GET', '/orders.csv'], ['PATCH', '/orders/1'], ['GET', '/products'], ['POST', '/products'], ['DELETE', '/products/1'], ['PATCH', '/products/1/stock'], ['PATCH', '/products/1'], ['POST', '/media'], ['GET', '/promos'], ['POST', '/promos'], ['POST', '/videos'], ['POST', '/reviews'], ['GET', '/messages'], ['GET', '/subscribers.csv'], ['GET', '/settings'], ['PUT', '/settings'], ['POST', '/password']]) {
     assert.equal((await call(m, A + u, m === 'GET' ? undefined : {}, false)).status, 401, `${m} ${u}`);
   }
   assert.equal((await call('POST', A + '/login', { email: 'admin@test.local', password: 'faux' })).status, 401);
   const r = await call('POST', A + '/login', { email: 'admin@test.local', password: 'motdepasse-test' }); assert.equal(r.status, 200);
   const c = r.headers.get('set-cookie'); assert.match(c, /HttpOnly/i); assert.match(c, /SameSite=Strict/i); cookie = c.split(';')[0];
   assert.equal((await call('GET', A + '/me')).status, 200);
+});
+
+test('modification rapide : seul le prix ou la mise en vente change', async () => {
+  const row = () => db.get('SELECT * FROM rb_products WHERE id = 1'); const { updated_at: _u, ...old } = await row();
+  assert.equal((await call('PATCH', A + '/products/1', { price: 777 })).status, 200);
+  assert.equal((await call('PATCH', A + '/products/1', { active: false })).status, 200);
+  const { updated_at: _v, ...cur } = await row(); assert.deepEqual(cur, { ...old, price: 777, active: 0 });
+  assert.equal((await call('PATCH', A + '/products/1', { name_fr: 'x' })).status, 400);
+  assert.equal((await call('PATCH', A + '/products/999999', { price: 1 })).status, 400);
+  await call('PATCH', A + '/products/1', { price: old.price, active: true });
 });
 
 test('commande : prix du serveur, stock décompté, double envoi sans doublon', async () => {

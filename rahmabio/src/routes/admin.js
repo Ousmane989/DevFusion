@@ -53,7 +53,7 @@ router.use(wrap(async (req, res, next) => {
   next();
 }));
 
-router.get('/me', (req, res) => res.json({ email: req.admin.email, categories: CATEGORIES, needs: NEEDS, orderStatus: ORDER_STATUS, paymentStatus: PAYMENT_STATUS }));
+router.get('/me', wrap(async (req, res) => res.json({ email: req.admin.email, salesMode: (await store.getSettings()).sales_mode, categories: CATEGORIES, needs: NEEDS, orderStatus: ORDER_STATUS, paymentStatus: PAYMENT_STATUS })));
 router.post('/password', loginLimit, wrap(async (req, res) => {
   if (!(await bcrypt.compare(str(req.body.current, 200), req.admin.password_hash))) throw new UserError('Le mot de passe actuel est incorrect.');
   const next = String(req.body.next || '');
@@ -70,27 +70,34 @@ router.get('/overview', wrap(async (_req, res) => {
   const month = db.now().slice(0, 7);
   const products = await db.all('SELECT id, name_fr, stock, price, ingredients, is_example, cert_fr FROM rb_products WHERE active = 1 ORDER BY stock, id');
   const videos = await db.all('SELECT video_id FROM rb_videos WHERE active = 1');
-  const todo = [
-    [products.some((p) => !p.price), `Fixer le prix de ${products.filter((p) => !p.price).length} produit(s)${s.sales_mode === 'whatsapp' ? ' : le site affiche « Prix sur WhatsApp »' : ' : ils ne peuvent pas encore être commandés'}`, 'produits'],
-    [products.some((p) => /\[/.test(p.ingredients)), 'Compléter ou vérifier les listes d’ingrédients marquées entre crochets', 'produits'],
+  const checks = [
+    [products.some((p) => !p.price), `Fixer le prix de ${products.filter((p) => !p.price).length} produit(s)${s.sales_mode === 'whatsapp' ? ' : le site affiche « Prix sur WhatsApp »' : ' : ils ne peuvent pas encore être commandés'}`, 'produits/sans-prix'],
+    [products.some((p) => /\[/.test(p.ingredients)), 'Compléter ou vérifier les listes d’ingrédients marquées entre crochets', 'produits/ingredients'],
     [products.some((p) => p.is_example), `Remplacer les produits d’exemple (${products.filter((p) => p.is_example).length} en ligne)`, 'produits'],
-    [!s.whatsapp, 'Ajouter le numéro WhatsApp', 'reglages'],
-    [!s.phone || !s.email || !s.address_fr, 'Compléter le téléphone, l’e-mail et l’adresse', 'reglages'],
-    [s.sales_mode !== 'whatsapp' && s.providers.some((p) => p.active && !p.number), 'Ajouter les numéros de paiement mobile', 'reglages'],
-    [s.zones.some((z) => !Number.isInteger(z.fee)), 'Fixer les frais de livraison', 'reglages'],
-    [!s.returns_days, 'Indiquer le délai de retour', 'reglages'],
+    [!s.whatsapp, 'Ajouter le numéro WhatsApp', 'reglages/coordonnees'],
+    [!s.phone || !s.email || !s.address_fr, 'Compléter le téléphone, l’e-mail et l’adresse', 'reglages/coordonnees'],
+    [s.sales_mode !== 'whatsapp' && s.providers.some((p) => p.active && !p.number), 'Ajouter les numéros de paiement mobile', 'reglages/paiement'],
+    [s.zones.some((z) => !Number.isInteger(z.fee)), 'Fixer les frais de livraison', 'reglages/livraison'],
+    [!s.returns_days, 'Indiquer le délai de retour', 'reglages/livraison'],
     [videos.filter((v) => v.video_id).length < 4, 'Coller les liens de 4 à 6 vidéos TikTok', 'tiktok'],
     [!(await n('SELECT COUNT(*) AS n FROM rb_reviews WHERE active = 1')), 'Publier de vrais avis clients, avec leur accord', 'avis'],
-    [!s.story_fr, 'Raconter votre histoire (page À propos)', 'reglages'],
-    [!s.legal_name || !s.legal_id || !s.legal_manager || !s.legal_host, 'Compléter les mentions légales', 'reglages'],
-  ].filter((x) => x[0]).map(([, label, tab]) => ({ label, tab }));
+    [!s.story_fr, 'Raconter votre histoire (page À propos)', 'reglages/histoire'],
+    [!s.legal_name || !s.legal_id || !s.legal_manager || !s.legal_host, 'Compléter les mentions légales', 'reglages/mentions'],
+  ];
+  const todo = checks.filter((x) => x[0]).map(([, label, tab]) => ({ label, tab }));
   res.json({
     newOrders: await n("SELECT COUNT(*) AS n FROM rb_orders WHERE status = 'nouvelle'"),
     toCheck: await n("SELECT COUNT(*) AS n FROM rb_orders WHERE payment_status = 'a_verifier' AND status <> 'annulee'"),
     monthOrders: await n("SELECT COUNT(*) AS n FROM rb_orders WHERE status <> 'annulee' AND created_at LIKE ?", month + '%'),
     monthTotal: await n("SELECT COALESCE(SUM(total), 0) AS n FROM rb_orders WHERE status <> 'annulee' AND created_at LIKE ?", month + '%'),
     unread: await n('SELECT COUNT(*) AS n FROM rb_messages WHERE is_read = 0'),
-    low: products.filter((p) => p.price && p.stock <= 5).map(({ id, name_fr, stock }) => ({ id, name_fr, stock })),
+    products: products.length,
+    noPrice: products.filter((p) => !p.price).length,
+    hidden: await n('SELECT COUNT(*) AS n FROM rb_products WHERE active = 0'),
+    salesMode: s.sales_mode,
+    done: checks.length - todo.length,
+    checks: checks.length,
+    low: s.sales_mode === 'whatsapp' ? [] : products.filter((p) => p.price && p.stock <= 5).map(({ id, name_fr, stock }) => ({ id, name_fr, stock })),
     todo,
   });
 }));
@@ -146,6 +153,17 @@ router.get('/products', wrap(async (_req, res) => res.json((await db.all('SELECT
 router.post('/products', wrap(async (req, res) => res.status(201).json(await store.insert('rb_products', { ...(await productFrom(req.body)), created_at: db.now() }))));
 router.put('/products/:id', wrap(async (req, res) => { const id = idOf(req); await store.update('rb_products', id, await productFrom(req.body, id)); res.json({ ok: true }); }));
 router.patch('/products/:id/stock', wrap(async (req, res) => { await store.update('rb_products', idOf(req), { stock: int(req.body.stock, 1_000_000), updated_at: db.now() }); res.json({ ok: true }); }));
+// Modification rapide depuis la liste : prix et mise en vente, sans toucher au reste.
+router.patch('/products/:id', wrap(async (req, res) => {
+  const set = {}; const b = req.body;
+  if (b.price !== undefined) set.price = int(b.price);
+  if (b.active !== undefined) set.active = flag(b.active);
+  if (!Object.keys(set).length) throw new UserError('Rien à modifier.');
+  const id = idOf(req);
+  if (!(await db.get('SELECT id FROM rb_products WHERE id = ?', id))) throw new UserError('Produit introuvable.');
+  await store.update('rb_products', id, { ...set, updated_at: db.now() });
+  res.json({ ok: true });
+}));
 router.delete('/products/:id', wrap(async (req, res) => { await db.run('DELETE FROM rb_products WHERE id = ?', idOf(req)); res.json({ ok: true }); }));
 
 // Photos : déjà redimensionnées par le navigateur, le type réel est vérifié ici.
