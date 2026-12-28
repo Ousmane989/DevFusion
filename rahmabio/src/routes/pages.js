@@ -24,7 +24,7 @@ const site = express.Router({ mergeParams: true });
 site.get('/', wrap(async (req, res) => {
   const [c, all, videos, reviews] = await Promise.all([ctx(req), store.listProducts(), store.listVideos(), store.listReviews()]);
   const star = all.filter((p) => p.featured);
-  send(res, home(c, { featured: (star.length ? star : all).slice(0, 4), videos, reviews, categories: stocked(all), oil: all.find((p) => p.slug === 'melange-huiles-precieuses') }));
+  send(res, home(c, { featured: (star.length ? star : all).slice(0, 4), videos, reviews, categories: stocked(all) }));
 }));
 site.get(['/boutique', '/boutique/:cat'], wrap(async (req, res, next) => {
   const cat = req.params.cat ? CATEGORIES.find((x) => x.slug === req.params.cat) : null;

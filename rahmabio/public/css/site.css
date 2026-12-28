@@ -178,8 +178,7 @@ html.with-intro.intro-skip .intro{animation:out .2s both}
 .cap h3{color:var(--leaf);font-size:1.7rem;margin-bottom:.3rem}
 .stage{position:relative;width:min(92vw,56svh,36rem);aspect-ratio:1/1.12}
 .bottle{position:absolute;inset:4% 0 2%;margin:auto;width:41%;display:grid;place-items:center}
-.bottle>svg:first-child{width:100%;height:100%}
-.bottle-text{font-family:Figtree,system-ui,sans-serif}
+.bottle img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 14px rgb(36 69 47/.22))}
 .ing{position:absolute;left:var(--x);top:var(--y);width:var(--w);translate:-50% -50%;transform:rotate(var(--a))}
 [dir=rtl] .ing{left:calc(100% - var(--x))}
 .ing svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 5px rgb(36 69 47/.16))}
@@ -194,7 +193,7 @@ html.with-intro.intro-skip .intro{animation:out .2s both}
 .pin-on .caps{position:relative;min-height:7.4rem;margin-top:.9rem}
 .pin-on .cap{position:absolute;inset:0}
 .pin-on :is(.ing,.stage .bottle){will-change:transform}
-@media(max-width:899px){.pin-on .scene-pin{gap:.4rem}.pin-on .scene-pin{padding-top:5.9rem;align-content:start}.pin-on .scene-text h2{font-size:clamp(1.7rem,7.6vw,2.2rem)}.pin-on .caps{min-height:6.8rem;margin-top:.5rem}.pin-on .stage{width:min(88vw,calc((100svh - 20.5rem)/1.12))}.pin-on .scene-end .btn{padding-inline:1.3rem;font-size:.98rem}}
+@media(max-width:899px){.pin-on .scene-pin{gap:.4rem}.pin-on .scene-pin{padding-top:5.9rem;align-content:start}.pin-on .scene-text h2{font-size:clamp(1.7rem,7.6vw,2.2rem)}.pin-on .caps{min-height:6.8rem;margin-top:.5rem}.pin-on .stage{width:min(88vw,calc((100svh - 22.5rem)/1.12))}.pin-on .scene-pin .bottle{inset:3% 0 5%}.pin-on .scene-end .btn{padding-inline:1.3rem;font-size:.98rem}}
 @media(min-width:900px){.pin-on .scene-pin{padding-block:5rem 2rem;grid-template-rows:auto auto}.pin-on .scene-text{align-self:end}.pin-on .caps{min-height:9rem;margin-top:1.8rem}.cap h3{font-size:2.1rem}.cap p{font-size:1.15rem;max-width:34ch}}
 
 /* Engagements, histoire, TikTok, avis, lettre */

@@ -116,7 +116,7 @@ exports.RANGE = [
   real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-100ml-coffret', 'chantilly-de-vaseline-100ml-pot', 'chantilly-de-vaseline-1') }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-de-vaseline-200ml-1', 'chantilly-de-vaseline-etiquette') }),
   real({
-    slug: 'melange-huiles-precieuses', category: 'huiles', size: '', images: pics('melange-huiles-precieuses-1'),
+    slug: 'melange-huiles-precieuses', active: 0, featured: 0, category: 'huiles', size: '', images: pics('melange-huiles-precieuses-1'),
     name_fr: 'Mélange d’huiles précieuses', name_ar: 'مزيج الزيوت الثمينة',
     short_fr: 'Un mélange d’huiles précieuses et nourrissantes, pour la peau et les cheveux.', short_ar: 'مزيج من الزيوت الثمينة والمغذية للبشرة والشعر.',
     benefits_fr: 'Nourrit intensément\nDonne éclat et souplesse aux cheveux et à la peau\nConvient à toute la famille', benefits_ar: 'يغذي بعمق\nيمنح الشعر والبشرة لمعانًا ومرونة\nمناسب لكامل أفراد الأسرة',
@@ -133,7 +133,7 @@ exports.RANGE = [
     ['jojoba', 'Huile de beauté au jojoba', 'زيت الجمال بالجوجوبا', 'Régénérante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Équilibre et assouplit', 'يوازن ويليّن'],
     ['amande', 'Huile de beauté à l’amande douce', 'زيت الجمال باللوز الحلو', 'Apaisante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Protège et adoucit', 'يحمي وينعّم'],
   ].map(([k, fr, ar, gamme, zone, zoneAr, effet, effetAr]) => real({
-    slug: `evoluderm-huile-${k}`, category: 'huiles', featured: 0, size: '', images: pics(`evoluderm-${k}`),
+    slug: `evoluderm-huile-${k}`, category: 'huiles', featured: k === 'argan' ? 1 : 0, size: '', images: pics(`evoluderm-${k}`),
     name_fr: `${fr} Evoluderm`, name_ar: `${ar} Evoluderm`,
     short_fr: `Une huile Evoluderm${gamme ? ` « ${gamme} »` : ''} pour ${zone}. Fabriquée en France.`, short_ar: `زيت من Evoluderm ${zoneAr}. صُنع في فرنسا.`,
     benefits_fr: `${effet}\nPour ${zone}`, benefits_ar: `${effetAr}\n${zoneAr}`,
