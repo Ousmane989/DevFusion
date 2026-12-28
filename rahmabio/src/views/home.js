@@ -70,9 +70,10 @@ function home(ctx, { featured, videos, reviews, categories, oil }) {
 
 <section class="wrap block">
   <h2 data-reveal>${T('reviews_title')}</h2>
-  <ul class="reviews" data-stagger>${reviews.length
-    ? reviews.slice(0, 6).map((r) => `<li><blockquote>${esc((lang === 'ar' && r.text_ar) || r.text_fr || r.text_ar)}</blockquote><p>${esc(r.name)}${r.city ? `, ${esc(r.city)}` : ''}</p></li>`).join('')
-    : [1, 2, 3].map(() => `<li class="slot"><strong>${T('reviews_empty')}</strong><span>${T('reviews_note')}</span></li>`).join('')}</ul>
+  ${reviews.length
+    ? `<ul class="reviews" data-stagger>${reviews.slice(0, 6).map((r) => `<li><blockquote>${esc((lang === 'ar' && r.text_ar) || r.text_fr || r.text_ar)}</blockquote><p>${esc(r.name)}${r.city ? `, ${esc(r.city)}` : ''}</p></li>`).join('')}</ul>`
+    : `<p class="reviews-empty" data-reveal>${T('reviews_empty')}</p>`}
+  ${settings.whatsapp ? `<div class="reviews-cta" data-reveal>${btn(T('reviews_cta'), { to: `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(T('wa_review'))}`, attrs: 'target="_blank" rel="noopener"' })}<p class="small">${T('reviews_note')}</p></div>` : ''}
 </section>
 
 <section class="news">
