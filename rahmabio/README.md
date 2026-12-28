@@ -48,6 +48,9 @@ son paiement. La boutique la vérifie dans son application et passe la commande 
 **Netlify** : importer le dépôt avec *Base directory* = `rahmabio`, puis définir
 `DATABASE_URL` (PostgreSQL, obligatoire), `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 
+**Vercel** (essai) : importer le dépôt avec *Root Directory* = `rahmabio` et les mêmes
+variables, plus `SITE_URL`. L'offre gratuite est réservée aux usages non commerciaux.
+
 **Serveur classique** : `npm ci --omit=dev && npm start`, avec les mêmes variables.
 Sans `DATABASE_URL`, les données vont dans `data/rahmabio.sqlite`, à placer sur un
 disque durable.
