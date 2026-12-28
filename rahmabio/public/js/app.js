@@ -28,7 +28,7 @@
 
   function waText(q) {
     var out = [T.wa_order];
-    q.lines.forEach(function (l) { out.push('• ' + l.qty + ' × ' + l.name + ' (' + l.size + ')' + (l.price ? ' : ' + money(l.total) : '')); });
+    q.lines.forEach(function (l) { out.push('• ' + l.qty + ' × ' + l.name + (l.size ? ' (' + l.size + ')' : '') + (l.price ? ' : ' + money(l.total) : '')); });
     if (q.discount) out.push(T.discount + ' (' + q.promo + ') : -' + money(q.discount));
     if (q.lines.every(function (l) { return l.price; })) out.push((q.shipping === null ? T.total_ex : T.total) + ' : ' + money(q.total));
     return out.join('\n');

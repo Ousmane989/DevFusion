@@ -64,7 +64,7 @@ function priceHtml(lang, p, viaWa) {
 
 // Vente par WhatsApp : tout produit en ligne se commande, même sans prix ni stock saisis.
 const viaWhatsapp = (settings) => settings.sales_mode === 'whatsapp';
-const waOrder = (lang, wa, p, qty = 1) => `https://wa.me/${wa}?text=${encodeURIComponent(`${t(lang, 'wa_order')}\n• ${qty} × ${name(p, lang)} (${p.size})`)}`;
+const waOrder = (lang, wa, p, qty = 1) => `https://wa.me/${wa}?text=${encodeURIComponent(`${t(lang, 'wa_order')}\n• ${qty} × ${name(p, lang)}${p.size ? ` (${p.size})` : ''}`)}`;
 const askPrice = (lang, wa, n) => `https://wa.me/${wa}?text=${encodeURIComponent(t(lang, 'wa_price', { name: n }))}`;
 
 function card(lang, p, { settings, sizes = '(min-width: 1000px) 22vw, 46vw' } = {}) {
@@ -76,7 +76,7 @@ function card(lang, p, { settings, sizes = '(min-width: 1000px) 22vw, 46vw' } = 
     <a class="card-media" href="${url}" tabindex="-1" aria-hidden="true">${pic(p.images[0], { sizes })}${p.images[1] ? pic(p.images[1], { sizes, cls: 'alt-photo', lazySrc: true }) : ''}
       ${p.is_example ? `<span class="tag">${t(lang, 'example')}</span>` : ''}</a>
     <h3><a href="${url}">${esc(n)}</a></h3>
-    <p class="card-size"><bdi>${esc(p.size)}</bdi></p>
+    ${p.size ? `<p class="card-size"><bdi>${esc(p.size)}</bdi></p>` : ''}
     <div class="card-foot">${priceHtml(lang, p, viaWa)}${!p.price && !viaWa
       ? btn(t(lang, 'ask_price'), { to: askPrice(lang, wa, n), cls: 'btn-small', attrs: `target="_blank" rel="noopener" aria-label="${esc(`${t(lang, 'ask_price')} : ${n} (WhatsApp)`)}"` })
       : p.stock > 0 || viaWa

@@ -4,7 +4,7 @@
 // signalée par les tests (test/i18n.test.js).
 const T = {
   // Général
-  site_tagline: ['Cosmétiques bio, choisis avec douceur', 'مستحضرات تجميل عضوية نختارها بلطف'],
+  site_tagline: ['Soins de Mauritanie aux beurres et huiles végétales', 'عناية من موريتانيا بالزبدة والزيوت النباتية'],
   skip: ['Aller au contenu', 'انتقل إلى المحتوى'],
   home: ['Accueil', 'الرئيسية'], shop: ['Boutique', 'المتجر'], about: ['À propos', 'من نحن'], contact: ['Contact', 'اتصل بنا'],
   faq: ['FAQ', 'الأسئلة الشائعة'], shipping: ['Livraison et retours', 'التوصيل والإرجاع'], legal: ['Mentions légales', 'الإشعار القانوني'],
@@ -23,7 +23,7 @@ const T = {
 
   // Accueil
   hero_title: ['La douceur, tout simplement naturelle', 'اللطف كما خلقته الطبيعة'],
-  hero_text: ['Des soins bio pour le visage, le corps et les cheveux, choisis avec le même soin que pour nos proches.', 'عناية عضوية للوجه والجسم والشعر، نختارها كما نختارها لأهلنا.'],
+  hero_text: ['Des soins de Mauritanie aux beurres et huiles végétales, pour le visage, le corps et les cheveux de toute la famille.', 'عناية من موريتانيا بالزبدة والزيوت النباتية، لوجه وجسم وشعر كل أفراد الأسرة.'],
   hero_cta: ['Découvrir la boutique', 'اكتشف المتجر'],
   hero_alt: ['Feuilles vertes baignées de lumière naturelle', 'أوراق خضراء في ضوء طبيعي'],
   cats_title: ['De quoi avez-vous envie aujourd’hui ?', 'بماذا ترغب اليوم؟'],
@@ -31,14 +31,14 @@ const T = {
   best_text: ['Notre sélection du moment, pour commencer en douceur.', 'مختاراتنا الحالية، لبداية لطيفة.'],
   see_all: ['Voir toute la boutique', 'عرض كل المنتجات'],
   bottle_title: ['Ce qu’il y a dans un flacon', 'ماذا يوجد داخل القارورة'],
-  bottle_1_t: ['Des feuilles', 'أوراق'], bottle_1: ['Aloe vera, olivier, hibiscus : la fraîcheur des plantes, d’abord.', 'ألوفيرا وزيتون وكركديه: نضارة النبات أولًا.'],
-  bottle_2_t: ['Des gouttes d’huile', 'قطرات زيت'], bottle_2: ['Argan, baobab, tournesol : des huiles végétales qui nourrissent la peau.', 'أرغان وباوباب ودوّار الشمس: زيوت نباتية تغذّي البشرة.'],
-  bottle_3_t: ['Des graines', 'بذور'], bottle_3: ['Figue de Barbarie, sésame, jojoba : petites, et pleines de ressources.', 'تين شوكي وسمسم وجوجوبا: صغيرة وغنيّة.'],
+  bottle_1_t: ['Des plantes', 'نباتات'], bottle_1: ['Karité, cacao, coco : la générosité des plantes, d’abord.', 'الشيا والكاكاو وجوز الهند: سخاء النبات أولًا.'],
+  bottle_2_t: ['Des gouttes d’huile', 'قطرات زيت'], bottle_2: ['Ricin, amande douce, coco : des huiles végétales qui nourrissent la peau.', 'الخروع واللوز الحلو وجوز الهند: زيوت نباتية تغذّي البشرة.'],
+  bottle_3_t: ['Des graines', 'بذور'], bottle_3: ['Tournesol, jojoba : petites, et pleines de ressources.', 'دوّار الشمس والجوجوبا: صغيرة وغنيّة.'],
   bottle_end: ['Et la liste complète des ingrédients sur chaque fiche, toujours.', 'وقائمة المكوّنات كاملة في كل صفحة منتج، دائمًا.'],
-  commit_title: ['Nos engagements bio', 'التزاماتنا العضوية'],
-  commit_1_t: ['Uniquement du bio', 'عضوي فقط'], commit_1: ['Nous ne vendons que des cosmétiques bio. C’est notre seul rayon.', 'لا نبيع إلا مستحضرات تجميل عضوية. هذا كل ما نقدّمه.'],
-  commit_2_t: ['Tout est écrit', 'كل شيء مكتوب'], commit_2: ['La liste entière des ingrédients figure sur chaque fiche, sans petits caractères.', 'قائمة المكوّنات كاملة وواضحة في كل صفحة منتج.'],
-  commit_3_t: ['Des mots honnêtes', 'كلمات صادقة'], commit_3: ['Un soin prend soin. Il ne guérit pas, et nous ne vous dirons jamais le contraire.', 'المستحضر يعتني بالبشرة ولا يعالج الأمراض، ولن نقول لك غير ذلك أبدًا.'],
+  commit_title: ['Nos engagements', 'التزامنا'],
+  commit_1_t: ['Respecter votre peau', 'احترام بشرتك'], commit_1: ['Des soins doux aux beurres et huiles végétales, pour toute la famille.', 'عناية لطيفة بالزبدة والزيوت النباتية، لكامل أفراد الأسرة.'],
+  commit_2_t: ['Produire en Mauritanie', 'منتج في موريتانيا'], commit_2: ['Nos soins soutiennent l’économie locale et le travail des femmes.', 'منتجاتنا تدعم الاقتصاد المحلي وتمكين المرأة.'],
+  commit_3_t: ['Rester honnêtes', 'الصدق معكم'], commit_3: ['Une production responsable et de qualité. Un soin prend soin : il ne guérit pas, et nous ne vous dirons jamais le contraire.', 'إنتاج مسؤول وذو جودة عالية. المستحضر يعتني بالبشرة ولا يعالج الأمراض، ولن نقول لك غير ذلك أبدًا.'],
   cert_slot: ['[CERTIFICATION À COMPLÉTER : nom de l’organisme, logo officiel et numéro]', '[الشهادة: تُستكمل — اسم الجهة والشعار الرسمي والرقم]'],
   story_title: ['Rahma, un mot qui prend soin', 'الرحمة، كلمة تعتني بك'],
   story_1: ['En arabe, « rahma » parle de douceur, de tendresse et de bienveillance. C’est le geste d’une mère qui masse les mains de son enfant, l’huile que l’on réchauffe avant de la partager.', 'الرحمة في لغتنا لطف وحنان ورفق. هي يد أمٍّ تدلّك يدي طفلها، وزيت ندفّئه قبل أن نتقاسمه.'],

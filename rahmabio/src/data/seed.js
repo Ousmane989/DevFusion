@@ -89,16 +89,16 @@ exports.PRODUCTS = [
 const real = (o) => p({ is_example: 0, featured: 1, price: 0, stock: 0, needs: '', ...o });
 const pics = (...n) => JSON.stringify(n.map((x) => `/img/produits/${x}`));
 const KARITE = {
-  category: 'corps', name_fr: 'Chantilly karité', name_ar: 'شانتيي الكاريتي',
-  short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الكاريتي والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
-  benefits_fr: 'Hydrate, nourrit et adoucit la peau\nApporte de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux\nLe karité, un beurre cher à la tradition africaine', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيمنح الشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر\nالكاريتي، زبدة عزيزة على التقاليد الإفريقية',
+  category: 'corps', name_fr: 'Chantilly karité', name_ar: 'كريمة الشيا المخفوقة',
+  short_fr: 'Beurre de karité et de cacao aux huiles végétales, pour le visage, le corps et les cheveux.', short_ar: 'زبدة الشيا والكاكاو مع زيوت نباتية، للوجه والجسم والشعر.',
+  benefits_fr: 'Hydrate, nourrit et adoucit la peau\nApporte de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux\nLe karité, un beurre cher à la tradition africaine', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيمنح الشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر\nالشيا، زبدة عزيزة على التقاليد الإفريقية',
   ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte, vitamine E.',
   usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
 };
 const VASELINE = {
-  category: 'corps', name_fr: 'Chantilly de vaseline', name_ar: 'شانتيي الفازلين',
+  category: 'corps', name_fr: 'Chantilly de vaseline', name_ar: 'كريمة الفازلين المخفوقة',
   short_fr: 'Vaseline fouettée aux huiles végétales, douceur et protection pour le visage et le corps.', short_ar: 'فازلين مخفوق مع زيوت نباتية، نعومة وحماية للوجه والجسم.',
-  benefits_fr: 'Forme un film protecteur qui retient l’hydratation\nAdoucit les peaux sèches et rugueuses\nIdéale pour les coudes, les genoux, les talons et les mains\nTexture fouettée, légère et fondante', benefits_ar: 'يشكّل طبقة واقية تحفظ الترطيب\nينعّم البشرة الجافة والخشنة\nمثالي للمرفقين والركبتين والكعبين واليدين\nقوام مخفوق وخفيف يذوب على البشرة',
+  benefits_fr: 'Forme un film protecteur qui retient l’hydratation\nAdoucit les peaux sèches et rugueuses\nIdéale pour les coudes, les genoux, les talons et les mains\nTexture fouettée, légère et fondante\nConvient à toute la famille', benefits_ar: 'يشكّل طبقة واقية تحفظ الترطيب\nينعّم البشرة الجافة والخشنة\nمثالي للمرفقين والركبتين والكعبين واليدين\nقوام مخفوق وخفيف يذوب على البشرة\nمناسبة لكامل أفراد الأسرة',
   ingredients: 'Vaseline, beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de tournesol, extrait de carotte.\n[LISTE À VÉRIFIER : l’étiquette des pots photographiés mentionne aussi vitamine E, parfum et colorant]',
   usage_fr: 'Prélevez une petite quantité.\nMassez doucement la peau propre, en insistant sur les zones sèches.', usage_ar: 'خذ كمية صغيرة.\nدلّك البشرة النظيفة برفق مع التركيز على المناطق الجافة.',
 };
@@ -107,14 +107,22 @@ exports.RANGE = [
   real({ ...KARITE, slug: 'chantilly-karite-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-karite-200ml-1', 'chantilly-karite-etiquette') }),
   real({
     slug: 'lait-corps-nourrissant', category: 'corps', size: '200 ml', images: pics('lait-corps-nourrissant-200ml-1', 'lait-corps-nourrissant-etiquette'),
-    name_fr: 'Lait corps nourrissant', name_ar: 'حليب مغذٍّ للجسم',
-    short_fr: 'La douceur du beurre de karité et des huiles précieuses, dans un lait fondant pour le visage et le corps.', short_ar: 'نعومة زبدة الكاريتي والزيوت الثمينة في حليب يذوب على بشرة الوجه والجسم.',
+    name_fr: 'Lait corps nourrissant', name_ar: 'حليب الجسم المغذي',
+    short_fr: 'La douceur du beurre de karité et des huiles précieuses, dans un lait fondant pour le visage et le corps.', short_ar: 'نعومة زبدة الشيا والزيوت الثمينة في حليب يذوب على بشرة الوجه والجسم.',
     benefits_fr: 'Nourrit et hydrate les peaux sèches\nTexture fondante qui pénètre rapidement\nLaisse la peau souple, douce et délicatement satinée', benefits_ar: 'يغذّي البشرة الجافة ويرطّبها\nقوام يذوب ويُمتص بسرعة\nيترك البشرة ليّنة وناعمة ومخملية برقة',
     ingredients: 'Contient du beurre de karité et des huiles précieuses.\n[LISTE COMPLÈTE DES INGRÉDIENTS À COMPLÉTER : elle ne figure pas sur l’étiquette]',
     usage_fr: 'Appliquez chaque jour sur l’ensemble du corps.\nMassez légèrement jusqu’à pénétration complète.', usage_ar: 'ضعه يوميًا على كامل الجسم.\nدلّك بلطف حتى الامتصاص التام.',
   }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline', size: '100 ml', images: pics('chantilly-de-vaseline-1', 'chantilly-de-vaseline-100ml-1') }),
   real({ ...VASELINE, slug: 'chantilly-de-vaseline-200-ml', featured: 0, size: '200 ml', images: pics('chantilly-de-vaseline-200ml-1', 'chantilly-de-vaseline-etiquette') }),
+  real({
+    slug: 'melange-huiles-precieuses', category: 'huiles', size: '', images: pics('melange-huiles-precieuses-1'),
+    name_fr: 'Mélange d’huiles précieuses', name_ar: 'مزيج الزيوت الثمينة',
+    short_fr: 'Un mélange d’huiles précieuses et nourrissantes, pour la peau et les cheveux.', short_ar: 'مزيج من الزيوت الثمينة والمغذية للبشرة والشعر.',
+    benefits_fr: 'Nourrit intensément\nDonne éclat et souplesse aux cheveux et à la peau\nConvient à toute la famille', benefits_ar: 'يغذي بعمق\nيمنح الشعر والبشرة لمعانًا ومرونة\nمناسب لكامل أفراد الأسرة',
+    ingredients: '[LISTE DES HUILES À COMPLÉTER : elle ne figure pas sur le dépliant reçu]',
+    usage_fr: 'Versez quelques gouttes dans vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'ضع بضع قطرات في يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
+  }),
   ...[['elle', 'Pour elle', 'لها'], ['lui', 'Pour lui', 'له']].map(([k, fr, ar]) => real({
     slug: `baume-a-levres-pour-${k}`, category: 'visage', size: '10 g', images: img1(`baume-a-levres-pour-${k}`),
     name_fr: `Baume à lèvres ${fr.toLowerCase()}`, name_ar: `بلسم الشفاه ${ar}`,
@@ -147,8 +155,8 @@ exports.SETTINGS = {
     { name: 'Sedad', number: '', active: true },
   ],
   announcement_fr: '', announcement_ar: '',
-  story_fr: 'Votre nouvelle marque de cosmétiques inspirés de la nature, dédiée à la beauté, au bien-être et au soin de votre peau.\nLa nature au service de votre beauté\u00a0!\nRévélez votre beauté avec des produits traditionnels tels que le beurre de karité, le beurre de cacao et des huiles végétales, naturellement saines et nourrissantes.',
-  story_ar: 'علامتكم الجديدة لمستحضرات تجميل مستوحاة من الطبيعة، في خدمة الجمال والراحة والعناية ببشرتكم.\nالطبيعة في خدمة جمالكم!\nأبرزوا جمالكم مع منتجات تقليدية مثل زبدة الكاريتي وزبدة الكاكاو وزيوت نباتية صحية ومغذية بطبيعتها.',
+  story_fr: 'Rahmabio est une marque mauritanienne de soins cosmétiques qui valorise des richesses africaines telles que le beurre de karité et le cacao, pour offrir des produits de qualité, accessibles à tous.\nVotre nouvelle marque de cosmétiques inspirés de la nature, dédiée à la beauté, au bien-être et au soin de votre peau.\nLa nature au service de votre beauté\u00a0!\nRévélez votre beauté avec des produits traditionnels tels que le beurre de karité, le beurre de cacao et des huiles végétales, naturellement saines et nourrissantes.',
+  story_ar: 'رحمابيو علامة موريتانية للعناية التجميلية، تثمّن ثروات إفريقية مثل زبدة الشيا والكاكاو، لتقدّم منتجات ذات جودة عالية وفي متناول الجميع.\nعلامتكم الجديدة لمستحضرات تجميل مستوحاة من الطبيعة، في خدمة الجمال والراحة والعناية ببشرتكم.\nالطبيعة في خدمة جمالكم!\nأبرزوا جمالكم مع منتجات تقليدية مثل زبدة الشيا وزبدة الكاكاو وزيوت نباتية صحية ومغذية بطبيعتها.',
   returns_days: '',
   legal_name: '', legal_id: '', legal_manager: '', legal_host: '',
 };

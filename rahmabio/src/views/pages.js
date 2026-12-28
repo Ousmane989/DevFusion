@@ -68,7 +68,7 @@ function product(ctx, { p, similar }) {
     <div class="p-info">
       <h1>${esc(n)}</h1>
       <p class="lead">${esc(short)}</p>
-      <div class="p-price">${priceHtml(lang, p, viaWa)}<span>${T('size')}${lang === 'fr' ? '\u00a0' : ''}: <bdi>${esc(p.size)}</bdi></span></div>
+      <div class="p-price">${priceHtml(lang, p, viaWa)}${p.size ? `<span>${T('size')}${lang === 'fr' ? '\u00a0' : ''}: <bdi>${esc(p.size)}</bdi></span>` : ''}</div>
       ${p.price || viaWa ? '' : `<div class="buy">${btn(T('ask_price'), { to: askPrice(lang, ctx.settings.whatsapp, n), attrs: 'target="_blank" rel="noopener"' })}</div>`}
       ${!p.price || viaWa ? '' : `<p class="p-stock${p.stock > 0 && p.stock <= 5 ? ' is-low' : ''}">${p.stock <= 0 ? T('sold_out') : p.stock <= 5 ? T('low_stock', { n: p.stock }) : T('in_stock')}</p>`}
       ${viaWa || (p.price && p.stock > 0) ? `<div class="buy"><div class="qty"><button type="button" data-step-qty="-1" aria-label="${T('less')}">${ICON.minus}</button><input id="qty" type="number" inputmode="numeric" value="1" min="1" max="${max}" aria-label="${T('qty')}"><button type="button" data-step-qty="1" aria-label="${T('more')}">${ICON.plus}</button></div>${btn(T('add_cart'), { attrs: `type="button" data-add="${p.id}" data-qty="#qty"` })}</div>${viaWa ? `<div class="buy">${btn(`${ICON.whatsapp}${T('order_wa')}`, { to: waOrder(lang, ctx.settings.whatsapp, p), cls: 'btn-line btn-wa', attrs: 'target="_blank" rel="noopener" data-wa-qty="#qty"' })}</div>` : ''}` : ''}
@@ -80,7 +80,7 @@ function product(ctx, { p, similar }) {
   <div class="p-detail block">
     <section data-reveal><h2>${T('benefits')}</h2>${list(name(p, lang, 'benefits'), 'leafy')}<p class="small">${T('cosmetic_note')}</p></section>
     <section data-reveal><h2>${T('usage')}</h2>${list(name(p, lang, 'usage'), 'steps', 'ol')}</section>
-    <section data-reveal><h2>${T('ingredients')}</h2>${lines(p.ingredients).map((x) => `<p class="inci" lang="la">${esc(x)}</p>`).join('')}<p class="small">${T('ingredients_note')}</p></section>
+    <section data-reveal><h2>${T('ingredients')}</h2>${lines(p.ingredients).map((x) => `<p class="inci" lang="la">${esc(x)}</p>`).join('')}${/\*/.test(p.ingredients) ? `<p class="small">${T('ingredients_note')}</p>` : ''}</section>
     <section data-reveal><h2>${T('caution')}</h2>${list(name(p, lang, 'caution'), 'leafy')}</section>
     <section data-reveal><h2>${T('certification')}</h2><p class="${/^\[/.test(name(p, lang, 'cert')) || !name(p, lang, 'cert') ? 'slot' : ''}">${name(p, lang, 'cert') ? esc(name(p, lang, 'cert')) : T('cert_slot')}</p></section>
     ${video ? `<section class="p-video"><h2>${T('video_label')}</h2><ul>${videoCard(lang, { video_id: video[1], url: p.tiktok_url, title_fr: n, title_ar: n }, 0)}</ul></section>` : ''}
@@ -88,7 +88,7 @@ function product(ctx, { p, similar }) {
   ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x, { settings: ctx.settings })).join('')}</ul></section>` : ''}
 </div>`;
   return layout(ctx, {
-    title: n, description: `${short} ${p.size}${p.price ? `, ${money(lang, p.price)}` : ''}.`, path, page: 'product', body, noindex: !!p.is_example,
+    title: n, description: `${short}${p.size ? ` ${p.size}` : ''}${p.price ? `, ${money(lang, p.price)}` : ''}.`, path, page: 'product', body, noindex: !!p.is_example,
     image: p.images[0] || '/img/hero',
     ld: p.is_example ? [] : [crumbsLd(ctx, crumb), { '@context': 'https://schema.org', '@type': 'Product', name: n, description: short, sku: `RB${p.id}`, image: p.images.map((i) => `${base}${i}-1000.webp`), brand: { '@type': 'Brand', name: 'Rahmabio' }, ...(p.price ? { offers: { '@type': 'Offer', url: base + href(lang, path), price: p.price, priceCurrency: 'MRU', availability: `https://schema.org/${p.stock > 0 ? 'InStock' : 'OutOfStock'}` } } : {}) }],
   });
@@ -137,7 +137,7 @@ function thanks(ctx, o) {
   const { lang, settings } = ctx; const T = (k, v) => t(lang, k, v);
   const items = JSON.parse(o.items);
   const prov = settings.providers.find((p) => p.name === o.provider);
-  const wa = [`${T('wa_placed')} ${o.ref} :`, ...items.map((l) => `• ${l.qty} × ${l.name} (${l.size}) : ${money(lang, l.price * l.qty)}`), ...(o.discount ? [`${T('discount')} : -${money(lang, o.discount)}`] : []), `${o.shipping === null ? T('total_ex') : T('total')} : ${money(lang, o.total)}`, `${o.name}, ${o.zone_label}, ${o.address}`].join('\n');
+  const wa = [`${T('wa_placed')} ${o.ref} :`, ...items.map((l) => `• ${l.qty} × ${l.name}${l.size ? ` (${l.size})` : ''} : ${money(lang, l.price * l.qty)}`), ...(o.discount ? [`${T('discount')} : -${money(lang, o.discount)}`] : []), `${o.shipping === null ? T('total_ex') : T('total')} : ${money(lang, o.total)}`, `${o.name}, ${o.zone_label}, ${o.address}`].join('\n');
   const pay = o.payment === 'mobile' ? `<section class="panel" data-thanks><h2>${esc(T('pay_steps', { p: o.provider }))}</h2>
     ${o.shipping === null ? `<p>${T('pay_wait')}</p>` : `<p>${esc(T('pay_send', { total: money(lang, o.total) }))}</p>`}
     <p class="paynum" dir="ltr">${prov && prov.number ? esc(prov.number) : `<span class="todo">${T('number_todo')}</span>`}</p>
