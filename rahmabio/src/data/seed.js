@@ -133,7 +133,7 @@ exports.RANGE = [
     ['jojoba', 'Huile de beauté au jojoba', 'زيت الجمال بالجوجوبا', 'Régénérante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Équilibre et assouplit', 'يوازن ويليّن'],
     ['amande', 'Huile de beauté à l’amande douce', 'زيت الجمال باللوز الحلو', 'Apaisante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Protège et adoucit', 'يحمي وينعّم'],
   ].map(([k, fr, ar, gamme, zone, zoneAr, effet, effetAr]) => real({
-    slug: `evoluderm-huile-${k}`, category: 'huiles', featured: k === 'argan' ? 1 : 0, size: '', images: pics(`evoluderm-${k}`),
+    slug: `evoluderm-huile-${k}`, active: ['ricin', 'jojoba'].includes(k) ? 0 : 1, category: 'huiles', featured: k === 'argan' ? 1 : 0, size: '', images: pics(`evoluderm-${k}`),
     name_fr: `${fr} Evoluderm`, name_ar: `${ar} Evoluderm`,
     short_fr: `Une huile Evoluderm${gamme ? ` « ${gamme} »` : ''} pour ${zone}. Fabriquée en France.`, short_ar: `زيت من Evoluderm ${zoneAr}. صُنع في فرنسا.`,
     benefits_fr: `${effet}\nPour ${zone}`, benefits_ar: `${effetAr}\n${zoneAr}`,
