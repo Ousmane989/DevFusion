@@ -259,7 +259,7 @@
                 <div class="field" data-field="priceMru"><label for="pf-price" id="pf-price-label">Prix</label><input id="pf-price" type="number" min="0" placeholder="0" /><div class="hint" id="pf-fcfa">≈ 0 FCFA</div><div class="err">Prix invalide.</div></div>
                 <div class="field" data-field="stock"><label for="pf-stock">Stock</label><input id="pf-stock" type="number" min="0" placeholder="0" /><div class="err">Stock invalide.</div></div>
               </div>
-              <div class="field"><label for="pf-desc">Description</label><textarea id="pf-desc" rows="2" placeholder="Décrivez votre produit en quelques mots"></textarea></div>
+              <div class="field"><label for="pf-desc">Description</label><textarea id="pf-desc" rows="5" placeholder="Décrivez votre produit en quelques mots"></textarea><div class="hint">Commencez une ligne par un tiret (-) pour créer une liste de points forts.</div></div>
               <div class="field"><label for="pf-subtitle">Accroche courte (sous le prix)</label><input id="pf-subtitle" type="text" maxlength="160" placeholder="Ex. Son immersif Hi-Fi avec réduction de bruit active" /></div>
               <div class="pf-grid">
                 <div class="field"><label for="pf-compare" id="pf-compare-label">Prix barré (promo)</label><input id="pf-compare" type="number" min="0" placeholder="0 = aucun" /><div class="hint">Ancien prix affiché barré à côté du prix.</div></div>
@@ -276,6 +276,18 @@
                 </div>
                 <div class="hint">JPG ou PNG — redimensionnées automatiquement. La 1ʳᵉ photo est l'image principale.</div>
               </div>
+              <details class="field" id="pf-translations">
+                <summary style="cursor:pointer;padding:12px 0;font-weight:600">Traductions (arabe et anglais)</summary>
+                <div class="hint">Affichées sur la page de commande. Un champ vide affiche le texte français.</div>
+                <div class="pf-label" style="margin-top:14px">Arabe</div>
+                <div class="field"><label for="pf-ar-name">Nom du produit</label><input id="pf-ar-name" type="text" maxlength="160" dir="rtl" lang="ar" /></div>
+                <div class="field"><label for="pf-ar-subtitle">Accroche courte (sous le prix)</label><input id="pf-ar-subtitle" type="text" maxlength="160" dir="rtl" lang="ar" /></div>
+                <div class="field"><label for="pf-ar-desc">Description</label><textarea id="pf-ar-desc" rows="5" maxlength="5000" dir="rtl" lang="ar"></textarea></div>
+                <div class="pf-label" style="margin-top:14px">Anglais</div>
+                <div class="field"><label for="pf-en-name">Nom du produit</label><input id="pf-en-name" type="text" maxlength="160" dir="ltr" lang="en" /></div>
+                <div class="field"><label for="pf-en-subtitle">Accroche courte (sous le prix)</label><input id="pf-en-subtitle" type="text" maxlength="160" dir="ltr" lang="en" /></div>
+                <div class="field"><label for="pf-en-desc">Description</label><textarea id="pf-en-desc" rows="5" maxlength="5000" dir="ltr" lang="en"></textarea></div>
+              </details>
               <label class="pf-check"><input type="checkbox" id="pf-active" checked /> <span>Produit visible dans la boutique</span></label>
               <div class="pf-actions">
                 <button type="submit" class="btn btn-primary" id="pf-save">Enregistrer le produit</button>
@@ -687,7 +699,7 @@
   </div>
 
   <script src="/js/api.js"></script>
-  <script src="/js/dashboard.js?v=20261109b"></script>
-  <script src="/js/i18n.js"></script>
+  <script src="/js/dashboard.js?v=20261228a"></script>
+  <script src="/js/i18n.js?v=20261228a"></script>
 </body>
 </html>

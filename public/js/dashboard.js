@@ -359,6 +359,8 @@
   // ================================================================
   let categories = [];
   let pfImages = []; // galerie du produit en cours d'édition (1 à 3 data URLs)
+  let orderSlug = ''; // adresse de la boutique, pour le lien vers la page de commande
+  const TR_FIELDS = { name: 'name', subtitle: 'subtitle', desc: 'description' };
   function statusPill(active) { return active ? '<span class="pill good">En ligne</span>' : '<span class="pill muted-pill">Brouillon</span>'; }
   function thumb(p) { return p.image ? `<img class="prod-thumb" src="${esc(p.image)}" alt="" />` : `<span class="prod-thumb emblem">${esc((p.name[0] || '?').toUpperCase())}</span>`; }
 
@@ -408,6 +410,7 @@
       <td class="mono num">${p.stock}</td>
       <td>${statusPill(p.active)}</td>
       <td class="num row-actions">
+        ${orderSlug && p.active ? `<a class="icon-btn" style="display:inline-block" href="/commande/${esc(orderSlug)}?produit=${p.id}" target="_blank" rel="noopener" title="Page de commande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></svg></a>` : ''}
         <button class="icon-btn" data-edit="${p.id}" title="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <button class="icon-btn danger" data-del="${p.id}" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
       </td></tr>`).join('');
@@ -421,6 +424,10 @@
     categories = r.data.categories || [];
     const sel = q('#pf-category');
     if (sel && !sel.children.length) sel.innerHTML = categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (!window.__KARAT_SPA__) {
+      const st = await api('/api/store', 'GET');
+      if (st.ok) orderSlug = (st.data.store && st.data.store.slug) || '';
+    }
     renderProducts(r.data.products || []);
     loaded.products = true;
   }
@@ -437,6 +444,12 @@
     q('#pf-price').value = prod ? prod.price : '';
     q('#pf-stock').value = prod ? prod.stock : '';
     q('#pf-desc').value = prod ? prod.description : '';
+    ['ar', 'en'].forEach((l) => Object.keys(TR_FIELDS).forEach((f) => {
+      const el = q('#pf-' + l + '-' + f); if (!el) return;
+      const t = prod && prod.translations && prod.translations[l];
+      el.value = (t && t[TR_FIELDS[f]]) || '';
+    }));
+    if (q('#pf-translations')) q('#pf-translations').open = !!(prod && prod.translations && Object.keys(prod.translations).length);
     if (q('#pf-subtitle')) q('#pf-subtitle').value = prod ? (prod.subtitle || '') : '';
     if (q('#pf-compare')) q('#pf-compare').value = prod && prod.compareAt ? prod.compareAt : '';
     if (q('#pf-variants')) q('#pf-variants').value = prod && prod.variants ? prod.variants.join(', ') : '';
@@ -468,10 +481,23 @@
       rating: q('#pf-rating') ? Number(q('#pf-rating').value) || 0 : 0,
       reviewsCount: q('#pf-reviews') ? Number(q('#pf-reviews').value) || 0 : 0,
     };
+    if (q('#pf-translations')) {
+      payload.translations = {};
+      ['ar', 'en'].forEach((l) => {
+        payload.translations[l] = {};
+        Object.keys(TR_FIELDS).forEach((f) => { payload.translations[l][TR_FIELDS[f]] = q('#pf-' + l + '-' + f).value.trim(); });
+      });
+    }
     const r = await api('/api/products' + (id ? '/' + id : ''), id ? 'PUT' : 'POST', payload);
     if (!r.ok) {
       if (r.data && r.data.errors) { Object.keys(r.data.errors).forEach((f) => { const el = q('[data-field="' + f + '"]'); if (el) el.classList.add('invalid'); }); msg(m, 'error', 'Veuillez corriger les champs indiqués.'); }
       else msg(m, 'error', (r.data && r.data.error) || 'Erreur.');
+      return;
+    }
+    if (r.data && r.data.translationsSaved === false) {
+      if (r.data.product) q('#pf-id').value = r.data.product.id;
+      msg(m, 'error', "Produit enregistré, mais pas les traductions. Réessayez.");
+      await loadProducts();
       return;
     }
     closeProductForm();

@@ -4,6 +4,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware');
 const { publicProduct, productImages, CATEGORIES } = require('../catalog');
+const { saveTranslations } = require('../productTranslations');
 
 const router = express.Router();
 
@@ -74,8 +75,9 @@ router.post('/', requireAuth, async (req, res) => {
       clampInt(b.reviewsCount),
       cleanVariants(b.variants)
     );
+  const translationsSaved = b.translations === undefined || await saveTranslations(info.lastInsertRowid, b.translations);
   const row = await db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid);
-  res.status(201).json({ ok: true, product: publicProduct(row) });
+  res.status(201).json({ ok: true, translationsSaved, product: publicProduct(row) });
 });
 
 // PUT /api/products/:id  — modifier un produit
@@ -111,8 +113,9 @@ router.put('/:id', requireAuth, async (req, res) => {
     b.variants !== undefined ? cleanVariants(b.variants) : row.variants,
     row.id
   );
+  const translationsSaved = b.translations === undefined || await saveTranslations(row.id, b.translations);
   const updated = await db.prepare('SELECT * FROM products WHERE id = ?').get(row.id);
-  res.json({ ok: true, product: publicProduct(updated) });
+  res.json({ ok: true, translationsSaved, product: publicProduct(updated) });
 });
 
 // DELETE /api/products/:id  — supprimer un produit

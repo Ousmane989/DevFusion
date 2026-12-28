@@ -58,6 +58,14 @@ function productImages(p) {
   return arr.slice(0, 3);
 }
 
+// Traductions saisies par le commerçant : { ar: {…}, en: {…} } (voir productTranslations.js).
+function productTranslations(p) {
+  try {
+    const t = JSON.parse(p.translations || '{}');
+    return t && typeof t === 'object' && !Array.isArray(t) ? t : {};
+  } catch (_) { return {}; }
+}
+
 function publicProduct(p) {
   const variants = String(p.variants || '').split(',').map((s) => s.trim()).filter(Boolean);
   const images = productImages(p);
@@ -66,6 +74,7 @@ function publicProduct(p) {
     name: p.name,
     subtitle: p.subtitle || '',
     description: p.description,
+    translations: productTranslations(p),
     price: p.price_mru, // montant dans la devise de la boutique
     compareAt: p.compare_at_mru || 0, // prix barre (promo), 0 = aucun
     rating: p.rating || 0, // note sur 5 (0 = masquee)
@@ -117,4 +126,4 @@ function slugify(s) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ma-boutique';
 }
 
-module.exports = { THEMES, themeById, defaultShipping, publicProduct, productImages, CATEGORIES, slugify, ORDER_STATUSES, statusMeta, COUNTRIES, currencyOf, isoCurrency, altAmount, MRU_TO_FCFA };
+module.exports = { THEMES, themeById, defaultShipping, publicProduct, productImages, productTranslations, CATEGORIES, slugify, ORDER_STATUSES, statusMeta, COUNTRIES, currencyOf, isoCurrency, altAmount, MRU_TO_FCFA };

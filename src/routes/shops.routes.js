@@ -5,6 +5,8 @@
 // principale (owner_id NULL) ; les autres lui appartiennent via owner_id.
 const express = require('express');
 const db = require('../db');
+const { productTranslations } = require('../catalog');
+const { saveTranslations } = require('../productTranslations');
 const { requireAuth } = require('../middleware');
 const { signSession, setSessionCookie } = require('../auth');
 const { isoIn, getUserById, publicUser } = require('../account');
@@ -67,14 +69,15 @@ router.post('/', requireAuth, async (req, res) => {
     const src = await getUserById(from);
     if (belongsToAccount(src, req.account.id)) {
       const products = await db.prepare(
-        `SELECT name, description, price_mru, stock, category, active, image, subtitle, compare_at_mru, rating, reviews_count, variants
-         FROM products WHERE user_id = ?`
+        'SELECT * FROM products WHERE user_id = ?'
       ).all(from);
       for (const p of products) {
-        await db.prepare(
+        const added = await db.prepare(
           `INSERT INTO products (user_id, name, description, price_mru, stock, category, active, image, subtitle, compare_at_mru, rating, reviews_count, variants)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).run(shop.id, p.name, p.description, p.price_mru, p.stock, p.category, p.active, p.image, p.subtitle, p.compare_at_mru, p.rating, p.reviews_count, p.variants);
+        const translations = productTranslations(p);
+        if (Object.keys(translations).length) await saveTranslations(added.lastInsertRowid, translations);
       }
       copied = products.length;
     }

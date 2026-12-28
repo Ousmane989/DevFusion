@@ -6,6 +6,14 @@
   'use strict';
 
   var EN = {
+    // Produits — traductions et page de commande
+    "Traductions (arabe et anglais)": "Translations (Arabic and English)",
+    "Affichées sur la page de commande. Un champ vide affiche le texte français.": "Shown on the order page. An empty field shows the French text.",
+    "Commencez une ligne par un tiret (-) pour créer une liste de points forts.": "Start a line with a dash (-) to create a list of highlights.",
+    "Page de commande": "Order page",
+    "Arabe": "Arabic",
+    "Anglais": "English",
+    "Produit enregistré, mais pas les traductions. Réessayez.": "Product saved, but not the translations. Please try again.",
     // Commun / navigation
     'Accueil': 'Home', 'Fonctionnalités': 'Features', 'Modèles': 'Templates', 'FAQ': 'FAQ', 'Contact': 'Contact',
     'Se connecter': 'Sign in', 'Créer ma boutique': 'Create my store', 'Déconnexion': 'Log out', 'Se déconnecter': 'Log out',
@@ -171,6 +179,14 @@
   };
 
   var AR = {
+    // Produits — traductions et page de commande
+    "Traductions (arabe et anglais)": "الترجمات (العربية والإنجليزية)",
+    "Affichées sur la page de commande. Un champ vide affiche le texte français.": "تظهر في صفحة الطلب. الحقل الفارغ يعرض النص الفرنسي.",
+    "Commencez une ligne par un tiret (-) pour créer une liste de points forts.": "ابدأ السطر بشرطة (-) لإنشاء قائمة بالمزايا.",
+    "Page de commande": "صفحة الطلب",
+    "Arabe": "العربية",
+    "Anglais": "الإنجليزية",
+    "Produit enregistré, mais pas les traductions. Réessayez.": "تم حفظ المنتج دون الترجمات. حاول مرة أخرى.",
     'Accueil': 'الرئيسية', 'Fonctionnalités': 'المميزات', 'Modèles': 'القوالب', 'FAQ': 'الأسئلة الشائعة', 'Contact': 'اتصل بنا',
     'Se connecter': 'تسجيل الدخول', 'Créer ma boutique': 'أنشئ متجري', 'Déconnexion': 'تسجيل الخروج', 'Se déconnecter': 'تسجيل الخروج',
     "Retour à l'accueil": 'العودة إلى الرئيسية', "Retour à l'inscription": 'العودة إلى التسجيل', 'Retour au site': 'العودة إلى الموقع',

@@ -119,6 +119,7 @@ function initSqliteSchema(sdb) {
       image TEXT NOT NULL DEFAULT '', images TEXT NOT NULL DEFAULT '', subtitle TEXT NOT NULL DEFAULT '',
       compare_at_mru INTEGER NOT NULL DEFAULT 0, rating REAL NOT NULL DEFAULT 0,
       reviews_count INTEGER NOT NULL DEFAULT 0, variants TEXT NOT NULL DEFAULT '',
+      translations TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );

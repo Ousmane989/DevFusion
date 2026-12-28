@@ -59,10 +59,12 @@ button { cursor: pointer; touch-action: manipulation; }
 .rappel { background: #fff3c4; color: #453400; font-size: 15px; padding: 12px 0; }
 
 .entete { border-bottom: 1px solid var(--ligne); background: #fff; }
-.entete .cadre { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 72px; }
+.entete .cadre { display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, auto) 1fr; align-items: center; min-height: 72px; }
 .entete svg { width: 28px; height: 28px; }
 .icone-entete { width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; position: relative; border-radius: 14px; }
-.icone-entete:first-child { margin-left: -10px; }
+.entete .icone-entete:first-child { margin-inline-start: -10px; }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 2px; }
+.langue select { appearance: none; height: 44px; min-width: 48px; padding: 0 8px; border: 1.5px solid var(--ligne); border-radius: 13px; background: #fff; font-weight: 700; font-size: 16px; text-align: center; text-align-last: center; cursor: pointer; }
 .pastille { position: absolute; top: 1px; right: 0; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: var(--principale); color: var(--sur-principale); font-size: 13px; font-weight: 700; line-height: 21px; text-align: center; }
 .logo { text-align: center; font-weight: 800; font-size: 19px; line-height: 1.15; letter-spacing: -.01em; }
 .logo img { display: block; max-height: 54px; max-width: 100%; margin: auto; }
@@ -71,7 +73,23 @@ dialog[open] { animation: tiroir .35s cubic-bezier(.2,.9,.3,1); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog svg { width: 26px; height: 26px; }
 dialog a { display: block; padding: 15px 4px; font-size: 19px; font-weight: 600; color: inherit; text-decoration: none; border-bottom: 1px solid var(--ligne); }
-@keyframes tiroir { from { transform: translateX(-100%); } }
+@keyframes tiroir { from { transform: translateX(var(--cote, -100%)); } }
+
+.etat { display: none; min-height: 60vh; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; font-size: 18px; font-weight: 600; }
+.etat button { min-height: 50px; padding: 0 26px; border: 0; border-radius: 99px; background: var(--principale); color: var(--sur-principale); font-weight: 700; }
+.attente .etat { display: grid; }
+.attente :is(.barre, main, .entete, .pied, .flottant, .progression) { display: none; }
+
+/* Choix du produit */
+.choix-produit { padding-top: 18px; }
+.choix-produit h2 { font-size: 18px; }
+.liste-produits { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 12px 16px 6px; scrollbar-width: none; }
+.liste-produits button { flex: 0 0 auto; max-width: 250px; min-height: 72px; display: flex; align-items: center; gap: 11px; padding: 7px 15px 7px 7px; padding-inline: 7px 15px; border: 2.5px solid var(--ligne); border-radius: 18px; background: #fff; text-align: start; transition: border-color .25s, transform .3s cubic-bezier(.3,1.8,.5,1); }
+.liste-produits button:not(:has(img)) { padding-inline-start: 15px; }
+.liste-produits button[aria-pressed="true"] { border-color: var(--secondaire); transform: translateY(-3px); }
+.liste-produits img { width: 54px; height: 54px; flex: none; border-radius: 11px; object-fit: cover; }
+.liste-produits span { font-size: 14px; font-weight: 600; color: var(--principale); }
+.liste-produits b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--texte); font-size: 15px; line-height: 1.3; }
 
 /* 2. Produit */
 .achat { display: grid; gap: 24px; padding-block: 16px 48px; }
@@ -105,7 +123,14 @@ dialog a { display: block; padding: 15px 4px; font-size: 19px; font-weight: 600;
 h1 { font-size: clamp(27px, 7.3vw, 40px); font-weight: 800; line-height: 1.18; margin-top: 4px; }
 .prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 28px; font-weight: 600; color: var(--principale); line-height: 1.25; }
 .prix s { font-size: 18px; color: var(--doux); text-decoration-thickness: 2px; }
-.description { color: var(--doux); max-width: 60ch; }
+.accroche { font-weight: 600; }
+.description { color: var(--doux); max-width: 60ch; max-height: 176px; overflow: hidden; display: grid; gap: 8px; }
+.description.ouverte { max-height: none; }
+.description:not(.ouverte):has(+ .lire:not([hidden])) { -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.description ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.description li { position: relative; padding-inline-start: 28px; color: var(--texte); }
+.description li::before { content: ""; position: absolute; inset-inline-start: 5px; top: 5px; width: 6px; height: 11px; border: solid var(--principale); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.lire { min-height: 44px; padding: 0; border: 0; background: none; color: var(--principale); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 /* 3. Formulaire */
 form { border: 3.5px solid var(--secondaire); border-radius: 44px; padding: 26px 22px 24px; display: grid; gap: 17px; background: #fff; box-shadow: 0 24px 50px -30px rgb(0 0 0 / .55); }
@@ -128,13 +153,25 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 .saisie:focus-within { border-color: var(--principale); box-shadow: 0 0 0 4px color-mix(in srgb, var(--principale) 18%, transparent); }
 .saisie:focus-within .icone { color: var(--principale); transform: scale(1.15); }
 .saisie:has([aria-invalid="true"]) { border-color: var(--erreur); }
-.choix::after { content: ""; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
+.choix::after { content: ""; position: absolute; inset-inline-end: 20px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
 .champ textarea { min-height: 88px; resize: vertical; display: block; }
 .champ [aria-invalid="true"] { background: #fff6f5; }
 .erreur { color: var(--erreur); font-size: 15px; font-weight: 600; }
 .erreur:empty { display: none; }
 .ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ligne > * { min-width: auto; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0; font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+legend i { color: var(--erreur); font-style: normal; }
+.options { display: flex; flex-wrap: wrap; gap: 9px; }
+.options label { position: relative; }
+.champ .options input { position: absolute; inset: 0; width: 100%; min-height: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.options span { display: grid; place-items: center; min-height: 48px; padding: 0 19px; border: 2px solid #a8a2ad; border-radius: 14px; font-weight: 600; transition: background .2s, color .2s; }
+.options input:checked + span { background: var(--secondaire); border-color: var(--secondaire); color: var(--sur-secondaire); }
+.options input:focus-visible + span { outline: 3px solid var(--principale); outline-offset: 2px; }
+.confirmation { padding: 14px 16px; border-radius: 16px; background: #e3f5ea; color: #0b4d2b; font-weight: 600; font-size: 15px; text-align: center; }
+.commander:disabled { background: #d9d5dc; color: #55505a; animation: none; box-shadow: none; cursor: default; }
+.commander:disabled::after { display: none; }
 .quantite { display: flex; align-items: center; gap: 8px; justify-self: center; padding: 9px; border: 1.5px solid var(--ligne); border-radius: 22px; }
 .quantite button {
   width: 50px; height: 50px; border: 0; border-radius: 14px;
@@ -144,7 +181,7 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 .quantite svg { width: 22px; height: 22px; }
 .quantite input { width: 52px; height: 50px; border: 0; background: none; text-align: center; font-size: 21px; font-weight: 800; border-radius: 10px; }
 .recap { background: #f8f7f9; border: 1px solid var(--ligne); border-radius: 18px; padding: 17px 18px; display: grid; gap: 8px; }
-.recap b { text-align: right; font-variant-numeric: tabular-nums; }
+.recap b { text-align: end; font-variant-numeric: tabular-nums; }
 .recap .total { border-top: 1px solid var(--ligne); padding-top: 12px; margin-top: 4px; font-size: 19px; font-weight: 800; }
 .recap .total b { font-size: 24px; line-height: 1.2; }
 
@@ -157,13 +194,14 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 .commander svg { width: 30px; height: 30px; flex: none; }
 .commander b { display: block; font-weight: inherit; }
 .atouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 17px 14px; border: 1px solid #cdeadb; border-radius: 22px; background: linear-gradient(110deg, #e9f7f0, #fff 55%, #eef9f3); margin-top: 20px; }
+.atouts b { font-weight: inherit; }
 .atouts div { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; line-height: 1.3; }
 .atouts span { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #d5efe2; color: #0c6b3d; display: grid; place-items: center; }
 .atouts svg { width: 24px; height: 24px; }
 .commander:active { transform: scale(.95); }
 .note { font-size: 15px; color: var(--doux); text-align: center; }
 .flottant {
-  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15;
+  position: fixed; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 15;
   width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
   background: #1fa855; color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / .28); transition: opacity .2s, visibility .2s;
 }
@@ -196,7 +234,7 @@ label small { font-weight: 400; color: var(--doux); font-size: 15px; }
 .progression { position: fixed; top: var(--barre); left: 0; right: 0; height: 4px; z-index: 19; background: var(--secondaire); transform: scaleX(0); transform-origin: left; }
 
 /* Halos colorés derrière le produit */
-main { position: relative; }
+main { position: relative; overflow-x: clip; }
 .halos { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
 .halos i { position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--principale) 11%, transparent), transparent); animation: derive 9s ease-in-out infinite alternate; }
 .halos i:nth-child(1) { left: -170px; top: 120px; --dx: 130px; --dy: 90px; }
@@ -213,8 +251,8 @@ h1 span { display: inline-block; }
 .anime h1 span { animation: mot .7s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(.25s + var(--i) * .08s); }
 
 /* Champs : coche verte quand la saisie est correcte */
-.saisie.bon input { padding-right: 50px; }
-.saisie > svg { position: absolute; right: 14px; top: 50%; width: 26px; height: 26px; margin-top: -13px; padding: 5px; border-radius: 50%; background: #14804a; color: #fff; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.9,.5,1); pointer-events: none; }
+.saisie.bon input { padding-inline-end: 50px; }
+.saisie > svg { position: absolute; inset-inline-end: 14px; top: 50%; width: 26px; height: 26px; margin-top: -13px; padding: 5px; border-radius: 50%; background: #14804a; color: #fff; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.9,.5,1); pointer-events: none; }
 .saisie.bon > svg { transform: scale(1); }
 .saisie.bon > svg path { stroke-dasharray: 24; animation: tracer .45s .12s both; }
 
@@ -245,6 +283,16 @@ h1 span { display: inline-block; }
   form { padding: 32px; }
 }
 .sans-animation .barre { overflow-x: auto; }
+
+/* Arabe : lecture de droite à gauche, sans espacement entre les lettres (elles sont liées) */
+.barre, .glisse, .vignettes, .fleches, .quantite, .compteur { direction: ltr; }
+[dir="rtl"] * { letter-spacing: 0 !important; }
+[dir="rtl"] .piste { animation-direction: reverse; }
+[dir="rtl"] h1 { line-height: 1.4; }
+[dir="rtl"] #telephone { direction: ltr; text-align: right; }
+[dir="rtl"] .bon #telephone { padding-inline: 50px 16px; }
+[dir="rtl"] dialog { margin-left: auto; --cote: 100%; }
+@media (max-width: 480px) { .entete .cadre { grid-template-columns: 48px minmax(0, 1fr) auto; } }
 @media (max-width: 350px) { form { padding-inline: 16px; border-radius: 34px; } .atouts { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -268,39 +316,50 @@ h1 span { display: inline-block; }
 <div class="progression" id="progression" aria-hidden="true"></div>
 <div class="rappel" id="rappel" hidden><div class="cadre" id="rappel-texte"></div></div>
 <header class="entete"><div class="cadre">
-  <button class="icone-entete" id="ouvrir-menu" type="button" aria-label="Ouvrir le menu"><svg aria-hidden="true"><use href="#menu"/></svg></button>
-  <div class="logo" id="logo" data-texte="boutique"></div>
-  <a class="icone-entete" href="#commande" aria-label="Voir ma commande"><svg aria-hidden="true"><use href="#panier"/></svg><span class="pastille" data-quantite></span></a>
+  <button class="icone-entete" id="ouvrir-menu" type="button" data-t-label="menu" aria-label="Ouvrir le menu"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+  <div class="logo" id="logo" data-boutique></div>
+  <div class="actions"><div class="langue"><select id="langue" data-t-label="langue" aria-label="Langue"></select></div>
+  <a class="icone-entete" href="#commande" data-t-label="panier" aria-label="Voir ma commande"><svg aria-hidden="true"><use href="#panier"/></svg><span class="pastille" data-quantite></span></a></div>
 </div></header>
 <dialog id="menu-lateral" aria-label="Menu">
-  <button class="icone-entete" id="fermer-menu" type="button" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-  <a href="#haut">Le produit</a>
-  <a href="#commande">Commander</a>
-  <a href="#avis" id="menu-avis">Avis clients</a>
+  <button class="icone-entete" id="fermer-menu" type="button" data-t-label="fermerMenu" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <a href="#haut" data-t="produit">Le produit</a>
+  <a href="#commande" data-t="commander">Commander</a>
+  <a href="#avis" id="menu-avis" data-t="avis">Avis clients</a>
 </dialog>
+
+<div class="etat" id="etat" role="status"><p id="etat-texte"></p><button type="button" id="reessayer" hidden></button></div>
 
 <main>
   <div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
+  <nav class="cadre choix-produit" id="choix" aria-labelledby="choix-titre" hidden>
+    <h2 id="choix-titre" data-t="choisir">Choisissez votre produit</h2>
+    <div class="liste-produits" id="liste-produits"></div>
+  </nav>
   <div class="cadre achat">
     <section class="produit" id="haut">
-      <div class="galerie" data-a="zoom" role="group" aria-label="Photos du produit">
+      <div class="galerie" data-a="zoom" role="group" data-t-label="photos" aria-label="Photos du produit">
         <div class="photo">
-          <div class="glisse" id="glisse" tabindex="0" aria-label="Faites glisser pour voir les photos"></div>
+          <div class="glisse" id="glisse" tabindex="0" data-t-label="photos"></div>
           <div class="compteur" id="compteur"></div>
         </div>
         <div class="vignettes" id="vignettes"></div>
       </div>
       <div class="fiche">
         <div class="haut-fiche">
-          <a class="resume" id="resume" href="#avis"></a>
+          <a class="resume" id="resume" data-a></a>
           <div class="fleches">
-            <button class="fleche" id="precedente" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-            <button class="fleche" id="suivante" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button class="fleche" id="precedente" type="button" data-t-label="precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button class="fleche" id="suivante" type="button" data-t-label="suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
         </div>
-        <h1 data-texte="produit"></h1>
+        <h1 dir="auto"></h1>
         <p class="prix" id="prix" data-a="gauche"></p>
-        <p class="description" data-a data-texte="description"></p>
+        <p class="accroche" id="accroche" dir="auto" hidden></p>
+        <div data-a>
+          <div class="description" id="description"></div>
+          <button class="lire" id="lire" type="button" aria-controls="description" hidden></button>
+        </div>
       </div>
     </section>
 
@@ -308,59 +367,65 @@ h1 span { display: inline-block; }
     <form id="commande" novalidate data-a>
       <div class="article">
         <div class="mini" id="mini"><svg aria-hidden="true"><use href="#image"/></svg><span class="pastille" data-quantite></span></div>
-        <div><h2 data-texte="produit"></h2><p id="prix-article"></p></div>
+        <div><h2 id="nom-article" dir="auto"></h2><p id="prix-article"></p></div>
       </div>
       <div class="invisible" id="annonce" aria-live="polite"></div>
       <div class="recap" data-a="zoom">
-        <div class="ligne"><span>Sous-total</span><b id="sous-total"></b></div>
-        <div class="ligne"><span>Livraison</span><b>Gratuite</b></div>
-        <div class="ligne total"><span>Total</span><b id="total"></b></div>
+        <div class="ligne"><span data-t="sousTotal">Sous-total</span><b id="sous-total"></b></div>
+        <div class="ligne"><span data-t="livraison">Livraison</span><b data-t="gratuite">Gratuite</b></div>
+        <div class="ligne total"><span data-t="total">Total</span><b id="total"></b></div>
       </div>
       <div class="champ" data-a="gauche">
-        <label for="nom">Nom complet <i aria-hidden="true">*</i></label>
-        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#personne"/></svg></span><input id="nom" placeholder="Votre nom" name="nom" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
+        <label for="nom"><span data-t="nom">Nom complet</span> <i aria-hidden="true">*</i></label>
+        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#personne"/></svg></span><input id="nom" data-t-aide="nomAide" placeholder="Votre nom" name="nom" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="nom-erreur"></div>
       </div>
       <div class="champ" data-a="droite">
-        <label for="telephone">Téléphone <i aria-hidden="true">*</i></label>
-        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#appel"/></svg></span><input id="telephone" placeholder="Votre numéro" name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required aria-describedby="telephone-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
+        <label for="telephone"><span data-t="telephone">Téléphone</span> <i aria-hidden="true">*</i></label>
+        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#appel"/></svg></span><input id="telephone" data-t-aide="telephoneAide" placeholder="Votre numéro" name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" required aria-describedby="telephone-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="telephone-erreur"></div>
       </div>
       <div class="champ" data-a="droite" id="champ-pays">
-        <label for="pays">Pays</label>
+        <label for="pays" data-t="pays">Pays</label>
         <div class="saisie choix"><span class="icone"><svg aria-hidden="true"><use href="#globe"/></svg></span><select id="pays" name="pays" autocomplete="country-name"></select></div>
       </div>
       <div class="champ" data-a="gauche">
-        <label for="ville">Ville <i aria-hidden="true">*</i></label>
-        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#immeuble"/></svg></span><input id="ville" placeholder="Écrivez votre ville" name="ville" autocomplete="address-level2" maxlength="60" required aria-describedby="ville-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
+        <label for="ville"><span data-t="ville">Ville</span> <i aria-hidden="true">*</i></label>
+        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#immeuble"/></svg></span><input id="ville" data-t-aide="villeAide" placeholder="Écrivez votre ville" name="ville" autocomplete="address-level2" maxlength="60" required aria-describedby="ville-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="ville-erreur"></div>
       </div>
       <div class="champ" data-a="droite">
-        <label for="adresse">Adresse <i aria-hidden="true">*</i></label>
-        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#repere"/></svg></span><input id="adresse" name="adresse" autocomplete="street-address" maxlength="160" placeholder="Quartier, rue, repère" required aria-describedby="adresse-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
+        <label for="adresse"><span data-t="adresse">Adresse</span> <i aria-hidden="true">*</i></label>
+        <div class="saisie"><span class="icone"><svg aria-hidden="true"><use href="#repere"/></svg></span><input id="adresse" name="adresse" autocomplete="street-address" maxlength="160" data-t-aide="adresseAide" placeholder="Quartier, rue, repère" required aria-describedby="adresse-erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg></div>
         <div class="erreur" id="adresse-erreur"></div>
       </div>
 
       <div class="champ" data-a="gauche">
-        <label for="remarque">Remarque <small>(facultatif)</small></label>
+        <label for="remarque"><span data-t="remarque">Remarque</span> <small data-t="facultatif">(facultatif)</small></label>
         <div class="saisie"><textarea id="remarque" name="remarque" rows="2" maxlength="400"></textarea></div>
       </div>
 
+      <fieldset class="champ" id="champ-options" hidden>
+        <legend><span data-t="option">Option</span> <i aria-hidden="true">*</i></legend>
+        <div class="options" id="options"></div>
+        <div class="erreur" id="options-erreur"></div>
+      </fieldset>
         <div class="quantite">
-          <button type="button" id="moins" aria-label="Diminuer la quantité"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <input id="quantite" aria-label="Quantité" name="quantite" inputmode="numeric" autocomplete="off" maxlength="3" value="1">
-          <button type="button" id="plus" aria-label="Augmenter la quantité"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button type="button" id="moins" data-t-label="diminuer"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input id="quantite" data-t-label="quantite" aria-label="Quantité" name="quantite" inputmode="numeric" autocomplete="off" maxlength="3" value="1">
+          <button type="button" id="plus" data-t-label="augmenter"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
         </div>
 
       <div class="erreur" id="erreur-generale" role="alert"></div>
       <button class="commander" id="commander" type="submit">
-        <svg aria-hidden="true"><use href="#whatsapp"/></svg><span>Commander sur WhatsApp <b id="total-bouton"></b></span>
+        <svg aria-hidden="true"><use href="#whatsapp"/></svg><span><span id="texte-bouton">Commander sur WhatsApp</span> <b id="total-bouton"></b></span>
       </button>
-      <p class="note">WhatsApp s'ouvre avec votre commande déjà écrite. Il ne reste qu'à l'envoyer.</p>
+      <div class="confirmation" id="confirmation" role="status" hidden></div>
+      <p class="note" id="note-bouton" data-t="note">WhatsApp s'ouvre avec votre commande déjà écrite. Il ne reste qu'à l'envoyer.</p>
     </form>
     <div class="atouts" data-a="zoom">
-      <div><span><svg aria-hidden="true"><use href="#camion"/></svg></span>Livraison gratuite</div>
-      <div><span><svg aria-hidden="true"><use href="#billet"/></svg></span>Paiement à la livraison</div>
+      <div><span><svg aria-hidden="true"><use href="#camion"/></svg></span><b data-t="livraisonGratuite">Livraison gratuite</b></div>
+      <div><span><svg aria-hidden="true"><use href="#billet"/></svg></span><b data-t="paiement">Paiement à la livraison</b></div>
     </div>
     </div>
   </div>
@@ -369,15 +434,15 @@ h1 span { display: inline-block; }
 
   <section class="avis" id="avis">
     <div class="cadre">
-      <h2 data-a="gauche">Avis clients</h2>
+      <h2 data-a="gauche" data-t="avis">Avis clients</h2>
       <div class="cartes" id="cartes"></div>
     </div>
   </section>
 </main>
 
-<footer class="pied"><b data-texte="boutique"></b></footer>
+<footer class="pied"><b data-boutique></b></footer>
 
-<a class="flottant" id="flottant" target="_blank" rel="noopener" aria-label="Poser une question sur WhatsApp">
+<a class="flottant" id="flottant" target="_blank" rel="noopener" data-t-label="question" aria-label="Poser une question sur WhatsApp">
   <svg aria-hidden="true"><use href="#whatsapp"/></svg>
 </a>
 
@@ -391,21 +456,55 @@ h1 span { display: inline-block; }
    ╚══════════════════════════════════════════════════════════════╝ */
 const CONFIGURATION = {
 
-  // --- Boutique et produit ---
+  // --- Boutique ---
+  // Si cette page est ouverte depuis Karat (adresse /commande/nom-de-la-boutique), le nom, le logo,
+  // la devise, le numéro WhatsApp et les produits viennent du tableau de bord : rien à remplir ici.
   boutique: "[NOM DE LA BOUTIQUE]",
-  produit: "[NOM DU PRODUIT]",
-  description: "[COURTE DESCRIPTION : à quoi sert le produit et pourquoi le choisir, en une ou deux phrases.]",
-
   // Logo : nom d'une image, par exemple "logo.png". Vide = le nom de la boutique s'affiche.
   logo: "",
-
-  // --- Prix ---
-  // Chiffres seulement, sans séparateur de milliers. Exemples : "15000" ou "19.99"
-  prix: "[PRIX]",
-  // Ancien prix, affiché barré (seulement s'il a vraiment été pratiqué). Vide = rien ne s'affiche.
-  ancienPrix: "",
   // Exemples : "FCFA", "€", "MRU", "DH"
   devise: "[DEVISE]",
+
+  // --- Langues ---
+  // La première est la langue par défaut. Retirez-en une pour la masquer.
+  langues: ["fr", "ar", "en"],
+
+  // --- Produits ---
+  // Ajouter un produit : copiez un bloc { ... }, entier et collez-le à la suite.
+  // Supprimer : effacez un bloc entier. Avec un seul produit, le choix de produit disparaît.
+  produits: [
+    {
+      nom: "[NOM DU PRODUIT 1]",
+      // Description entre accents graves ` ` : vous pouvez aller à la ligne.
+      // Une ligne qui commence par un tiret (-) devient un point de la liste.
+      description: `[DESCRIPTION : à quoi sert le produit et pourquoi le choisir.]
+- [Point fort 1]
+- [Point fort 2]`,
+      // Traductions. Un texte vide = le français s'affiche.
+      ar: { nom: "", description: `` },
+      en: { nom: "", description: `` },
+      // Chiffres seulement, sans séparateur de milliers. Exemples : "15000" ou "19.99"
+      prix: "[PRIX]",
+      // Ancien prix barré (seulement s'il a vraiment été pratiqué). Vide = rien.
+      ancienPrix: "",
+      // Autant de photos que vous voulez : noms d'images du même dossier, ou liens "https://...".
+      // Conseil : images carrées, environ 1000 x 1000 pixels, moins de 200 Ko chacune.
+      // Exemple : ["photo1.jpg", "photo2.jpg", "photo3.jpg"]
+      photos: [],
+      // Choix proposés au client. Exemple : ["Noir", "Rouge"]. Vide = pas de choix.
+      options: [],
+    },
+    {
+      nom: "[NOM DU PRODUIT 2]",
+      description: `[DESCRIPTION DU PRODUIT 2]`,
+      ar: { nom: "", description: `` },
+      en: { nom: "", description: `` },
+      prix: "[PRIX]",
+      ancienPrix: "",
+      photos: [],
+      options: [],
+    },
+  ],
 
   // --- Pays livrés ---
   // Le premier est choisi d'office. Liste vide [] = le champ Pays disparaît.
@@ -415,19 +514,12 @@ const CONFIGURATION = {
   // Indicatif du pays + numéro, sans + ni espaces. Exemple de forme : "221XXXXXXXXX"
   whatsapp: "[INDICATIF + NUMÉRO]",
   // Message prérempli du bouton rond flottant
-  question: "Bonjour, j'ai une question sur ce produit :",
+  question: {
+    fr: "Bonjour, j'ai une question sur ce produit :",
+    ar: "السلام عليكم، لدي سؤال حول هذا المنتج:",
+    en: "Hello, I have a question about this product:",
+  },
 
-  // --- Photos ---
-  // Mettez autant de photos que vous voulez, une par ligne. La première s'affiche en premier.
-  // Placez les images dans le même dossier que cette page et écrivez leurs noms,
-  // ou collez des liens complets ("https://...").
-  // Conseil : images carrées, environ 1000 x 1000 pixels, moins de 200 Ko chacune.
-  // Tant que la liste est vide, des emplacements d'exemple s'affichent.
-  photos: [
-    // "photo1.jpg",
-    // "photo2.jpg",
-    // "photo3.jpg",
-  ],
   // Secondes entre deux photos en défilement automatique (0 = pas de défilement)
   secondesParPhoto: 4,
 
@@ -441,17 +533,18 @@ const CONFIGURATION = {
   couleurBouton: "#25d366",       // bouton de commande (vert WhatsApp ; "#98132e" = bordeaux de la vidéo)
 
   // --- Messages de la barre défilante ---
-  messages: [
-    "Livraison gratuite",
-    "Paiement à la livraison",
-    "Qualité garantie",
-  ],
+  messages: {
+    fr: ["Livraison gratuite", "Paiement à la livraison", "Qualité garantie"],
+    ar: ["توصيل مجاني", "الدفع عند الاستلام", "جودة مضمونة"],
+    en: ["Free delivery", "Cash on delivery", "Guaranteed quality"],
+  },
 
   // --- Messages de la deuxième barre (noire, sous le formulaire) ---
-  messagesBas: [
-    "Commande simple et rapide",
-    "Service client à votre écoute",
-  ],
+  messagesBas: {
+    fr: ["Commande simple et rapide", "Service client à votre écoute"],
+    ar: ["طلب سهل وسريع", "خدمة الزبائن في خدمتكم"],
+    en: ["Quick and easy ordering", "Customer service at your side"],
+  },
 
   // --- Avis clients ---
   // Ajouter : copiez un bloc { ... }, et collez-le à la suite.
@@ -482,7 +575,6 @@ const CONFIGURATION = {
    Rien à modifier en dessous de cette ligne. */
 
 {
-  const C = CONFIGURATION;
   const $ = id => document.getElementById(id);
   const element = (balise, texte, classe) => {
     const e = document.createElement(balise);
@@ -491,23 +583,97 @@ const CONFIGURATION = {
     return e;
   };
 
+  // ---------- Textes de la page dans les trois langues ----------
+  const TEXTES = {
+    fr: {
+      menu: "Ouvrir le menu", fermerMenu: "Fermer le menu", panier: "Voir ma commande", langue: "Langue",
+      produit: "Le produit", commander: "Commander", avis: "Avis clients", choisir: "Choisissez votre produit",
+      photos: "Photos du produit", precedente: "Photo précédente", suivante: "Photo suivante", voirPhoto: "Voir la photo", photo: "Photo", sansPhoto: "Photo à venir",
+      plus: "Lire la suite", moins: "Réduire",
+      sousTotal: "Sous-total", livraison: "Livraison", gratuite: "Gratuite", total: "Total",
+      nom: "Nom complet", nomAide: "Votre nom", telephone: "Téléphone", telephoneAide: "Votre numéro", pays: "Pays",
+      ville: "Ville", villeAide: "Écrivez votre ville", adresse: "Adresse", adresseAide: "Quartier, rue, repère",
+      remarque: "Remarque", facultatif: "(facultatif)", option: "Option", quantite: "Quantité",
+      diminuer: "Diminuer la quantité", augmenter: "Augmenter la quantité",
+      bouton: "Commander sur WhatsApp", boutonSimple: "Commander maintenant", rupture: "Rupture de stock",
+      note: "WhatsApp s'ouvre avec votre commande déjà écrite. Il ne reste qu'à l'envoyer.",
+      livraisonGratuite: "Livraison gratuite", paiement: "Paiement à la livraison", question: "Poser une question sur WhatsApp",
+      eNom: "Indiquez votre nom complet.", eTelephone: "Indiquez votre numéro de téléphone.",
+      eNumero: "Ce numéro semble incorrect. Il doit contenir entre 8 et 15 chiffres.",
+      eVille: "Indiquez votre ville.", eAdresse: "Indiquez votre adresse de livraison.", eOption: "Choisissez une option.",
+      eChamps: "Corrigez les champs signalés en rouge pour continuer.",
+      eConfig: "Commande impossible : le prix ou le numéro WhatsApp de la boutique n'est pas encore configuré.",
+      eEnvoi: "La commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.",
+      recue: "Commande enregistrée. Référence :", aEnvoyer: "Envoyez aussi le message WhatsApp pour la confirmer.", rappelle: "Le commerçant va vous contacter.",
+      noteSur: "Note sur 5 :", nbAvis: "avis", introuvable: "Cette boutique est introuvable.", aucun: "Aucun produit en vente pour le moment.",
+      chargement: "Chargement…", echec: "La page n'a pas pu se charger. Vérifiez votre connexion.", reessayer: "Réessayer",
+    },
+    ar: {
+      menu: "فتح القائمة", fermerMenu: "إغلاق القائمة", panier: "عرض طلبي", langue: "اللغة",
+      produit: "المنتج", commander: "اطلب الآن", avis: "آراء الزبائن", choisir: "اختر المنتج",
+      photos: "صور المنتج", precedente: "الصورة السابقة", suivante: "الصورة التالية", voirPhoto: "عرض الصورة", photo: "صورة", sansPhoto: "الصورة قريبًا",
+      plus: "اقرأ المزيد", moins: "عرض أقل",
+      sousTotal: "المجموع الفرعي", livraison: "التوصيل", gratuite: "مجاني", total: "المجموع",
+      nom: "الاسم الكامل", nomAide: "اسمك", telephone: "الهاتف", telephoneAide: "رقم هاتفك", pays: "البلد",
+      ville: "المدينة", villeAide: "اكتب مدينتك", adresse: "العنوان", adresseAide: "الحي، الشارع، معلم قريب",
+      remarque: "ملاحظة", facultatif: "(اختياري)", option: "الخيار", quantite: "الكمية",
+      diminuer: "إنقاص الكمية", augmenter: "زيادة الكمية",
+      bouton: "اطلب عبر واتساب", boutonSimple: "اطلب الآن", rupture: "نفد من المخزون",
+      note: "سيفتح واتساب وطلبك مكتوب مسبقًا. ما عليك سوى إرساله.",
+      livraisonGratuite: "توصيل مجاني", paiement: "الدفع عند الاستلام", question: "اطرح سؤالًا عبر واتساب",
+      eNom: "أدخل اسمك الكامل.", eTelephone: "أدخل رقم هاتفك.",
+      eNumero: "يبدو أن الرقم غير صحيح. يجب أن يتكون من 8 إلى 15 رقمًا.",
+      eVille: "أدخل مدينتك.", eAdresse: "أدخل عنوان التوصيل.", eOption: "اختر أحد الخيارات.",
+      eChamps: "صحّح الحقول المحددة بالأحمر للمتابعة.",
+      eConfig: "لا يمكن الطلب: لم يتم ضبط السعر أو رقم واتساب المتجر بعد.",
+      eEnvoi: "تعذّر إرسال الطلب. تحقق من اتصالك وحاول مجددًا.",
+      recue: "تم تسجيل الطلب. المرجع:", aEnvoyer: "أرسل أيضًا رسالة واتساب لتأكيده.", rappelle: "سيتصل بك التاجر.",
+      noteSur: "التقييم من 5:", nbAvis: "تقييم", introuvable: "هذا المتجر غير موجود.", aucun: "لا توجد منتجات معروضة للبيع حاليًا.",
+      chargement: "جارٍ التحميل…", echec: "تعذّر تحميل الصفحة. تحقق من اتصالك.", reessayer: "إعادة المحاولة",
+    },
+    en: {
+      menu: "Open menu", fermerMenu: "Close menu", panier: "View my order", langue: "Language",
+      produit: "The product", commander: "Order", avis: "Customer reviews", choisir: "Choose your product",
+      photos: "Product photos", precedente: "Previous photo", suivante: "Next photo", voirPhoto: "View photo", photo: "Photo", sansPhoto: "Photo coming soon",
+      plus: "Read more", moins: "Show less",
+      sousTotal: "Subtotal", livraison: "Delivery", gratuite: "Free", total: "Total",
+      nom: "Full name", nomAide: "Your name", telephone: "Phone", telephoneAide: "Your number", pays: "Country",
+      ville: "City", villeAide: "Enter your city", adresse: "Address", adresseAide: "Area, street, landmark",
+      remarque: "Note", facultatif: "(optional)", option: "Option", quantite: "Quantity",
+      diminuer: "Decrease quantity", augmenter: "Increase quantity",
+      bouton: "Order on WhatsApp", boutonSimple: "Order now", rupture: "Out of stock",
+      note: "WhatsApp opens with your order already written. All you have to do is send it.",
+      livraisonGratuite: "Free delivery", paiement: "Cash on delivery", question: "Ask a question on WhatsApp",
+      eNom: "Enter your full name.", eTelephone: "Enter your phone number.",
+      eNumero: "This number looks wrong. It must have 8 to 15 digits.",
+      eVille: "Enter your city.", eAdresse: "Enter your delivery address.", eOption: "Choose an option.",
+      eChamps: "Fix the fields marked in red to continue.",
+      eConfig: "Ordering is not available: the shop's price or WhatsApp number is not set up yet.",
+      eEnvoi: "The order could not be sent. Check your connection and try again.",
+      recue: "Order recorded. Reference:", aEnvoyer: "Send the WhatsApp message too, to confirm it.", rappelle: "The shop will contact you.",
+      noteSur: "Rating out of 5:", nbAvis: "reviews", introuvable: "This shop could not be found.", aucun: "No products for sale at the moment.",
+      chargement: "Loading…", echec: "The page could not load. Check your connection.", reessayer: "Try again",
+    },
+  };
+  const PAYS = {
+    "Mauritanie": { ar: "موريتانيا", en: "Mauritania" }, "Sénégal": { ar: "السنغال", en: "Senegal" },
+    "Mali": { ar: "مالي", en: "Mali" }, "Maroc": { ar: "المغرب", en: "Morocco" }, "Côte d'Ivoire": { ar: "ساحل العاج", en: "Ivory Coast" },
+  };
+  const NOMS_LANGUES = { fr: "FR", ar: "ع", en: "EN" };
+  const FR = TEXTES.fr;
+
+  const C = CONFIGURATION;
+  const langues = C.langues.filter(l => TEXTES[l]);
+  const lire = cle => { try { return localStorage.getItem(cle); } catch { return null; } };
+  const parametres = new URLSearchParams(location.search);
+  let langue = [parametres.get("lang"), lire("commande_langue"), (navigator.language || "").slice(0, 2), langues[0], "fr"].find(l => langues.includes(l)) || "fr";
+  const t = cle => TEXTES[langue][cle];
+  const parLangue = liste => (Array.isArray(liste) ? liste : liste[langue] || liste.fr) || [];
+
   // Animations : coupées si vous le choisissez, ou si le téléphone du client demande moins d'animations
   const bouge = C.animations && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.classList.add(bouge && "IntersectionObserver" in window ? "anime" : "sans-animation");
   const animer = (e, images, options) => { if (bouge && e.animate) return e.animate(images, options); };
-
-  // Valeurs nettoyées
-  const nombre = v => Number(String(v).replace(/\s/g, "").replace(",", "."));
-  const prix = nombre(C.prix);
-  const prixValide = prix > 0 && Number.isFinite(prix);
-  const numero = String(C.whatsapp).replace(/\D/g, "").replace(/^00/, "");
-  const numeroValide = /^\d{8,15}$/.test(numero);
-  const montant = n => {
-    if (!prixValide) return `[PRIX] ${C.devise}`;
-    const d = Number.isInteger(prix) ? 0 : 2;
-    return n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "\u00a0" + C.devise;
-  };
-  const lienWhatsApp = texte => `https://wa.me/${numero}?text=${encodeURIComponent(texte)}`;
 
   // Couleurs, avec un texte blanc ou noir selon la plus lisible
   const texteSur = hex => {
@@ -521,41 +687,112 @@ const CONFIGURATION = {
     document.documentElement.style.setProperty(`--sur-${nom}`, texteSur(couleur));
   }
 
-  // Textes
-  document.querySelectorAll("[data-texte]").forEach(e => { e.textContent = C[e.dataset.texte]; });
-  document.title = `${C.produit} | ${C.boutique}`;
-  $("prix").textContent = $("prix-article").textContent = montant(prix);
-  if (prixValide && nombre(C.ancienPrix) > prix) $("prix").append(element("s", montant(nombre(C.ancienPrix))));
-  if (C.logo) {
-    const logo = new Image();
-    logo.alt = C.boutique;
-    logo.onload = () => $("logo").replaceChildren(logo);
-    logo.src = C.logo;
-  }
+  const nombre = v => Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
+  // Les claviers arabes peuvent écrire ٠١٢٣ : on les convertit en 0123
+  const chiffres = v => v.replace(/[٠-٩۰-۹]/g, c => String(c.charCodeAt(0) & 15));
 
-  // Pays et menu
-  $("pays").append(...C.pays.map(p => new Option(p, p)));
-  $("champ-pays").hidden = !C.pays.length;
-  const menu = $("menu-lateral");
-  $("ouvrir-menu").onclick = () => menu.showModal();
-  menu.onclick = e => { if (e.target === menu || e.target.closest("a, button")) menu.close(); };
-  const titre = document.querySelector("h1");
-  titre.replaceChildren(...C.produit.split(/\s+/).flatMap((mot, i) => {
-    const e = element("span", mot);
-    e.style.setProperty("--i", i);
-    return [e, " "];
-  }));
+  // ---------- D'où viennent les produits ----------
+  // Page ouverte à l'adresse /commande/nom-de-la-boutique : boutique et produits viennent du tableau de bord Karat.
+  // Sinon : ils viennent du bloc CONFIGURATION.
+  const adresse = location.pathname.match(/\/commande\/([^/]+)\/?$/);
+  const api = adresse && !/\.html$/.test(adresse[1]) ? `/api/public/store/${adresse[1]}` : null;
 
-  // Galerie de photos
-  {
+  const depuisConfiguration = () => ({
+    nom: C.boutique, logo: C.logo, devise: C.devise, pays: C.pays, avis: C.avis,
+    whatsapp: String(C.whatsapp).replace(/\D/g, "").replace(/^00/, ""),
+    produits: C.produits.map((p, i) => ({
+      id: String(i + 1), prix: nombre(p.prix), ancienPrix: nombre(p.ancienPrix), photos: (p.photos || []).filter(Boolean),
+      variantes: p.options || [], enStock: true, note: 0, nbAvis: 0,
+      fr: { nom: p.nom, accroche: "", description: p.description }, ar: p.ar || {}, en: p.en || {},
+    })),
+  });
+
+  const depuisKarat = d => {
+    // Numéro enregistré sans indicatif : on ajoute celui du pays de la boutique
+    let whatsapp = String(d.contact.whatsapp || "").replace(/\D/g, "").replace(/^00/, "");
+    if (d.currency === "MRU" && whatsapp.length === 8) whatsapp = "222" + whatsapp;
+    if (d.currency === "FCFA" && whatsapp.length === 9) whatsapp = "221" + whatsapp;
+    const traduit = x => ({ nom: x?.name, accroche: x?.subtitle, description: x?.description });
+    return {
+      nom: d.shopName, logo: d.logo, devise: d.currency, whatsapp, avis: [],
+      pays: [d.currency === "FCFA" ? "Sénégal" : "Mauritanie"],
+      produits: d.products.map(p => ({
+        id: String(p.id), prix: p.price, ancienPrix: p.compareAt, photos: p.images, variantes: p.variants,
+        enStock: p.stock > 0, note: p.reviewsCount > 0 ? p.rating : 0, nbAvis: p.reviewsCount,
+        fr: traduit(p), ar: traduit(p.translations?.ar), en: traduit(p.translations?.en),
+      })),
+    };
+  };
+
+  // ---------- Affichage de la boutique ----------
+  const demarrer = B => {
+    let produit = B.produits.find(p => p.id === parametres.get("produit")) || B.produits[0];
+    const texte = (p, champ, l = langue) => (p[l][champ] || p.fr[champ] || "").trim();
+    const prixValide = p => p.prix > 0 && Number.isFinite(p.prix);
+    const numeroValide = /^\d{8,15}$/.test(B.whatsapp);
+    const montant = (n, p = produit) => {
+      if (!prixValide(p)) return `[PRIX] ${B.devise}`;
+      const d = Number.isInteger(p.prix) ? 0 : 2;
+      // Les deux caractères invisibles gardent « 15 000 FCFA » dans le bon ordre en arabe
+      return "\u2066" + n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "\u00a0" + B.devise + "\u2069";
+    };
+    const pourMessage = s => s.replace(/[\u00a0\u202f]/g, " ").replace(/[\u2066\u2069]/g, "");
+    const lienWhatsApp = s => `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(pourMessage(s))}`;
+
+    document.querySelectorAll("[data-boutique]").forEach(e => { e.textContent = B.nom; });
+    if (B.logo) {
+      const logo = new Image();
+      logo.alt = B.nom;
+      logo.onload = () => $("logo").replaceChildren(logo);
+      logo.src = B.logo;
+    }
+    $("champ-pays").hidden = !B.pays.length;
+    const menu = $("menu-lateral");
+    $("ouvrir-menu").onclick = () => menu.showModal();
+    menu.onclick = e => { if (e.target === menu || e.target.closest("a, button")) menu.close(); };
+
+    // Étoiles
+    const noter = (cible, valeur) => {
+      const note = Math.min(5, Math.max(0, Math.round(Number(valeur) || 0)));
+      const etoiles = element("div", null, "etoiles");
+      etoiles.setAttribute("role", "img");
+      etoiles.dataset.note = note;
+      const pleines = element("span");
+      for (let i = 0; i < note; i++) {
+        const e = element("i", "★");
+        e.style.setProperty("--i", i);
+        pleines.append(e);
+      }
+      etoiles.append(pleines, "★".repeat(5 - note));
+      cible.append(etoiles);
+    };
+
+    // Galerie de photos
     const glisse = $("glisse"), vignettes = $("vignettes");
-    const sources = C.photos.filter(Boolean);
     let actuelle = 0, minuterie;
-    const vide = texte => {
+    const vide = s => {
       const e = element("div", null, "vide");
       e.innerHTML = '<svg aria-hidden="true"><use href="#image"/></svg>';
-      e.append(texte);
+      e.append(s);
       return e;
+    };
+    const arreter = () => clearInterval(minuterie);
+    const marquer = i => {
+      const n = glisse.children.length;
+      actuelle = Math.max(0, Math.min(n - 1, i));
+      [...glisse.children].forEach((v, j) => v.classList.toggle("active", j === actuelle));
+      [...vignettes.children].forEach((v, j) => {
+        v.setAttribute("aria-label", `${t("voirPhoto")} ${j + 1}`);
+        v.setAttribute("aria-current", String(j === actuelle));
+      });
+      const v = vignettes.children[actuelle];
+      vignettes.scrollTo({ left: v.offsetLeft - vignettes.clientWidth / 2 + v.offsetWidth / 2, behavior: bouge ? "smooth" : "auto" });
+      $("compteur").textContent = `${actuelle + 1} / ${n}`;
+      for (const id of ["precedente", "suivante", "compteur", "vignettes"]) $(id).hidden = n < 2;
+    };
+    const aller = i => {
+      const n = glisse.children.length;
+      glisse.scrollTo({ left: ((i + n) % n) * glisse.clientWidth, behavior: bouge ? "smooth" : "auto" });
     };
     const ajouter = (contenu, miniature, source) => {
       const vue = element("div", null, "vue");
@@ -568,46 +805,39 @@ const CONFIGURATION = {
       vignettes.append(bouton);
       // Une photo introuvable est retirée de la galerie
       if (source) contenu.onerror = () => {
+        if (!vue.isConnected) return;
         vue.remove(); bouton.remove();
-        if (!glisse.children.length) ajouter(vide("Photo introuvable"), "1");
+        if (!glisse.children.length) ajouter(vide(t("sansPhoto")), "1");
         marquer(0);
       };
     };
-    const marquer = i => {
-      const n = glisse.children.length;
-      actuelle = Math.max(0, Math.min(n - 1, i));
-      [...glisse.children].forEach((v, j) => v.classList.toggle("active", j === actuelle));
-      [...vignettes.children].forEach((v, j) => {
-        v.setAttribute("aria-label", `Voir la photo ${j + 1}`);
-        v.setAttribute("aria-current", String(j === actuelle));
+    const montrerPhotos = () => {
+      arreter();
+      glisse.replaceChildren(); vignettes.replaceChildren();
+      glisse.scrollLeft = 0;
+      const sources = produit.photos, courant = produit;
+      $("mini").querySelector("img, svg").outerHTML = '<svg aria-hidden="true"><use href="#image"/></svg>';
+      sources.forEach((source, i) => {
+        const image = new Image(), mini = new Image();
+        image.alt = `${texte(produit, "nom")}, ${t("photo")} ${i + 1}`;
+        mini.alt = "";
+        if (i) image.loading = "lazy";
+        ajouter(image, mini, source);
+        image.src = mini.src = source;
+        if (!i) {
+          const petite = new Image();
+          petite.alt = "";
+          petite.onload = () => { if (produit === courant) $("mini").querySelector("img, svg").replaceWith(petite); };
+          petite.src = source;
+        }
       });
-      const v = vignettes.children[actuelle];
-      vignettes.scrollTo({ left: v.offsetLeft - vignettes.clientWidth / 2 + v.offsetWidth / 2, behavior: bouge ? "smooth" : "auto" });
-      $("compteur").textContent = `${actuelle + 1} / ${n}`;
-      for (const id of ["precedente", "suivante", "compteur", "vignettes"]) $(id).hidden = n < 2;
+      if (!sources.length && api) ajouter(vide(t("sansPhoto")), "1");
+      if (!sources.length && !api) for (let i = 1; i <= 4; i++) ajouter(vide(`${t("photo")} ${i}`), String(i));
+      marquer(0);
+      if (bouge && C.secondesParPhoto > 0) minuterie = setInterval(() => {
+        if (!document.hidden && scrollY < innerHeight * .7 && glisse.children.length > 1) aller(actuelle + 1);
+      }, C.secondesParPhoto * 1000);
     };
-    const aller = i => {
-      const n = glisse.children.length;
-      glisse.scrollTo({ left: ((i + n) % n) * glisse.clientWidth, behavior: bouge ? "smooth" : "auto" });
-    };
-    const arreter = () => clearInterval(minuterie);
-    if (sources.length) sources.forEach((source, i) => {
-      const image = new Image(), mini = new Image();
-      image.alt = `${C.produit}, photo ${i + 1}`;
-      mini.alt = "";
-      if (i) image.loading = "lazy";
-      ajouter(image, mini, source);
-      image.src = mini.src = source;
-      if (!i) {
-        const petite = new Image();
-        petite.alt = "";
-        petite.onload = () => $("mini").querySelector("svg").replaceWith(petite);
-        petite.src = source;
-      }
-    });
-    else for (let i = 1; i <= 4; i++) ajouter(vide(`Photo ${i}`), String(i));
-    marquer(0);
-
     glisse.addEventListener("scroll", () => {
       const i = Math.round(glisse.scrollLeft / glisse.clientWidth);
       if (i !== actuelle) marquer(i);
@@ -621,240 +851,425 @@ const CONFIGURATION = {
     // Le défilement automatique s'arrête dès que le client touche la galerie
     glisse.addEventListener("pointerdown", arreter);
     glisse.addEventListener("wheel", arreter, { passive: true });
-    if (bouge && C.secondesParPhoto > 0) minuterie = setInterval(() => {
-      if (!document.hidden && scrollY < innerHeight * .7) aller(actuelle + 1);
-    }, C.secondesParPhoto * 1000);
-  }
 
-  // Barre défilante : deux moitiés identiques, chacune plus large que l'écran
-  const dessinerBarre = (piste, messages) => {
-    if (!messages.length) return;
-    const serie = () => messages.map(m => element("span", m));
-    const groupe = element("div", null, "groupe");
-    groupe.append(...serie());
-    piste.replaceChildren(groupe);
-    const copies = Math.ceil(innerWidth / groupe.offsetWidth);
-    for (let i = 1; i < copies; i++) serie().forEach(s => { s.ariaHidden = "true"; groupe.append(s); });
-    const double = groupe.cloneNode(true);
-    double.setAttribute("aria-hidden", "true");
-    piste.append(double);
-    piste.style.animationDuration = groupe.offsetWidth / 45 + "s"; // 45 pixels par seconde
-  };
-  const dessinerBarres = () => { dessinerBarre($("piste"), C.messages); dessinerBarre($("piste-bas"), C.messagesBas); };
-  dessinerBarres();
-  document.fonts?.ready.then(dessinerBarres);
-  let largeur = innerWidth;
-  addEventListener("resize", () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerBarres(); } });
-
-  // Avis
-  $("avis").hidden = !C.avis.length;
-  $("menu-avis").hidden = !C.avis.length;
-  const noter = valeur => {
-    const note = Math.min(5, Math.max(0, Math.round(Number(valeur) || 0)));
-    const etoiles = element("div", null, "etoiles");
-    etoiles.setAttribute("role", "img");
-    etoiles.setAttribute("aria-label", `Note : ${note} sur 5`);
-    const pleines = element("span");
-    for (let i = 0; i < note; i++) {
-      const e = element("i", "★");
-      e.style.setProperty("--i", i);
-      pleines.append(e);
-    }
-    etoiles.append(pleines, "★".repeat(5 - note));
-    return etoiles;
-  };
-  $("cartes").append(...C.avis.map(a => {
-    const carte = element("article", null, "carte");
-    const pied = element("footer");
-    pied.append(element("b", a.prenom), `, ${a.ville}`);
-    carte.append(noter(a.note), element("p", a.commentaire), pied);
-    carte.dataset.a = "";
-    return carte;
-  }));
-  // Étoiles sous la photo : moyenne et nombre calculés à partir de votre liste d'avis
-  const avisExemple = C.avis.some(a => /avis à remplacer/i.test(a.commentaire));
-  if (C.avis.length) {
-    $("resume").dataset.a = "";
-    $("resume").append(noter(C.avis.reduce((t, a) => t + (Number(a.note) || 0), 0) / C.avis.length),
-      avisExemple ? "(Avis à remplacer)" : `(${C.avis.length} avis client${C.avis.length > 1 ? "s" : ""})`);
-  }
-
-  // Quantité et total
-  const MAX = 999;
-  let quantite = 1, montre = prix, image;
-  // Fait défiler les chiffres jusqu'au nouveau total
-  const compter = cible => {
-    const ecrire = n => { $("sous-total").textContent = $("total").textContent = $("total-bouton").textContent = montant(n); };
-    cancelAnimationFrame(image);
-    if (!bouge || !prixValide || cible === montre) { montre = cible; return ecrire(cible); }
-    const depart = montre, debut = performance.now();
-    $("annonce").textContent = `Total : ${montant(cible)}`;
-    animer($("total"), [{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 450 });
-    const pas = t => {
-      const x = Math.min(1, Math.max(0, (t - debut) / 450));
-      montre = x === 1 ? cible : depart + (cible - depart) * (1 - (1 - x) ** 3);
-      ecrire(x < 1 && Number.isInteger(prix) ? Math.round(montre) : montre);
-      if (x < 1) image = requestAnimationFrame(pas);
+    // Description : les lignes qui commencent par un tiret deviennent une liste
+    const ajusterDescription = () => {
+      const d = $("description");
+      if (!d.classList.contains("ouverte")) $("lire").hidden = d.scrollHeight <= d.clientHeight + 4;
     };
-    image = requestAnimationFrame(pas);
-  };
-  const afficher = () => {
-    $("moins").disabled = quantite <= 1;
-    $("plus").disabled = quantite >= MAX;
-    document.querySelectorAll("[data-quantite]").forEach(e => { e.textContent = quantite; });
-    compter(prix * quantite);
-  };
-  const changer = n => {
-    quantite = Math.min(MAX, Math.max(1, n || 1));
-    $("quantite").value = quantite;
-    afficher();
-  };
-  const pousser = sens => {
-    changer(quantite + sens);
-    animer($("quantite"), [{ transform: `translateY(${sens * 18}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-      { duration: 280, easing: "cubic-bezier(.3,1.8,.5,1)" });
-  };
-  $("moins").onclick = () => pousser(-1);
-  $("plus").onclick = () => pousser(1);
-  $("quantite").oninput = e => {
-    e.target.value = e.target.value.replace(/\D/g, "");
-    quantite = Math.max(1, Number(e.target.value) || 1);
-    afficher();
-  };
-  $("quantite").onblur = () => changer(quantite);
-  changer(1);
+    const montrerDescription = () => {
+      const d = $("description");
+      d.replaceChildren();
+      for (const ligne of texte(produit, "description").split(/\n+/).map(l => l.trim()).filter(Boolean)) {
+        const point = ligne.match(/^[-•*–]\s*(.+)/);
+        const bloc = element(point ? "li" : "p", point ? point[1] : ligne);
+        bloc.dir = "auto";
+        if (!point) { d.append(bloc); continue; }
+        if (d.lastElementChild?.tagName !== "UL") d.append(element("ul"));
+        d.lastElementChild.append(bloc);
+      }
+      d.classList.remove("ouverte");
+      $("lire").textContent = t("plus");
+      $("lire").setAttribute("aria-expanded", "false");
+      $("lire").hidden = true;
+      ajusterDescription();
+    };
+    $("lire").onclick = () => {
+      const ouverte = $("description").classList.toggle("ouverte");
+      $("lire").textContent = t(ouverte ? "moins" : "plus");
+      $("lire").setAttribute("aria-expanded", String(ouverte));
+    };
 
-  // Vérification des champs
-  const regles = {
-    nom: v => v.length < 2 && "Indiquez votre nom complet.",
-    telephone: v => !v ? "Indiquez votre numéro de téléphone."
-      : (!/^[+\d\s().\/-]+$/.test(v) || !/^\d{8,15}$/.test(v.replace(/\D/g, ""))) && "Ce numéro semble incorrect. Il doit contenir entre 8 et 15 chiffres.",
-    ville: v => v.length < 2 && "Indiquez votre ville.",
-    adresse: v => v.length < 3 && "Indiquez votre adresse de livraison.",
-  };
-  const valeur = id => $(id).value.trim();
-  const verifier = id => {
-    const message = regles[id](valeur(id)) || "";
-    $(id).setAttribute("aria-invalid", String(!!message));
-    $(`${id}-erreur`).textContent = message;
-    $(id).parentElement.classList.toggle("bon", !message);
-    return !message;
-  };
-  for (const id in regles) {
-    $(id).addEventListener("blur", () => { if (valeur(id)) verifier(id); });
-    $(id).addEventListener("input", () => {
-      if ($(id).getAttribute("aria-invalid") === "true") verifier(id);
-      else $(id).parentElement.classList.toggle("bon", !regles[id](valeur(id)));
+    // Barres défilantes : deux moitiés identiques, chacune plus large que l'écran
+    const dessinerBarre = (piste, messages) => {
+      piste.parentElement.hidden = !messages.length;
+      if (!messages.length) return;
+      const serie = () => messages.map(m => { const s = element("span"), b = element("bdi", m); s.append(b); return s; });
+      const groupe = element("div", null, "groupe");
+      groupe.append(...serie());
+      piste.replaceChildren(groupe);
+      const copies = Math.ceil(innerWidth / groupe.offsetWidth);
+      for (let i = 1; i < copies; i++) serie().forEach(s => { s.setAttribute("aria-hidden", "true"); groupe.append(s); });
+      const double = groupe.cloneNode(true);
+      double.setAttribute("aria-hidden", "true");
+      piste.append(double);
+      piste.style.animationDuration = groupe.offsetWidth / 45 + "s"; // 45 pixels par seconde
+    };
+    const dessinerBarres = () => { dessinerBarre($("piste"), parLangue(C.messages)); dessinerBarre($("piste-bas"), parLangue(C.messagesBas)); };
+    let largeur = innerWidth;
+    addEventListener("resize", () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerBarres(); ajusterDescription(); } });
+
+    // Avis
+    $("avis").hidden = $("menu-avis").hidden = !B.avis.length;
+    $("cartes").append(...B.avis.map(a => {
+      const carte = element("article", null, "carte");
+      const commentaire = element("p", a.commentaire), pied = element("footer");
+      commentaire.dir = pied.dir = "auto";
+      pied.append(element("b", a.prenom), `, ${a.ville}`);
+      noter(carte, a.note);
+      carte.append(commentaire, pied);
+      carte.dataset.a = "";
+      return carte;
+    }));
+    // Étoiles sous la photo : note du produit (Karat), ou moyenne calculée à partir de la liste d'avis
+    const avisExemple = B.avis.some(a => /avis à remplacer/i.test(a.commentaire));
+    const montrerNote = () => {
+      const r = $("resume");
+      r.replaceChildren();
+      const nb = B.avis.length || produit.nbAvis;
+      const note = B.avis.length ? B.avis.reduce((s, a) => s + (Number(a.note) || 0), 0) / nb : produit.note;
+      if (B.avis.length) r.href = "#avis"; else r.removeAttribute("href");
+      if (!note) return;
+      noter(r, note);
+      r.append(avisExemple ? "(Avis à remplacer)" : `(${nb} ${t("nbAvis")})`);
+    };
+
+    // Quantité et total
+    const MAX = api ? 99 : 999;
+    let quantite = 1, montre = 0, image;
+    // Fait défiler les chiffres jusqu'au nouveau total
+    const compter = (cible, direct) => {
+      const ecrire = n => { $("sous-total").textContent = $("total").textContent = $("total-bouton").textContent = montant(n); };
+      cancelAnimationFrame(image);
+      if (direct || !bouge || !prixValide(produit) || cible === montre) { montre = cible; return ecrire(cible); }
+      const depart = montre, debut = performance.now();
+      $("annonce").textContent = `${t("total")} : ${montant(cible)}`;
+      animer($("total"), [{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 450 });
+      const pas = h => {
+        const x = Math.min(1, Math.max(0, (h - debut) / 450));
+        montre = x === 1 ? cible : depart + (cible - depart) * (1 - (1 - x) ** 3);
+        ecrire(x < 1 && Number.isInteger(produit.prix) ? Math.round(montre) : montre);
+        if (x < 1) image = requestAnimationFrame(pas);
+      };
+      image = requestAnimationFrame(pas);
+    };
+    const afficher = direct => {
+      $("moins").disabled = quantite <= 1;
+      $("plus").disabled = quantite >= MAX;
+      document.querySelectorAll("[data-quantite]").forEach(e => { e.textContent = quantite; });
+      compter(produit.prix * quantite, direct);
+    };
+    const changer = (n, direct) => {
+      quantite = Math.min(MAX, Math.max(1, n || 1));
+      $("quantite").value = quantite;
+      afficher(direct);
+    };
+    const pousser = sens => {
+      changer(quantite + sens);
+      animer($("quantite"), [{ transform: `translateY(${sens * 18}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 280, easing: "cubic-bezier(.3,1.8,.5,1)" });
+    };
+    $("moins").onclick = () => pousser(-1);
+    $("plus").onclick = () => pousser(1);
+    $("quantite").oninput = e => {
+      e.target.value = chiffres(e.target.value).replace(/\D/g, "");
+      quantite = Math.min(MAX, Math.max(1, Number(e.target.value) || 1));
+      afficher();
+    };
+    $("quantite").onblur = () => changer(quantite);
+
+    // Options du produit (couleur, taille…)
+    const optionChoisie = () => document.querySelector("#options input:checked")?.value || "";
+    const montrerOptions = () => {
+      const choisie = optionChoisie();
+      $("champ-options").hidden = !produit.variantes.length;
+      $("options-erreur").textContent = "";
+      $("options").replaceChildren(...produit.variantes.map(v => {
+        const e = element("label"), radio = element("input"), nom = element("span", v);
+        radio.type = "radio"; radio.name = "option"; radio.value = v; radio.checked = v === choisie;
+        radio.onchange = () => { $("options-erreur").textContent = ""; $("erreur-generale").textContent = ""; };
+        nom.dir = "auto";
+        e.append(radio, nom);
+        return e;
+      }));
+    };
+
+    // Choix du produit
+    const montrerChoix = () => {
+      $("choix").hidden = B.produits.length < 2;
+      if ($("choix").hidden) return;
+      $("liste-produits").replaceChildren(...B.produits.map(p => {
+        const b = element("button"), infos = element("span"), nom = element("b", texte(p, "nom"));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(p === produit));
+        if (p.photos[0]) {
+          const photo = new Image();
+          photo.alt = "";
+          photo.onerror = () => photo.remove();
+          photo.src = p.photos[0];
+          b.append(photo);
+        }
+        nom.dir = "auto";
+        infos.append(nom, p.enStock ? montant(p.prix, p) : t("rupture"));
+        b.append(infos);
+        b.onclick = () => {
+          if (p === produit) return;
+          produit = p;
+          for (const x of $("liste-produits").children) x.setAttribute("aria-pressed", String(x === b));
+          b.scrollIntoView({ block: "nearest", inline: "center", behavior: bouge ? "smooth" : "auto" });
+          const url = new URL(location.href);
+          url.searchParams.set("produit", p.id);
+          try { history.replaceState(null, "", url); } catch { /* fichier ouvert sans serveur */ }
+          $("confirmation").hidden = true;
+          montrerPhotos();
+          montrerProduit();
+          changer(1, true);
+          animer($("haut"), [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,1.2,.4,1)" });
+        };
+        return b;
+      }));
+    };
+
+    // Textes du produit dans la langue choisie
+    const montrerProduit = () => {
+      const nom = texte(produit, "nom");
+      document.title = `${nom} | ${B.nom}`;
+      document.querySelector("h1").replaceChildren(...nom.split(/\s+/).flatMap((mot, i) => {
+        const e = element("span", mot);
+        e.style.setProperty("--i", i);
+        return [e, " "];
+      }));
+      $("nom-article").textContent = nom;
+      $("prix").textContent = $("prix-article").textContent = montant(produit.prix);
+      if (prixValide(produit) && produit.ancienPrix > produit.prix) $("prix").append(element("s", montant(produit.ancienPrix)));
+      $("accroche").textContent = texte(produit, "accroche");
+      $("accroche").hidden = !texte(produit, "accroche");
+      montrerDescription();
+      montrerNote();
+      montrerOptions();
+      document.querySelectorAll("[data-note]").forEach(e => e.setAttribute("aria-label", `${t("noteSur")} ${e.dataset.note}`));
+      $("commander").disabled = !produit.enStock;
+      $("texte-bouton").textContent = t(!produit.enStock ? "rupture" : numeroValide || !api ? "bouton" : "boutonSimple");
+      $("note-bouton").hidden = api && !numeroValide;
+      if (numeroValide) $("flottant").href = lienWhatsApp(`${parLangue(C.question)} ${nom}`);
+    };
+
+    // Vérification des champs
+    const regles = {
+      nom: v => v.length < 2 && "eNom",
+      telephone: v => !v ? "eTelephone" : (!/^[+\d\s().\/-]+$/.test(v) || !/^\d{8,15}$/.test(v.replace(/\D/g, ""))) && "eNumero",
+      ville: v => v.length < 2 && "eVille",
+      adresse: v => v.length < 3 && "eAdresse",
+    };
+    const valeur = id => { const v = $(id).value.trim(); return id === "telephone" ? chiffres(v) : v; };
+    const verifier = id => {
+      const erreur = regles[id](valeur(id));
+      $(id).setAttribute("aria-invalid", String(!!erreur));
+      $(`${id}-erreur`).textContent = erreur ? t(erreur) : "";
+      $(id).parentElement.classList.toggle("bon", !erreur);
+      return !erreur;
+    };
+    for (const id in regles) {
+      $(id).addEventListener("blur", () => { if (valeur(id)) verifier(id); });
+      $(id).addEventListener("input", () => {
+        if ($(id).getAttribute("aria-invalid") === "true") verifier(id);
+        else $(id).parentElement.classList.toggle("bon", !regles[id](valeur(id)));
+        $("erreur-generale").textContent = "";
+      });
+    }
+
+    // Changement de langue
+    const traduire = () => {
+      document.documentElement.lang = langue;
+      document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+      document.querySelectorAll("[data-t-aide]").forEach(e => { e.placeholder = t(e.dataset.tAide); });
+      document.querySelectorAll("[data-t-label]").forEach(e => e.setAttribute("aria-label", t(e.dataset.tLabel)));
+      const pays = $("pays").value;
+      $("pays").replaceChildren(...B.pays.map(p => new Option(PAYS[p]?.[langue] || p, p)));
+      if (pays) $("pays").value = pays;
+      for (const id in regles) if ($(id).getAttribute("aria-invalid") === "true") verifier(id);
       $("erreur-generale").textContent = "";
+      $("confirmation").hidden = true;
+      dessinerBarres();
+      montrerChoix();
+      montrerProduit();
+      marquer(actuelle);
+      afficher(true);
+    };
+    $("langue").parentElement.hidden = langues.length < 2;
+    $("langue").onchange = e => {
+      langue = e.target.value;
+      try { localStorage.setItem("commande_langue", langue); } catch { /* navigation privée */ }
+      traduire();
+    };
+
+    // Enregistre la commande dans Karat (une seule fois pour une même commande)
+    let derniere = "";
+    const enregistrer = async commande => {
+      const signature = JSON.stringify(commande);
+      if (signature === derniere) return;
+      derniere = signature;
+      if (!numeroValide) $("commander").disabled = true;
+      try {
+        const r = await fetch(`${api}/order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: signature, keepalive: true });
+        const d = await r.json();
+        if (!r.ok) throw new Error();
+        $("confirmation").textContent = `${t("recue")} \u2066${d.ref}\u2069. ${t(numeroValide ? "aEnvoyer" : "rappelle")}`;
+        $("confirmation").hidden = false;
+        if (!numeroValide) feter();
+      } catch {
+        derniere = "";
+        // Avec WhatsApp ouvert, le message contient déjà toute la commande
+        if (!numeroValide) $("erreur-generale").textContent = t("eEnvoi");
+      }
+      $("commander").disabled = !produit.enStock;
+    };
+
+    // Envoi de la commande
+    $("commande").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!produit.enStock) return;
+      changer(quantite, true);
+      const invalides = Object.keys(regles).filter(id => !verifier(id));
+      const sansOption = produit.variantes.length && !optionChoisie();
+      $("options-erreur").textContent = sansOption ? t("eOption") : "";
+      if (invalides.length || sansOption) {
+        $("erreur-generale").textContent = t("eChamps");
+        [...invalides.map(id => $(id).parentElement), ...(sansOption ? [$("options")] : [])].forEach(x => animer(x,
+          [0, -10, 10, -7, 7, -3, 0].map(d => ({ transform: `translateX(${d}px)` })), { duration: 450 }));
+        (sansOption ? document.querySelector("#options input") : $(invalides[0])).focus();
+        return;
+      }
+      if (!prixValide(produit) || (!numeroValide && !api)) {
+        $("erreur-generale").textContent = t("eConfig");
+        return;
+      }
+      $("erreur-generale").textContent = "";
+      const remarque = valeur("remarque"), option = optionChoisie();
+      if (numeroValide) {
+        // Le message reste en français pour la boutique, quelle que soit la langue du client
+        const lien = element("a");
+        lien.href = lienWhatsApp([
+          `Bonjour ${B.nom}, je souhaite passer commande.`,
+          "",
+          `*Produit :* ${texte(produit, "nom", "fr")}`,
+          ...(option ? [`*Option :* ${option}`] : []),
+          `*Prix unitaire :* ${montant(produit.prix)}`,
+          `*Quantité :* ${quantite}`,
+          "*Livraison :* gratuite",
+          `*Total :* ${montant(produit.prix * quantite)}`,
+          "",
+          `*Nom :* ${valeur("nom")}`,
+          `*Téléphone :* ${valeur("telephone")}`,
+          ...(B.pays.length ? [`*Pays :* ${$("pays").value}`] : []),
+          `*Ville :* ${valeur("ville")}`,
+          `*Adresse :* ${valeur("adresse")}`,
+          ...(remarque ? [`*Remarque :* ${remarque}`] : []),
+          ...(langue !== "fr" ? [`*Langue du client :* ${langue === "ar" ? "arabe" : "anglais"}`] : []),
+        ].join("\n"));
+        lien.target = "_blank";
+        lien.rel = "noopener";
+        document.body.append(lien);
+        lien.click();
+        lien.remove();
+        feter();
+      }
+      if (api) enregistrer({
+        name: valeur("nom"), phone: valeur("telephone"), city: valeur("ville"), address: valeur("adresse"), note: remarque,
+        items: [{ id: Number(produit.id), qty: quantite, variant: option }],
+      });
     });
-  }
 
-  // Envoi de la commande
-  $("commande").addEventListener("submit", e => {
-    e.preventDefault();
-    changer(quantite);
-    const invalides = Object.keys(regles).filter(id => !verifier(id));
-    if (invalides.length) {
-      $("erreur-generale").textContent = "Corrigez les champs signalés en rouge pour continuer.";
-      invalides.forEach(id => animer($(id).parentElement,
-        [0, -10, 10, -7, 7, -3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 450 }));
-      $(invalides[0]).focus();
-      return;
-    }
-    if (!numeroValide || !prixValide) {
-      $("erreur-generale").textContent = "Commande impossible : le prix ou le numéro WhatsApp de la boutique n'est pas encore configuré.";
-      return;
-    }
-    $("erreur-generale").textContent = "";
-    const remarque = valeur("remarque");
-    const message = [
-      `Bonjour ${C.boutique}, je souhaite passer commande.`,
-      "",
-      `*Produit :* ${C.produit}`,
-      `*Prix unitaire :* ${montant(prix)}`,
-      `*Quantité :* ${quantite}`,
-      "*Livraison :* gratuite",
-      `*Total :* ${montant(prix * quantite)}`,
-      "",
-      `*Nom :* ${valeur("nom")}`,
-      `*Téléphone :* ${valeur("telephone")}`,
-      ...(C.pays.length ? [`*Pays :* ${$("pays").value}`] : []),
-      `*Ville :* ${valeur("ville")}`,
-      `*Adresse :* ${valeur("adresse")}`,
-      ...(remarque ? [`*Remarque :* ${remarque}`] : []),
-    ].join("\n").replace(/[\u00a0\u202f]/g, " ");
-    const lien = element("a");
-    lien.href = lienWhatsApp(message);
-    lien.target = "_blank";
-    lien.rel = "noopener";
-    document.body.append(lien);
-    lien.click();
-    lien.remove();
-    feter();
-  });
+    // Confettis au moment de la commande
+    const feter = () => {
+      if (!bouge) return;
+      const { left, width, top } = $("commander").getBoundingClientRect();
+      const couleurs = [C.couleurPrincipale, C.couleurSecondaire, "#25d366", "#ffc53d"];
+      for (let i = 0; i < 60; i++) {
+        const e = element("i", null, "confetti");
+        e.style.cssText = `left:${left + width * Math.random()}px;top:${top}px;background:${couleurs[i % 4]}`;
+        document.body.append(e);
+        const x = (Math.random() - .5) * 320, y = 180 + Math.random() * 320, tour = Math.random() * 1000 - 500;
+        const a = animer(e, [
+          { transform: "none", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" },
+          { transform: `translate(${x}px,${-y}px) rotate(${tour}deg)`, opacity: 1, offset: .4, easing: "cubic-bezier(.5,0,.9,.6)" },
+          { transform: `translate(${x * 1.4}px,${innerHeight * .5}px) rotate(${tour * 2}deg)`, opacity: 0 },
+        ], { duration: 1700 + Math.random() * 1100 });
+        if (a) a.onfinish = () => e.remove(); else e.remove();
+      }
+    };
 
-  // Confettis au moment de la commande
-  const feter = () => {
-    if (!bouge) return;
-    const { left, width, top } = $("commander").getBoundingClientRect();
-    const couleurs = [C.couleurPrincipale, C.couleurSecondaire, "#25d366", "#ffc53d"];
-    for (let i = 0; i < 60; i++) {
-      const e = element("i", null, "confetti");
-      e.style.cssText = `left:${left + width * Math.random()}px;top:${top}px;background:${couleurs[i % 4]}`;
-      document.body.append(e);
-      const x = (Math.random() - .5) * 320, y = 180 + Math.random() * 320, tour = Math.random() * 1000 - 500;
-      const a = animer(e, [
-        { transform: "none", opacity: 1, easing: "cubic-bezier(.1,.7,.4,1)" },
-        { transform: `translate(${x}px,${-y}px) rotate(${tour}deg)`, opacity: 1, offset: .4, easing: "cubic-bezier(.5,0,.9,.6)" },
-        { transform: `translate(${x * 1.4}px,${innerHeight * .5}px) rotate(${tour * 2}deg)`, opacity: 0 },
-      ], { duration: 1700 + Math.random() * 1100 });
-      if (a) a.onfinish = () => e.remove(); else e.remove();
+    montrerPhotos();
+    traduire();
+    changer(1, true);
+    document.fonts?.ready.then(() => { dessinerBarres(); ajusterDescription(); });
+
+    // Apparition des blocs au défilement et barre de progression
+    if (document.documentElement.classList.contains("anime")) {
+      const apparition = new IntersectionObserver(entrees => entrees.forEach(x => {
+        if (!x.isIntersecting) return;
+        x.target.classList.add("vu");
+        apparition.unobserve(x.target);
+      }), { rootMargin: "0px 0px -6% 0px" });
+      document.querySelectorAll("[data-a]").forEach(e => apparition.observe(e));
+      document.querySelectorAll(".carte").forEach((e, i) => e.style.setProperty("--d", (i % 3) * .12 + "s"));
+    }
+    const avancer = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $("progression").style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    };
+    addEventListener("scroll", avancer, { passive: true });
+    avancer();
+
+    // Bouton flottant
+    $("flottant").hidden = api && !numeroValide;
+    if (!numeroValide) $("flottant").onclick = () => $("rappel").scrollIntoView({ block: "center" });
+    if ("IntersectionObserver" in window) {
+      const observateur = new IntersectionObserver(
+        ([x]) => $("flottant").classList.toggle("efface", x.isIntersecting),
+        { rootMargin: "-84% 0px 0px 0px" });
+      observateur.observe($("commander"));
+    }
+
+    // Rappel pour vous (page sans Karat) : disparaît dès que tout est rempli
+    if (api) return;
+    const aRemplir = v => /^\s*(\[.*)?$/.test(v || "");
+    const manque = [
+      aRemplir(C.boutique) && "nom de la boutique",
+      aRemplir(C.devise) && "devise",
+      !numeroValide && "numéro WhatsApp",
+      ...B.produits.flatMap((p, i) => [
+        aRemplir(p.fr.nom) && "nom", aRemplir(p.fr.description) && "description", !prixValide(p) && "prix", !p.photos.length && "photos",
+        langues.includes("ar") && (aRemplir(p.ar.nom) || aRemplir(p.ar.description)) && "arabe",
+        langues.includes("en") && (aRemplir(p.en.nom) || aRemplir(p.en.description)) && "anglais",
+      ].filter(Boolean).map((x, j) => j ? x : `produit ${i + 1} : ${x}`)),
+      avisExemple && "avis clients",
+    ].filter(Boolean);
+    if (manque.length) {
+      $("rappel-texte").textContent = `À compléter avant la mise en ligne : ${manque.join(", ")}.`;
+      $("rappel").hidden = false;
     }
   };
 
-  // Apparition des blocs au défilement et barre de progression
-  if (document.documentElement.classList.contains("anime")) {
-    const apparition = new IntersectionObserver(entrees => entrees.forEach(x => {
-      if (!x.isIntersecting) return;
-      x.target.classList.add("vu");
-      apparition.unobserve(x.target);
-    }), { rootMargin: "0px 0px -6% 0px" });
-    document.querySelectorAll("[data-a]").forEach(e => apparition.observe(e));
-    document.querySelectorAll(".carte").forEach((e, i) => e.style.setProperty("--d", (i % 3) * .12 + "s"));
-  }
-  const avancer = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    $("progression").style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  // ---------- Démarrage ----------
+  $("langue").append(...langues.map(l => new Option(NOMS_LANGUES[l], l, false, l === langue)));
+  $("langue").value = langue;
+  const page = document.body.classList;
+  const informer = (cle, bouton) => {
+    document.documentElement.lang = langue;
+    document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
+    $("etat-texte").textContent = t(cle);
+    $("reessayer").textContent = t("reessayer");
+    $("reessayer").hidden = !bouton;
   };
-  addEventListener("scroll", avancer, { passive: true });
-  avancer();
-
-  // Bouton flottant
-  if (numeroValide) $("flottant").href = lienWhatsApp(`${C.question} ${C.produit}`);
-  else $("flottant").onclick = () => $("rappel").scrollIntoView({ block: "center" });
-  if ("IntersectionObserver" in window) {
-    const observateur = new IntersectionObserver(
-      ([x]) => $("flottant").classList.toggle("efface", x.isIntersecting),
-      { rootMargin: "-84% 0px 0px 0px" });
-    observateur.observe($("commander"));
-  }
-
-  // Rappel pour vous : disparaît dès que tout est rempli
-  const aRemplir = v => /^\s*(\[.*)?$/.test(v);
-  const manque = [
-    aRemplir(C.boutique) && "nom de la boutique",
-    aRemplir(C.produit) && "nom du produit",
-    aRemplir(C.description) && "description",
-    !prixValide && "prix",
-    aRemplir(C.devise) && "devise",
-    !numeroValide && "numéro WhatsApp",
-    !C.photos.filter(Boolean).length && "photos",
-    avisExemple && "avis clients",
-  ].filter(Boolean);
-  if (manque.length) {
-    $("rappel-texte").textContent = `À compléter avant la mise en ligne : ${manque.join(", ")}.`;
-    $("rappel").hidden = false;
-  }
+  const charger = async () => {
+    informer("chargement");
+    let boutique;
+    try {
+      const r = await fetch(api);
+      if (r.status === 404) return informer("introuvable");
+      if (!r.ok) throw new Error();
+      boutique = depuisKarat(await r.json());
+    } catch { return informer("echec", true); }
+    if (!boutique.produits.length) return informer("aucun");
+    page.remove("attente");
+    demarrer(boutique);
+    // Compte la visite dans les statistiques de la boutique
+    fetch(`${api}/visit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+  };
+  $("reessayer").onclick = charger;
+  if (api) { page.add("attente"); charger(); } else demarrer(depuisConfiguration());
 }
 </script>
 </body>

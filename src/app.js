@@ -153,6 +153,13 @@ app.get('/boutique/:slug', (req, res) => {
   sendStorefront(req, res, req.params.slug);
 });
 
+// Page de commande WhatsApp d'une boutique (français, arabe, anglais).
+// La page lit les produits via /api/public/store/:slug.
+app.get('/commande/:slug', (_req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(path.join(PUBLIC_DIR, 'commande.html'));
+});
+
 // Service worker : servi à la racine (portée « / ») et jamais mis en cache
 // longtemps, pour que les mises à jour soient prises en compte rapidement.
 app.get('/sw.js', (_req, res) => {
