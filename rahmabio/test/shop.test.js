@@ -22,7 +22,7 @@ const order = (x = {}) => ({ name: 'Aïcha', phone: '22334455', address: 'Tevrag
 const stock = async (id) => (await db.get('SELECT stock FROM rb_products WHERE id = ?', id)).stock;
 let zone;
 
-test.before(async () => { server = app.listen(0); await new Promise((r) => server.once('listening', r)); base = `http://127.0.0.1:${server.address().port}`; await call('GET', '/'); zone = (await require('../src/store').getSettings()).zones[0].id; });
+test.before(async () => { server = app.listen(0); await new Promise((r) => server.once('listening', r)); base = `http://127.0.0.1:${server.address().port}`; await call('GET', '/'); zone = (await require('../src/store').getSettings()).zones[0].id; await require('../src/store').setSetting('sales_mode', 'site'); });
 test.after(async () => { server.close(); server.closeAllConnections(); if (db.close) await db.close(); });
 
 test('toutes les pages répondent dans les deux langues', async () => {
@@ -98,6 +98,20 @@ test('un produit sans prix se modifie mais ne se commande pas', async () => {
   assert.equal((await call('PUT', A + `/products/${p.id}`, { ...p, price: '', stock: 5, name_fr: 'Chantilly karité, grand pot' })).status, 200);
   assert.match((await call('GET', '/produit/' + p.slug)).text, /grand pot/);
   assert.notEqual((await call('POST', '/api/orders', order({ zone, items: [{ id: p.id, qty: 1 }] }))).status, 201);
+});
+
+test('ventes par WhatsApp : tout se met au panier, rien ne se commande sur le site', async () => {
+  assert.equal((await call('PUT', A + '/settings', { sales_mode: 'whatsapp' })).json.sales_mode, 'whatsapp');
+  const p = (await call('GET', A + '/products')).json.find((y) => y.slug === 'lait-corps-nourrissant');
+  const q = (await call('POST', '/api/cart', { items: [{ id: p.id, qty: 2 }] })).json;
+  assert.equal(q.lines.length, 1); assert.equal(q.lines[0].price, 0); assert.deepEqual(q.missing, []);
+  assert.equal((await call('POST', '/api/orders', order({ zone, items: [{ id: p.id, qty: 1 }] }))).status, 400);
+  for (const l of ['', '/ar']) {
+    const r = await call('GET', l + '/commande'); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), l + '/panier');
+    assert.match((await call('GET', `${l}/produit/${p.slug}`)).text, /wa\.me\/22231405124\?text=/);
+    for (const u of ['/faq', '/livraison-retours', '/boutique', '/panier']) assert.equal((await call('GET', l + u)).status, 200);
+  }
+  assert.equal((await call('PUT', A + '/settings', { sales_mode: 'site' })).json.sales_mode, 'site');
 });
 
 test('le contenu saisi est échappé', async () => {

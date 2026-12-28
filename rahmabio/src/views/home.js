@@ -2,7 +2,6 @@
 
 const { t } = require('../i18n');
 const { symbol } = require('../brand');
-const { CATEGORIES } = require('../data/categories');
 const { esc, href, pic, btn, leafSvg, card } = require('./ui');
 const { layout } = require('./layout');
 const { bottle, INGREDIENTS } = require('./bottle');
@@ -21,7 +20,7 @@ function videoCard(lang, v, i) {
   return `<li class="tt"><div class="tt-frame" data-tiktok="${esc(v.video_id)}" data-title="${esc(title)}"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(title)}</a></div></li>`;
 }
 
-function home(ctx, { featured, videos, reviews }) {
+function home(ctx, { featured, videos, reviews, categories }) {
   const { lang, settings, base } = ctx;
   const T = (k) => t(lang, k);
   const steps = [1, 2, 3].map((n) => `<li class="cap" data-step="${n}"><h3>${T(`bottle_${n}_t`)}</h3><p>${T(`bottle_${n}`)}</p></li>`).join('');
@@ -38,12 +37,12 @@ function home(ctx, { featured, videos, reviews }) {
 
 <section class="wrap block">
   <h2 data-reveal>${T('cats_title')}</h2>
-  <ul class="cats" data-stagger>${CATEGORIES.map((c) => `<li><a href="${href(lang, '/boutique/' + c.slug)}"><span class="cat-photo">${pic('/img/categories/' + c.slug, { sizes: '(min-width: 1000px) 15vw, 45vw', w: 480, h: 600 })}</span><span class="cat-name">${c[lang]}</span></a></li>`).join('')}</ul>
+  <ul class="cats${categories.length < 6 ? ' is-few' : ''}" data-stagger>${categories.map((c) => `<li><a href="${href(lang, '/boutique/' + c.slug)}"><span class="cat-photo">${pic('/img/categories/' + c.slug, { sizes: '(min-width: 1000px) 15vw, 45vw', w: 480, h: 600 })}</span><span class="cat-name">${c[lang]}</span></a></li>`).join('')}</ul>
 </section>
 
 <section class="wrap block">
   <div class="split-head" data-reveal><div><h2>${T('best_title')}</h2><p>${T('best_text')}</p></div><a class="link" href="${href(lang, '/boutique')}">${T('see_all')}</a></div>
-  <ul class="grid" data-stagger>${featured.map((p) => card(lang, p, { wa: settings.whatsapp })).join('')}</ul>
+  <ul class="grid" data-stagger>${featured.map((p) => card(lang, p, { settings })).join('')}</ul>
 </section>
 
 <section class="scene" aria-labelledby="scene-t">

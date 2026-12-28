@@ -4,7 +4,7 @@ const { t, money } = require('../i18n');
 const { symbol } = require('../brand');
 const { name } = require('../store');
 const { CATEGORIES, NEEDS } = require('../data/categories');
-const { ICON, esc, lines, href, pic, btn, card, priceHtml, askPrice, asset } = require('./ui');
+const { ICON, esc, lines, href, pic, btn, card, priceHtml, askPrice, viaWhatsapp, waOrder, asset } = require('./ui');
 const { layout } = require('./layout');
 const { videoCard } = require('./home');
 const TEXT = require('../data/texts');
@@ -16,22 +16,24 @@ const crumbsLd = (ctx, items) => ({ '@context': 'https://schema.org', '@type': '
 const options = (list, selected) => list.map(([v, label]) => `<option value="${esc(v)}"${v === selected ? ' selected' : ''}>${esc(label)}</option>`).join('');
 
 // ---------- Boutique ----------
-function shop(ctx, { cat, products, query }) {
+function shop(ctx, { cat, products, query, categories }) {
   const { lang } = ctx; const T = (k) => t(lang, k);
   const q = { search: String(query.q || '').slice(0, 80), need: String(query.type || ''), max: Number(query.max) || 0, sort: String(query.tri || '') };
   const top = Math.max(100, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 100) * 100);
   const low = Math.min(top, Math.floor(Math.min(top, ...products.filter((p) => p.price).map((p) => p.price)) / 100) * 100);
+  // Filtres sans objet (aucun prix saisi, aucun type de peau renseigné) : masqués.
+  const priced = products.some((p) => p.price); const typed = products.some((p) => p.needs.length);
   const title = cat ? cat[lang] : T('shop_title');
   const path = cat ? '/boutique/' + cat.slug : '/boutique';
   const groups = ['peau', 'cheveux'].map((g) => `<optgroup label="${g === 'peau' ? (lang === 'ar' ? 'البشرة' : 'Peau') : (lang === 'ar' ? 'الشعر' : 'Cheveux')}">${options(NEEDS.filter((n) => n.group === g).map((n) => [n.slug, n[lang]]), q.need)}</optgroup>`).join('');
   const body = `<div class="wrap page-head block" style="margin-top:0">
   <h1 id="shop-title">${esc(title)}</h1><p id="shop-text">${esc(cat ? cat['desc_' + lang] : T('shop_text'))}</p>
-  <nav class="chips" aria-label="${T('category')}">${[{ slug: '', fr: T('all'), ar: T('all'), desc_fr: T('shop_text'), desc_ar: T('shop_text') }, ...CATEGORIES].map((c) => `<a href="${href(lang, c.slug ? '/boutique/' + c.slug : '/boutique')}" data-cat="${c.slug}" data-title="${esc(c.slug ? c[lang] : T('shop_title'))}" data-desc="${esc(c['desc_' + lang])}"${(cat ? cat.slug : '') === c.slug ? ' aria-current="true"' : ''}>${esc(c[lang])}</a>`).join('')}</nav>
+  <nav class="chips" aria-label="${T('category')}">${[{ slug: '', fr: T('all'), ar: T('all'), desc_fr: T('shop_text'), desc_ar: T('shop_text') }, ...categories].map((c) => `<a href="${href(lang, c.slug ? '/boutique/' + c.slug : '/boutique')}" data-cat="${c.slug}" data-title="${esc(c.slug ? c[lang] : T('shop_title'))}" data-desc="${esc(c['desc_' + lang])}"${(cat ? cat.slug : '') === c.slug ? ' aria-current="true"' : ''}>${esc(c[lang])}</a>`).join('')}</nav>
   <form class="filters" id="filters" role="search" action="${href(lang, path)}">
     <div class="field f-search" id="recherche"><label for="f-q">${T('search')}</label><input id="f-q" name="q" type="search" value="${esc(q.search)}" placeholder="${T('search_ph')}" autocomplete="off"></div>
-    <div class="field"><label for="f-type">${T('need')}</label><select id="f-type" name="type"><option value="">${T('need_any')}</option>${groups}</select></div>
-    <div class="field"><label for="f-tri">${T('sort')}</label><select id="f-tri" name="tri">${options([['', T('sort_reco')], ['prix', T('sort_asc')], ['-prix', T('sort_desc')], ['nom', T('sort_name')]], q.sort)}</select></div>
-    <div class="field f-price"><label for="f-max">${T('price_max')} <output for="f-max">${money(lang, q.max || top)}</output></label><input id="f-max" name="max" type="range" min="${low}" max="${top}" step="10" value="${q.max || top}"></div>
+    <div class="field"${typed ? '' : ' hidden'}><label for="f-type">${T('need')}</label><select id="f-type" name="type"><option value="">${T('need_any')}</option>${groups}</select></div>
+    <div class="field"><label for="f-tri">${T('sort')}</label><select id="f-tri" name="tri">${options([['', T('sort_reco')], ...(priced ? [['prix', T('sort_asc')], ['-prix', T('sort_desc')]] : []), ['nom', T('sort_name')]], q.sort)}</select></div>
+    <div class="field f-price"${priced ? '' : ' hidden'}><label for="f-max">${T('price_max')} <output for="f-max">${money(lang, q.max || top)}</output></label><input id="f-max" name="max" type="range" min="${low}" max="${top}" step="10" value="${q.max || top}"></div>
     <noscript><button class="btn btn-small">${T('apply')}</button></noscript>
   </form>
   <p class="shop-status"><span role="status" id="shop-count"></span><button class="text-btn" type="button" id="shop-reset" hidden>${T('reset')}</button></p>
@@ -39,7 +41,7 @@ function shop(ctx, { cat, products, query }) {
     // Sans script, le serveur filtre déjà ; avec script, tout est présent et filtré sur place.
     const text = `${name(p, lang)} ${name(p, lang, 'short')} ${p.ingredients}`.toLowerCase();
     const hide = (cat && p.category !== cat.slug) || (q.need && !p.needs.includes(q.need)) || (q.max && p.price > q.max) || (q.search && !text.includes(q.search.toLowerCase()));
-    const c = card(lang, p, { wa: ctx.settings.whatsapp });
+    const c = card(lang, p, { settings: ctx.settings });
     return hide ? c.replace('<li ', '<li hidden ') : c;
   }).join('')}</ul>
   <p class="empty" id="shop-empty" hidden>${T('empty_shop')}</p>
@@ -51,6 +53,7 @@ function shop(ctx, { cat, products, query }) {
 // ---------- Fiche produit ----------
 function product(ctx, { p, similar }) {
   const { lang, base } = ctx; const T = (k, v) => t(lang, k, v);
+  const viaWa = viaWhatsapp(ctx.settings); const max = viaWa ? 99 : Math.min(99, p.stock);
   const n = name(p, lang); const short = name(p, lang, 'short');
   const cat = CATEGORIES.find((c) => c.slug === p.category);
   const needs = p.needs.map((x) => NEEDS.find((y) => y.slug === x)).filter(Boolean).map((x) => x[lang]);
@@ -65,11 +68,11 @@ function product(ctx, { p, similar }) {
     <div class="p-info">
       <h1>${esc(n)}</h1>
       <p class="lead">${esc(short)}</p>
-      <div class="p-price">${priceHtml(lang, p)}<span>${T('size')}${lang === 'fr' ? '\u00a0' : ''}: <bdi>${esc(p.size)}</bdi></span></div>
-      ${p.price ? '' : `<div class="buy">${btn(T('ask_price'), { to: askPrice(lang, ctx.settings.whatsapp, n), attrs: 'target="_blank" rel="noopener"' })}</div>`}
-      ${!p.price ? '' : `<p class="p-stock${p.stock > 0 && p.stock <= 5 ? ' is-low' : ''}">${p.stock <= 0 ? T('sold_out') : p.stock <= 5 ? T('low_stock', { n: p.stock }) : T('in_stock')}</p>`}
-      ${p.price && p.stock > 0 ? `<div class="buy"><div class="qty"><button type="button" data-step-qty="-1" aria-label="${T('less')}">${ICON.minus}</button><input id="qty" type="number" inputmode="numeric" value="1" min="1" max="${Math.min(99, p.stock)}" aria-label="${T('qty')}"><button type="button" data-step-qty="1" aria-label="${T('more')}">${ICON.plus}</button></div>${btn(T('add_cart'), { attrs: `type="button" data-add="${p.id}" data-qty="#qty"` })}</div>` : ''}
-      <div class="p-notes">${needs.length ? `<p>${T('suits')}${lang === 'fr' ? '\u00a0' : ''}: ${needs.map(esc).join(lang === 'ar' ? '، ' : ', ')}</p>` : ''}<p>${T('pay_line')}</p></div>
+      <div class="p-price">${priceHtml(lang, p, viaWa)}<span>${T('size')}${lang === 'fr' ? '\u00a0' : ''}: <bdi>${esc(p.size)}</bdi></span></div>
+      ${p.price || viaWa ? '' : `<div class="buy">${btn(T('ask_price'), { to: askPrice(lang, ctx.settings.whatsapp, n), attrs: 'target="_blank" rel="noopener"' })}</div>`}
+      ${!p.price || viaWa ? '' : `<p class="p-stock${p.stock > 0 && p.stock <= 5 ? ' is-low' : ''}">${p.stock <= 0 ? T('sold_out') : p.stock <= 5 ? T('low_stock', { n: p.stock }) : T('in_stock')}</p>`}
+      ${viaWa || (p.price && p.stock > 0) ? `<div class="buy"><div class="qty"><button type="button" data-step-qty="-1" aria-label="${T('less')}">${ICON.minus}</button><input id="qty" type="number" inputmode="numeric" value="1" min="1" max="${max}" aria-label="${T('qty')}"><button type="button" data-step-qty="1" aria-label="${T('more')}">${ICON.plus}</button></div>${btn(T('add_cart'), { attrs: `type="button" data-add="${p.id}" data-qty="#qty"` })}</div>${viaWa ? `<div class="buy">${btn(`${ICON.whatsapp}${T('order_wa')}`, { to: waOrder(lang, ctx.settings.whatsapp, p), cls: 'btn-line btn-wa', attrs: 'target="_blank" rel="noopener" data-wa-qty="#qty"' })}</div>` : ''}` : ''}
+      <div class="p-notes">${needs.length ? `<p>${T('suits')}${lang === 'fr' ? '\u00a0' : ''}: ${needs.map(esc).join(lang === 'ar' ? '، ' : ', ')}</p>` : ''}<p>${T(viaWa ? 'pay_line_wa' : 'pay_line')}</p></div>
       <div class="share"><span>${T('share')}</span><a class="icon-btn" data-share-wa href="https://wa.me/?text=${encodeURIComponent(base + href(lang, path))}" target="_blank" rel="noopener" aria-label="${T('share_wa')}">${ICON.whatsapp}</a><button class="icon-btn" type="button" data-share-tt aria-label="${T('share_tt')}">${ICON.tiktok}</button></div>
       ${p.is_example ? `<p class="ex-note">${T('example_note')}</p>` : ''}
     </div>
@@ -82,7 +85,7 @@ function product(ctx, { p, similar }) {
     <section data-reveal><h2>${T('certification')}</h2><p class="${/^\[/.test(name(p, lang, 'cert')) || !name(p, lang, 'cert') ? 'slot' : ''}">${name(p, lang, 'cert') ? esc(name(p, lang, 'cert')) : T('cert_slot')}</p></section>
     ${video ? `<section class="p-video"><h2>${T('video_label')}</h2><ul>${videoCard(lang, { video_id: video[1], url: p.tiktok_url, title_fr: n, title_ar: n }, 0)}</ul></section>` : ''}
   </div>
-  ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x, { wa: ctx.settings.whatsapp })).join('')}</ul></section>` : ''}
+  ${similar.length ? `<section class="block"><h2 data-reveal>${T('similar')}</h2><ul class="grid" data-stagger>${similar.map((x) => card(lang, x, { settings: ctx.settings })).join('')}</ul></section>` : ''}
 </div>`;
   return layout(ctx, {
     title: n, description: `${short} ${p.size}${p.price ? `, ${money(lang, p.price)}` : ''}.`, path, page: 'product', body, noindex: !!p.is_example,
@@ -180,13 +183,13 @@ function contact(ctx) {
 }
 
 function faq(ctx) {
-  const { lang } = ctx; const X = TEXT[lang].faq;
+  const { lang } = ctx; const X = viaWhatsapp(ctx.settings) ? [...TEXT.wa[lang].faq, ...TEXT[lang].faq.slice(3)] : TEXT[lang].faq;
   const body = `<div class="wrap page-head block" style="margin-top:0"><div class="prose"><h1>${TEXT[lang].faq_title}</h1><div class="faq" style="margin-top:2rem">${X.map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div><p style="margin-top:2.4rem">${TEXT[lang].faq_more} <a class="link" href="${href(lang, '/contact')}">${t(lang, 'contact_title')}</a></p></div></div>`;
   return layout(ctx, { title: TEXT[lang].faq_title, description: X.slice(0, 3).map((x) => x[0]).join(' '), path: '/faq', page: 'faq', body, ld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: X.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] });
 }
 
 function shipping(ctx) {
-  const { lang, settings: s } = ctx; const T = (k) => t(lang, k); const X = TEXT[lang].shipping;
+  const { lang, settings: s } = ctx; const T = (k) => t(lang, k); const X = { ...TEXT[lang].shipping, ...(viaWhatsapp(s) ? TEXT.wa[lang].shipping : {}) };
   const body = `<div class="wrap page-head block" style="margin-top:0"><div class="prose"><h1>${T('shipping')}</h1><p class="lead">${X.lead}</p>
   <section><h2>${X.zones}</h2><table class="zones"><thead><tr><th scope="col">${X.zone}</th><th scope="col">${X.fee}</th><th scope="col">${X.delay}</th></tr></thead><tbody>${s.zones.map((z) => `<tr><td>${esc(z[lang])}</td><td>${Number.isInteger(z.fee) ? (z.fee ? money(lang, z.fee) : T('free')) : `<span class="todo">[${T('todo')}]</span>`}</td><td>${todo(lang, z['delay_' + lang])}</td></tr>`).join('')}</tbody></table>${s.free_shipping_from > 0 ? `<p>${X.free.replace('{n}', money(lang, s.free_shipping_from))}</p>` : ''}</section>
   <section><h2>${X.how}</h2><ol class="steps">${X.steps.map((x) => `<li>${x}</li>`).join('')}</ol></section>

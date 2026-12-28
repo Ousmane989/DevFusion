@@ -43,6 +43,27 @@ exports.fr = deep({
   },
 });
 
+// Variantes utilisées quand toutes les ventes passent par WhatsApp (réglage sales_mode).
+// Les questions remplacent les trois premières de la FAQ.
+exports.wa = {
+  fr: deep({
+    faq: [
+      ['Comment passer commande ?', 'Ajoutez vos soins au panier, puis touchez « Commander par WhatsApp ». Votre liste est déjà écrite, il ne reste qu’à l’envoyer. Aucun compte à créer.'],
+      ['Comment connaître le prix ?', 'S’il n’est pas affiché sur la fiche, nous vous le donnons sur WhatsApp, avant que vous ne confirmiez quoi que ce soit.'],
+      ['Comment puis-je payer ?', 'Nous en convenons ensemble sur WhatsApp : à la livraison ou par paiement mobile.'],
+    ],
+    shipping: { lead: 'Nous convenons ensemble du moment et du lieu, sur WhatsApp.', steps: ['Vous nous envoyez votre commande sur WhatsApp.', 'Nous confirmons avec vous le prix, l’adresse et les frais de livraison.', 'Vous recevez votre colis à l’endroit convenu.'] },
+  }),
+  ar: {
+    faq: [
+      ['كيف أطلب؟', 'أضف منتجاتك إلى السلة ثم اضغط «اطلب عبر واتساب». قائمتك مكتوبة مسبقًا وما عليك إلا إرسالها، دون إنشاء حساب.'],
+      ['كيف أعرف السعر؟', 'إن لم يظهر في صفحة المنتج، نخبرك به عبر واتساب قبل أن تؤكد أي شيء.'],
+      ['كيف يمكنني الدفع؟', 'نتفق على ذلك معًا عبر واتساب: عند الاستلام أو عبر الهاتف.'],
+    ],
+    shipping: { lead: 'نتفق معًا على الوقت والمكان عبر واتساب.', steps: ['ترسل لنا طلبك عبر واتساب.', 'نؤكد معك السعر والعنوان ورسوم التوصيل.', 'تستلم طلبك في المكان المتفق عليه.'] },
+  },
+};
+
 exports.ar = {
   about: [
     ['ما الذي نختاره', 'مستحضرات تجميل عضوية فقط. نباتات نعرفها، وتركيبات يمكن قراءتها، وقوام نستمتع به كل يوم.'],

@@ -56,16 +56,19 @@ const btn = (label, { to, cls = '', attrs = '' } = {}) => {
 const leafSvg = (color, cls = '', attrs = '') => `<svg class="${cls}" ${attrs} viewBox="0 0 60 140" aria-hidden="true" focusable="false"><path fill="${color}" d="M30 138C2 108-2 48 30 2c32 46 28 106 0 136Z"/><path d="M30 134C31 92 31 58 30 26" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/></svg>`;
 
 // Prix à 0 : pas encore fixé. Le produit est visible mais ne peut pas être commandé.
-function priceHtml(lang, p) {
-  if (!p.price) return `<span class="price todo">${t(lang, 'price_todo')}</span>`;
+function priceHtml(lang, p, viaWa) {
+  if (!p.price) return `<span class="price todo">${t(lang, viaWa ? 'price_wa' : 'price_todo')}</span>`;
   const was = p.compare_price > p.price ? `<s>${money(lang, p.compare_price)}</s> ` : '';
   return `<span class="price">${was}<strong>${money(lang, p.price)}</strong></span>`;
 }
 
+// Vente par WhatsApp : tout produit en ligne se commande, même sans prix ni stock saisis.
+const viaWhatsapp = (settings) => settings.sales_mode === 'whatsapp';
+const waOrder = (lang, wa, p, qty = 1) => `https://wa.me/${wa}?text=${encodeURIComponent(`${t(lang, 'wa_order')}\n• ${qty} × ${name(p, lang)} (${p.size})`)}`;
 const askPrice = (lang, wa, n) => `https://wa.me/${wa}?text=${encodeURIComponent(t(lang, 'wa_price', { name: n }))}`;
 
-function card(lang, p, { wa = '', sizes = '(min-width: 1000px) 22vw, 46vw' } = {}) {
-  const n = name(p, lang);
+function card(lang, p, { settings, sizes = '(min-width: 1000px) 22vw, 46vw' } = {}) {
+  const n = name(p, lang); const wa = settings.whatsapp; const viaWa = viaWhatsapp(settings);
   const url = href(lang, '/produit/' + p.slug);
   const needs = p.needs.map((x) => NEEDS.find((y) => y.slug === x)).filter(Boolean).map((x) => x[lang]).join(' ');
   const data = `data-id="${p.id}" data-cat="${esc(p.category)}" data-needs="${esc(p.needs.join(' '))}" data-price="${p.price}" data-sort="${p.sort}" data-name="${esc(n)}" data-text="${esc(`${n} ${name(p, lang, 'short')} ${p.ingredients} ${needs}`.toLowerCase())}"`;
@@ -74,12 +77,12 @@ function card(lang, p, { wa = '', sizes = '(min-width: 1000px) 22vw, 46vw' } = {
       ${p.is_example ? `<span class="tag">${t(lang, 'example')}</span>` : ''}</a>
     <h3><a href="${url}">${esc(n)}</a></h3>
     <p class="card-size"><bdi>${esc(p.size)}</bdi></p>
-    <div class="card-foot">${priceHtml(lang, p)}${!p.price
+    <div class="card-foot">${priceHtml(lang, p, viaWa)}${!p.price && !viaWa
       ? btn(t(lang, 'ask_price'), { to: askPrice(lang, wa, n), cls: 'btn-small', attrs: `target="_blank" rel="noopener" aria-label="${esc(`${t(lang, 'ask_price')} : ${n} (WhatsApp)`)}"` })
-      : p.stock > 0
+      : p.stock > 0 || viaWa
       ? btn(t(lang, 'add'), { cls: 'btn-small', attrs: `type="button" data-add="${p.id}" aria-label="${esc(t(lang, 'add_cart'))} : ${esc(n)}"` })
       : `<span class="sold">${t(lang, 'sold_out')}</span>`}</div>
   </li>`;
 }
 
-module.exports = { ICON, esc, json, lines, href, asset, pic, btn, leafSvg, priceHtml, askPrice, card };
+module.exports = { ICON, esc, json, lines, href, asset, pic, btn, leafSvg, priceHtml, askPrice, viaWhatsapp, waOrder, card };

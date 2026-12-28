@@ -9,6 +9,8 @@
   var btn = function (label, o) { var tag = o.to ? 'a' : 'button'; return '<' + tag + ' class="btn ' + (o.cls || '') + '" ' + (o.to ? 'href="' + esc(o.to) + '" ' : 'type="button" ') + (o.attrs || '') + '><span class="btn-fill" aria-hidden="true"></span><span class="btn-label">' + label + '</span></' + tag + '>'; };
 
   function rows(q) {
+    // Un prix reste à confirmer : pas de total trompeur, tout se précise sur WhatsApp.
+    if (RB.data.viaWa && !q.lines.every(function (l) { return l.price; })) return '';
     return '<dl><dt>' + T.subtotal + '</dt><dd>' + money(q.subtotal) + '</dd>' +
       (q.discount ? '<dt>' + T.discount + ' (' + esc(q.promo) + ')</dt><dd>−' + money(q.discount) + '</dd>' : '') +
       '<dt>' + T.delivery + '</dt><dd>' + (q.shipping === null ? T.fee_tbd : q.shipping ? money(q.shipping) : T.free) + '</dd>' +
@@ -36,10 +38,10 @@
         box.innerHTML = '<ul class="lines">' + q.lines.map(function (l) {
           var url = RB.data.urls.product + l.slug;
           return '<li class="line" data-id="' + l.id + '">' + (l.image ? '<img src="' + esc(l.image) + '-480.webp" width="90" height="112" alt="">' : '<span class="no-photo"></span>') +
-            '<h2><a href="' + url + '">' + esc(l.name) + '</a></h2><span class="line-total">' + money(l.total) + '</span><span class="card-size"><bdi>' + esc(l.size) + '</bdi></span>' +
+            '<h2><a href="' + url + '">' + esc(l.name) + '</a></h2><span class="line-total' + (l.price ? '' : ' is-wa') + '">' + (l.price ? money(l.total) : T.price_wa) + '</span><span class="card-size"><bdi>' + esc(l.size) + '</bdi></span>' +
             '<div class="qty"><button type="button" data-q="-1" aria-label="' + T.less + '">' + icon('minus') + '</button><input type="number" inputmode="numeric" min="1" max="99" value="' + l.qty + '" aria-label="' + esc(l.name) + '"><button type="button" data-q="1" aria-label="' + T.more + '">' + icon('plus') + '</button></div>' +
             '<button class="text-btn" type="button" data-del>' + T.remove + '</button>' + (l.qty > l.stock ? '<p class="err">' + (l.stock > 0 ? 'Max. ' + l.stock : '0') + '</p>' : '') + '</li>';
-        }).join('') + '</ul><aside class="sum">' + rows(q) + (over ? '' : btn(T.checkout, { to: RB.data.urls.checkout })) + btn(T.order_wa, { to: RB.waUrl(RB.waText(q)), cls: 'btn-line', attrs: 'target="_blank" rel="noopener"' }) + '</aside>';
+        }).join('') + '</ul><aside class="sum">' + rows(q) + (RB.data.viaWa ? '<p>' + T.cart_wa + '</p>' : over ? '' : btn(T.checkout, { to: RB.data.urls.checkout })) + btn(T.order_wa, { to: RB.waUrl(RB.waText(q)), cls: RB.data.viaWa ? '' : 'btn-line', attrs: 'target="_blank" rel="noopener"' }) + '</aside>';
         box.removeAttribute('aria-busy');
         if (focus) { var f = $(focus, box); if (f) f.focus(); }
       }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });

@@ -28,11 +28,17 @@
 
   function waText(q) {
     var out = [T.wa_order];
-    q.lines.forEach(function (l) { out.push('• ' + l.qty + ' × ' + l.name + ' (' + l.size + ') : ' + money(l.total)); });
+    q.lines.forEach(function (l) { out.push('• ' + l.qty + ' × ' + l.name + ' (' + l.size + ')' + (l.price ? ' : ' + money(l.total) : '')); });
     if (q.discount) out.push(T.discount + ' (' + q.promo + ') : -' + money(q.discount));
-    out.push((q.shipping === null ? T.total_ex : T.total) + ' : ' + money(q.total));
+    if (q.lines.every(function (l) { return l.price; })) out.push((q.shipping === null ? T.total_ex : T.total) + ' : ' + money(q.total));
     return out.join('\n');
   }
+  // Fiche produit : le lien de commande suit la quantité choisie.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-wa-qty]'); if (!a) return;
+    var i = $(a.dataset.waQty), n = Math.max(1, Math.min(99, parseInt(i && i.value, 10) || 1));
+    var u = new URL(a.href); u.searchParams.set('text', u.searchParams.get('text').replace(/• \d+ ×/, '• ' + n + ' ×')); a.href = u.href;
+  }, true);
   var waUrl = function (text) { return 'https://wa.me/' + RB.wa + '?text=' + encodeURIComponent(text); };
   // Le bouton flottant reprend le contenu du panier dès qu'il y en a un.
   var waSeq = 0;

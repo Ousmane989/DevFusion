@@ -130,6 +130,8 @@ exports.VIDEOS = [1, 2, 3, 4, 5].map((n) => ({ url: '', video_id: '', title_fr: 
 
 // Réglages par défaut. Une valeur vide s'affiche « à compléter » sur le site.
 exports.SETTINGS = {
+  // 'whatsapp' : toutes les ventes se concluent sur WhatsApp ; 'site' : commande et paiement sur le site.
+  sales_mode: 'whatsapp',
   whatsapp: '22231405124', phone: '+222 31 40 51 24', email: 'rahmabio24@gmail.com',
   address_fr: 'Teyarett, Nouakchott', address_ar: 'تيارت، نواكشوط', hours_fr: '', hours_ar: '',
   tiktok_page: 'https://www.tiktok.com/@rahmabiocosmetique1',

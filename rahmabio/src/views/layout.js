@@ -12,7 +12,7 @@ const EARLY = `(function(d,w){var c=d.documentElement.classList;c.add('js');try{
 const EARLY_HASH = `'sha256-${crypto.createHash('sha256').update(EARLY).digest('base64')}'`;
 
 const NAV = [['/boutique', 'shop'], ['/a-propos', 'about'], ['/livraison-retours', 'shipping'], ['/faq', 'faq'], ['/contact', 'contact']];
-const CLIENT_KEYS = ['added', 'copied', 'e_generic', 'e_network', 'wa_hello', 'wa_order', 'wa_placed', 'count_one', 'count_many', 'remove', 'less', 'more', 'fee_tbd', 'free', 'total', 'total_ex', 'subtotal', 'discount', 'delivery', 'sending', 'promo_ok', 'e_gone', 'currency', 'checkout', 'cart_empty', 'shop', 'news_ok', 'c_ok', 'pay_ref_ok', 'order_wa', 'close'];
+const CLIENT_KEYS = ['added', 'copied', 'e_generic', 'e_network', 'wa_hello', 'wa_order', 'wa_placed', 'count_one', 'count_many', 'remove', 'less', 'more', 'fee_tbd', 'free', 'total', 'total_ex', 'subtotal', 'discount', 'delivery', 'sending', 'promo_ok', 'e_gone', 'currency', 'checkout', 'cart_empty', 'shop', 'news_ok', 'c_ok', 'pay_ref_ok', 'order_wa', 'close', 'price_wa', 'cart_wa'];
 
 function layout(ctx, { title, description, path, body, page = '', noindex = false, image = '/img/hero', ld = [], data = {}, fullTitle = false, preload = '' }) {
   const { lang, settings, base } = ctx;
@@ -21,7 +21,7 @@ function layout(ctx, { title, description, path, body, page = '', noindex = fals
   const full = fullTitle ? title : `${title} · Rahmabio`;
   const url = base + href(lang, path);
   const tiktok = `<a class="icon-btn" href="${esc(settings.tiktok_page)}" target="_blank" rel="noopener" aria-label="${T('tiktok_page')} (${T('new_tab')})">${ICON.tiktok}</a>`;
-  const client = { lang, page, t: Object.fromEntries(CLIENT_KEYS.map((k) => [k, T(k)])), wa: settings.whatsapp, leaves: LEAVES.map((l) => l.color), urls: { cart: href(lang, '/panier'), checkout: href(lang, '/commande'), shop: href(lang, '/boutique'), product: href(lang, '/produit/') }, ...data };
+  const client = { lang, page, t: Object.fromEntries(CLIENT_KEYS.map((k) => [k, T(k)])), wa: settings.whatsapp, viaWa: settings.sales_mode === 'whatsapp', leaves: LEAVES.map((l) => l.color), urls: { cart: href(lang, '/panier'), checkout: href(lang, '/commande'), shop: href(lang, '/boutique'), product: href(lang, '/produit/') }, ...data };
   const announcement = lang === 'ar' ? settings.announcement_ar : settings.announcement_fr;
   return `<!doctype html>
 <html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"${page === 'home' ? ' data-intro="1"' : ''}>

@@ -10,6 +10,8 @@ const { home } = require('../views/home');
 const pages = require('../views/pages');
 
 const router = express.Router();
+// Rayons proposés : ceux qui contiennent au moins un produit en ligne.
+const stocked = (products) => CATEGORIES.filter((c) => products.some((p) => p.category === c.slug));
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const base = (req) => config.siteUrl || `${req.protocol}://${req.get('host')}`;
 
@@ -22,12 +24,13 @@ const site = express.Router({ mergeParams: true });
 site.get('/', wrap(async (req, res) => {
   const [c, all, videos, reviews] = await Promise.all([ctx(req), store.listProducts(), store.listVideos(), store.listReviews()]);
   const star = all.filter((p) => p.featured);
-  send(res, home(c, { featured: (star.length ? star : all).slice(0, 4), videos, reviews }));
+  send(res, home(c, { featured: (star.length ? star : all).slice(0, 4), videos, reviews, categories: stocked(all) }));
 }));
 site.get(['/boutique', '/boutique/:cat'], wrap(async (req, res, next) => {
   const cat = req.params.cat ? CATEGORIES.find((x) => x.slug === req.params.cat) : null;
   if (req.params.cat && !cat) return next();
-  send(res, pages.shop(await ctx(req), { cat, products: await store.listProducts(), query: req.query }));
+  const products = await store.listProducts();
+  send(res, pages.shop(await ctx(req), { cat, products, query: req.query, categories: stocked(products) }));
 }));
 site.get('/produit/:slug', wrap(async (req, res, next) => {
   const p = await store.getProduct(req.params.slug);
@@ -38,7 +41,11 @@ site.get('/produit/:slug', wrap(async (req, res, next) => {
   send(res, pages.product(await ctx(req), { p, similar: all.sort((a, b) => score(b) - score(a)).slice(0, 4) }));
 }));
 site.get('/panier', wrap(async (req, res) => send(res, pages.cart(await ctx(req)))));
-site.get('/commande', wrap(async (req, res) => send(res, pages.checkout(await ctx(req)))));
+site.get('/commande', wrap(async (req, res) => {
+  const c = await ctx(req);
+  if (c.settings.sales_mode === 'whatsapp') return res.set('Cache-Control', 'no-store').redirect(302, href(req.lang, '/panier'));
+  send(res, pages.checkout(c));
+}));
 site.get('/commande/merci/:token', wrap(async (req, res, next) => {
   const o = await db.get('SELECT * FROM rb_orders WHERE token = ?', String(req.params.token));
   if (!o) return next();
@@ -54,7 +61,7 @@ router.get('/sitemap.xml', wrap(async (req, res) => {
   const b = base(req);
   // Les produits d'exemple ne sont pas proposés aux moteurs de recherche.
   const products = (await store.listProducts()).filter((p) => !p.is_example);
-  const paths = ['/', '/boutique', ...CATEGORIES.map((c) => '/boutique/' + c.slug), ...products.map((p) => '/produit/' + p.slug), '/a-propos', '/contact', '/faq', '/livraison-retours', '/mentions-legales'];
+  const paths = ['/', '/boutique', ...stocked(products).map((c) => '/boutique/' + c.slug), ...products.map((p) => '/produit/' + p.slug), '/a-propos', '/contact', '/faq', '/livraison-retours', '/mentions-legales'];
   const alt = (p) => ['fr', 'ar'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${b}${href(l, p)}"/>`).join('');
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${paths.flatMap((p) => ['fr', 'ar'].map((l) => `<url><loc>${b}${href(l, p)}</loc>${alt(p)}</url>`)).join('')}</urlset>`);
 }));

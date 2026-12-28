@@ -102,11 +102,12 @@ async function findPromo(code, subtotal, lang, c = db) {
 async function quote({ items, promo, zone, lang }, c = db) {
   const settings = await getSettings(c);
   const wanted = cleanItems(items);
+  const viaWa = settings.sales_mode === 'whatsapp'; // prix et stock facultatifs : ils se confirment sur WhatsApp
   const lines = []; const missing = [];
   for (const it of wanted) {
-    const p = parse(await c.get('SELECT * FROM rb_products WHERE id = ? AND active = 1 AND price > 0', it.id));
-    if (!p) { missing.push(it.id); continue; }
-    lines.push({ id: p.id, slug: p.slug, name: name(p, lang), name_fr: p.name_fr, size: p.size, image: p.images[0] || '', price: p.price, stock: p.stock, qty: it.qty, total: p.price * it.qty });
+    const p = parse(await c.get('SELECT * FROM rb_products WHERE id = ? AND active = 1', it.id));
+    if (!p || (!p.price && !viaWa)) { missing.push(it.id); continue; }
+    lines.push({ id: p.id, slug: p.slug, name: name(p, lang), name_fr: p.name_fr, size: p.size, image: p.images[0] || '', price: p.price, stock: viaWa ? 99 : p.stock, qty: it.qty, total: p.price * it.qty });
   }
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
   let discount = 0; let promoError = ''; let row = null;
@@ -150,6 +151,7 @@ async function placeOrder(body, lang) {
 
   return db.tx(async (c) => {
     const q = await quote({ items: body.items, promo: body.promo, zone: body.zone, lang }, c);
+    if (q.settings.sales_mode === 'whatsapp') throw new UserError(t(lang, 'e_wa'), 'cart');
     if (!q.zone) throw new UserError(t(lang, 'e_zone'), 'zone');
     if (address.length < 3) throw new UserError(t(lang, 'e_address'), 'address');
     const provider = body.payment === 'mobile' ? q.settings.providers.find((x) => x.active && x.name === body.provider) : null;

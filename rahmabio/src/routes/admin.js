@@ -71,13 +71,13 @@ router.get('/overview', wrap(async (_req, res) => {
   const products = await db.all('SELECT id, name_fr, stock, price, ingredients, is_example, cert_fr FROM rb_products WHERE active = 1 ORDER BY stock, id');
   const videos = await db.all('SELECT video_id FROM rb_videos WHERE active = 1');
   const todo = [
-    [products.some((p) => !p.price), `Fixer le prix et le stock de ${products.filter((p) => !p.price).length} produit(s) : ils ne peuvent pas encore être commandés`, 'produits'],
+    [products.some((p) => !p.price), `Fixer le prix de ${products.filter((p) => !p.price).length} produit(s)${s.sales_mode === 'whatsapp' ? ' : le site affiche « Prix sur WhatsApp »' : ' : ils ne peuvent pas encore être commandés'}`, 'produits'],
     [products.some((p) => /\[/.test(p.ingredients)), 'Compléter ou vérifier les listes d’ingrédients marquées entre crochets', 'produits'],
     [products.some((p) => p.is_example), `Remplacer les produits d’exemple (${products.filter((p) => p.is_example).length} en ligne)`, 'produits'],
     [products.some((p) => /^\[/.test(p.cert_fr)), 'Renseigner la certification des produits, justificatif à l’appui', 'produits'],
     [!s.whatsapp, 'Ajouter le numéro WhatsApp', 'reglages'],
     [!s.phone || !s.email || !s.address_fr, 'Compléter le téléphone, l’e-mail et l’adresse', 'reglages'],
-    [s.providers.some((p) => p.active && !p.number), 'Ajouter les numéros de paiement mobile', 'reglages'],
+    [s.sales_mode !== 'whatsapp' && s.providers.some((p) => p.active && !p.number), 'Ajouter les numéros de paiement mobile', 'reglages'],
     [s.zones.some((z) => !Number.isInteger(z.fee)), 'Fixer les frais de livraison', 'reglages'],
     [!s.returns_days, 'Indiquer le délai de retour', 'reglages'],
     [videos.filter((v) => v.video_id).length < 4, 'Coller les liens de 4 à 6 vidéos TikTok', 'tiktok'],
@@ -232,6 +232,7 @@ router.put('/settings', wrap(async (req, res) => {
       if (!out.zones.length) throw new UserError('Gardez au moins une zone de livraison.');
       if (new Set(out.zones.map((z) => z.id)).size !== out.zones.length) throw new UserError('Deux zones portent le même nom.');
     } else if (k === 'providers') out.providers = (Array.isArray(b.providers) ? b.providers : []).slice(0, 12).map((p) => ({ name: str(p.name, 40), number: str(p.number, 40), active: !!p.active })).filter((p) => p.name);
+    else if (k === 'sales_mode') out[k] = b[k] === 'site' ? 'site' : 'whatsapp';
     else if (k === 'free_shipping_from') out[k] = int(b[k]);
     else if (k === 'returns_days') out[k] = b[k] === '' ? '' : String(int(b[k], 365) || '');
     else if (k === 'whatsapp') { const s = str(b[k], 30); out[k] = s ? store.cleanPhone(s) : ''; if (s && !out[k]) throw new UserError('Numéro WhatsApp invalide.'); }
