@@ -1,0 +1,182 @@
+{% comment %}
+  Page produit et commande. Le formulaire `express_checkout` enregistre la commande dans YouCan ;
+  `assets/commande.js` gère la galerie, les options, le total, les erreurs et le message WhatsApp.
+{% endcomment %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign price = variant.price | default: product.price | default: 0
+  assign compare_at_price = variant.compare_at_price | default: product.compare_at_price
+  assign mode = settings.mode_commande | default: 'les_deux'
+  if settings.whatsapp == blank
+    assign mode = 'youcan'
+  endif
+  assign choix = section.settings.produits
+  if choix.size == 0
+    assign choix = collections['all'].products
+  endif
+-%}
+{%- capture nom -%}{% render 'texte-traduit', product: product, blocks: section.blocks, champ: 'nom' %}{%- endcapture -%}
+{%- capture description -%}{% render 'texte-traduit', product: product, blocks: section.blocks, champ: 'description' %}{%- endcapture -%}
+{%- assign mots = nom | strip | split: ' ' -%}
+
+<div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
+
+{% if section.settings.afficher_choix and choix.size > 1 %}
+  <nav class="cadre choix-produit" aria-labelledby="choix-titre">
+    <h2 id="choix-titre">{{ 'commande.choisir' | t }}</h2>
+    <div class="liste-produits">
+      {% for item in choix limit: 12 %}
+        <a href="{{ item.url }}" {% if item.id == product.id %}aria-current="page"{% endif %}>
+          {% if item.thumbnail != blank %}<img src="{{ item.thumbnail | image_url: width: 160 }}" alt="" width="54" height="54" loading="lazy">{% endif %}
+          <span><b dir="auto">{% render 'texte-traduit', product: item, blocks: section.blocks, champ: 'nom' %}</b>{{ item.price | money }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
+{% endif %}
+
+<div class="cadre achat">
+  <div class="produit" id="haut">
+    <div class="galerie" data-a="zoom" role="group" aria-label="{{ 'commande.photos' | t | escape }}">
+      <div class="photo">
+        <div class="glisse" id="glisse" tabindex="0" aria-label="{{ 'commande.photos' | t | escape }}" data-secondes="{{ settings.secondes_photo }}">
+          {% for image in product.images %}
+            {% assign source = image.src | default: image %}
+            <div class="vue" data-source="{{ source }}">{% render 'image', image: image, alt: product.name, sizes: '(min-width: 860px) 540px, 100vw', eager: forloop.first %}</div>
+          {% else %}
+            <div class="vue"><div class="vide"><svg aria-hidden="true"><use href="#i-image"/></svg></div></div>
+          {% endfor %}
+        </div>
+        <div class="compteur" id="compteur" hidden></div>
+      </div>
+      {% if product.images.size > 1 %}
+        <div class="vignettes" id="vignettes">
+          {% for image in product.images %}
+            <button type="button" aria-label="{{ 'commande.voir_photo' | t | escape }} {{ forloop.index }}"><img src="{{ image | image_url: width: 200 }}" alt="" loading="lazy"></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="fiche">
+      <div class="haut-fiche">
+        <div class="resume" data-a>
+          {% if product.averageRating > 0 %}
+            {% render 'etoiles', note: product.averageRating %}
+          {% endif %}
+        </div>
+        {% if product.images.size > 1 %}
+          <div class="fleches"><button class="fleche" id="precedente" type="button" aria-label="{{ 'commande.precedente' | t | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="fleche" id="suivante" type="button" aria-label="{{ 'commande.suivante' | t | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+        {% endif %}
+      </div>
+      <h1 dir="auto">{% for mot in mots %}<span style="--i:{{ forloop.index0 }}">{{ mot }}</span> {% endfor %}</h1>
+      <p class="prix" data-a="gauche"><span data-prix>{{ price | money }}</span> <s data-ancien-prix {% unless compare_at_price > price %}hidden{% endunless %}>{% if compare_at_price > price %}{{ compare_at_price | money }}{% endif %}</s></p>
+      <div data-a>
+        <div class="description" id="description" dir="auto">{{ description }}</div>
+        <button class="lire" id="lire" type="button" aria-controls="description" aria-expanded="false" data-plus="{{ 'commande.lire' | t | escape }}" data-moins="{{ 'commande.reduire' | t | escape }}" hidden>{{ 'commande.lire' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="commande" id="commande" data-a>
+    <script type="application/json" data-variantes>{{ product.variants | json }}</script>
+    <script type="application/json" data-reglages>{
+      "produit": {{ product.name | json }},
+      "boutique": {{ store.name | json }},
+      "langue": {{ request.locale.iso_code | json }},
+      "whatsapp": {{ settings.whatsapp | json }},
+      "mode": {{ mode | json }},
+      "livraisonGratuite": {% if settings.livraison_gratuite %}true{% else %}false{% endif %},
+      "prix": {{ price | json }},
+      "prixAffiche": {{ price | money | json }},
+      "bouton": {% if mode == 'youcan' %}{{ 'commande.bouton' | t | json }}{% else %}{{ 'commande.bouton_whatsapp' | t | json }}{% endif %},
+      "epuise": {{ 'product.sold_out' | t | json }},
+      "indisponible": {{ 'product.unavailable' | t | json }},
+      "erreur": {{ 'general.error' | t | json }},
+      "requis": {{ 'commande.e_requis' | t | json }},
+      "telephone": {{ 'commande.e_telephone' | t | json }},
+      "email": {{ 'commande.e_email' | t | json }},
+      "champs": {{ 'commande.e_champs' | t | json }},
+      "total": {{ 'commande.total' | t | json }}
+    }</script>
+
+    {% form 'express_checkout', product %}
+      <div class="article">
+        <div class="mini">
+          {% if product.thumbnail != blank %}<img src="{{ product.thumbnail | image_url: width: 260 }}" alt="">{% else %}<svg aria-hidden="true"><use href="#i-image"/></svg>{% endif %}
+          <span class="pastille" data-quantite>1</span>
+        </div>
+        <div><h2 dir="auto">{{ nom }}</h2><p data-prix>{{ price | money }}</p></div>
+      </div>
+      {% if form.errors %}
+        <div class="erreur" role="alert">{{ form.errors | default_errors }}</div>
+      {% endif %}
+      <div class="invisible" id="annonce" aria-live="polite"></div>
+      <div class="recap" data-a="zoom">
+        <div class="ligne"><span>{{ 'commande.sous_total' | t }}</span><b data-total>{{ price | money }}</b></div>
+        {% if settings.livraison_gratuite %}<div class="ligne"><span>{{ 'commande.livraison' | t }}</span><b>{{ 'commande.gratuite' | t }}</b></div>{% endif %}
+        <div class="ligne total"><span>{{ 'commande.total' | t }}</span><b data-total id="total">{{ price | money }}</b></div>
+      </div>
+
+      {% render 'bundles', product: product %}
+      {% render 'champs-commande', form: form %}
+
+      <fieldset class="achat-seul" data-achat-seul>
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        {% render 'options-produit', product: product %}
+        <div class="ligne-quantite">
+          <div class="quantite">
+            <button type="button" id="moins" aria-label="{{ 'commande.diminuer' | t | escape }}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input id="quantite" name="quantity" aria-label="{{ 'product.quantity' | t | escape }}" inputmode="numeric" autocomplete="off" maxlength="3" value="1">
+            <button type="button" id="plus" aria-label="{{ 'commande.augmenter' | t | escape }}"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="erreur" id="erreur-generale" role="alert"></div>
+      <button class="commander" id="commander" type="submit" {% unless variant.available %}disabled{% endunless %}>
+        {% if mode != 'youcan' %}<svg aria-hidden="true"><use href="#i-whatsapp"/></svg>{% endif %}
+        <span><span id="texte-bouton">{% if variant.available == false %}{{ 'product.sold_out' | t }}{% elsif mode == 'youcan' %}{{ 'commande.bouton' | t }}{% else %}{{ 'commande.bouton_whatsapp' | t }}{% endif %}</span> <b data-total>{{ price | money }}</b></span>
+      </button>
+      {% if mode != 'youcan' %}<p class="note">{{ 'commande.note' | t }}</p>{% endif %}
+    {% endform %}
+
+    {% if settings.livraison_gratuite or settings.paiement_livraison %}
+      <div class="atouts" data-a="zoom">
+        {% if settings.livraison_gratuite %}<div><span><svg aria-hidden="true"><use href="#i-camion"/></svg></span><b>{{ 'commande.livraison_gratuite' | t }}</b></div>{% endif %}
+        {% if settings.paiement_livraison %}<div><span><svg aria-hidden="true"><use href="#i-billet"/></svg></span><b>{{ 'commande.paiement' | t }}</b></div>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Produit et commande",
+  "templates": ["product"],
+  "limit": 1,
+  "settings": [
+    { "type": "checkbox", "id": "afficher_choix", "label": "Afficher le choix du produit en haut", "default": true },
+    { "type": "product_list", "id": "produits", "label": "Produits proposés", "limit": 12, "info": "Vide : les 12 premiers produits de la boutique." },
+    { "type": "paragraph", "content": "Pour traduire un produit, ajoutez un bloc « Traduction d'un produit »." }
+  ],
+  "blocks": [
+    {
+      "type": "traduction",
+      "name": "Traduction d'un produit",
+      "settings": [
+        { "type": "product", "id": "produit", "label": "Produit à traduire" },
+        { "type": "header", "content": "Arabe" },
+        { "type": "text", "id": "nom_ar", "label": "Nom en arabe" },
+        { "type": "richtext", "id": "description_ar", "label": "Description en arabe" },
+        { "type": "header", "content": "Anglais" },
+        { "type": "text", "id": "nom_en", "label": "Nom en anglais" },
+        { "type": "richtext", "id": "description_en", "label": "Description en anglais" },
+        { "type": "header", "content": "Français" },
+        { "type": "text", "id": "nom_fr", "label": "Nom en français" },
+        { "type": "richtext", "id": "description_fr", "label": "Description en français" }
+      ]
+    }
+  ]
+}
+{% endschema %}

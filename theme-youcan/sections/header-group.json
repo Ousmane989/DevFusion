@@ -1,0 +1,18 @@
+{
+  "type": "header",
+  "name": "En-tête",
+  "sections": {
+    "barre": {
+      "type": "barre-haut",
+      "settings": {}
+    },
+    "header": {
+      "type": "header",
+      "settings": {}
+    }
+  },
+  "order": [
+    "barre",
+    "header"
+  ]
+}

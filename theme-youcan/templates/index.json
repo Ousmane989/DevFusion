@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "produits": {
+      "type": "accueil-produits",
+      "settings": {}
+    },
+    "barre-bas": {
+      "type": "barre-bas",
+      "settings": {}
+    }
+  },
+  "order": [
+    "produits",
+    "barre-bas"
+  ]
+}

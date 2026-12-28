@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "settings": {}
+    },
+    "barre-bas": {
+      "type": "barre-bas",
+      "settings": {}
+    },
+    "avis": {
+      "type": "avis",
+      "settings": {},
+      "blocks": {
+        "avis_1": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "commentaire": "Avis à remplacer",
+            "prenom": "[Prénom]",
+            "ville": "[Ville]"
+          }
+        },
+        "avis_2": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "commentaire": "Avis à remplacer",
+            "prenom": "[Prénom]",
+            "ville": "[Ville]"
+          }
+        },
+        "avis_3": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "commentaire": "Avis à remplacer",
+            "prenom": "[Prénom]",
+            "ville": "[Ville]"
+          }
+        }
+      },
+      "order": [
+        "avis_1",
+        "avis_2",
+        "avis_3"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "barre-bas",
+    "avis"
+  ]
+}

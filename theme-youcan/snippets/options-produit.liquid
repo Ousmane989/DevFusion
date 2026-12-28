@@ -1,0 +1,44 @@
+{% comment %}
+  Options du produit (couleur, taille...). `assets/commande.js` retrouve la variante choisie.
+  form="aucun" : ces boutons servent au choix, ils ne sont pas envoyés avec la commande.
+
+  Accepts:
+  - product: {Object} Le produit
+{% endcomment %}
+
+{%- assign selected_variant = product.selected_or_first_available_variant -%}
+
+{% unless product.has_only_default_variant %}
+  {% for option in product.options %}
+    {%- liquid
+      assign rang = forloop.index
+      assign selected = ''
+      for variation in selected_variant.variations
+        if variation[0] == option.name
+          assign selected = variation[1]
+        endif
+      endfor
+    -%}
+
+    {% if option.type == 'upload_image_zone' %}
+      <input type="hidden" value="upload-zone" data-option="{{ option.name | escape }}">
+    {% else %}
+      <fieldset class="champ" data-a>
+        <legend>{{ option.name }}</legend>
+        <div class="options">
+          {% for value in option.values %}
+            {% assign option_value = value.value | default: value %}
+            <label>
+              <input type="radio" name="option-{{ rang }}" form="aucun" value="{{ option_value | escape }}" data-option="{{ option.name | escape }}" {% if option_value == selected %}checked{% endif %}>
+              <span class="choix-option" dir="auto">
+                {%- if option.type == 'image_based_buttons' and value.preview %}<img src="{{ value.preview }}" alt="" loading="lazy">{% endif -%}
+                {%- if option.type == 'color_base_buttons' and value.preview %}<i class="pastille-couleur" style="background:{{ value.preview }}"></i>{% endif -%}
+                {{ option_value }}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endif %}
+  {% endfor %}
+{% endunless %}

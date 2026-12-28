@@ -1,0 +1,18 @@
+{% comment %} Couleurs choisies dans Paramètres du thème. La police (Poppins) est dans assets/commande.css. {% endcomment %}
+
+{% style %}
+  :root {
+    --font-body-family: Poppins, system-ui, sans-serif, 'yc-sans';
+    --font-body-weight: 400;
+    --font-body-style: normal;
+    --font-heading-family: Poppins, system-ui, sans-serif, 'yc-sans';
+    --font-heading-weight: 800;
+    --font-heading-style: normal;
+    --principale: {{ settings.couleur_principale | default: '#98132E' }};
+    --secondaire: {{ settings.couleur_secondaire | default: '#17141A' }};
+    --bouton: {{ settings.couleur_bouton | default: '#25D366' }};
+    --color-background: #ffffff;
+    --color-foreground: #17141a;
+    --color-border: #d9d5dc;
+  }
+{% endstyle %}

@@ -1,0 +1,35 @@
+{%- liquid
+  assign liste = section.settings.produits
+  if liste.size == 0
+    assign liste = collections['all'].products
+  endif
+  assign titre = 'commande.nos_produits' | t
+-%}
+<div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="cadre accueil">
+  <h1>{{ section.settings.titre | default: titre }}</h1>
+  {% if section.settings.texte != blank %}<p class="intro">{{ section.settings.texte }}</p>{% endif %}
+  {% if liste.size > 0 %}
+    <ul class="grid" role="list">
+      {% for product in liste limit: 24 %}
+        <li data-a>{% render 'product-card', product: product, eager: forloop.first %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="intro">{{ 'collections.empty' | t }}</p>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Liste des produits",
+  "templates": ["index", "page"],
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "titre", "label": "Titre", "info": "Vide : « Nos produits », traduit automatiquement." },
+    { "type": "text", "id": "texte", "label": "Texte sous le titre" },
+    { "type": "product_list", "id": "produits", "label": "Produits", "limit": 24, "info": "Vide : tous les produits (24 au maximum)." }
+  ],
+  "presets": [{ "name": "Liste des produits" }]
+}
+{% endschema %}

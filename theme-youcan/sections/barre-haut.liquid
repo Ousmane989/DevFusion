@@ -1,0 +1,23 @@
+{% comment %} Barre défilante. Un message vide affiche le texte par défaut, traduit dans la langue du client. {% endcomment %}
+<div class="barre fixe"><div class="piste" data-piste>
+  <div class="groupe">
+    {% assign defaut = 'commande.message_1' | t %}<span><bdi>{{ section.settings.message_1 | default: defaut }}</bdi></span>
+    {% assign defaut = 'commande.message_2' | t %}<span><bdi>{{ section.settings.message_2 | default: defaut }}</bdi></span>
+    {% assign defaut = 'commande.message_3' | t %}<span><bdi>{{ section.settings.message_3 | default: defaut }}</bdi></span>
+  </div>
+</div></div>
+
+{% schema %}
+{
+  "name": "Barre défilante du haut",
+  "tag": "div",
+  "limit": 1,
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "paragraph", "content": "Champ vide : texte par défaut, traduit en français, arabe et anglais." },
+    { "type": "text", "id": "message_1", "label": "Message 1" },
+    { "type": "text", "id": "message_2", "label": "Message 2" },
+    { "type": "text", "id": "message_3", "label": "Message 3" }
+  ]
+}
+{% endschema %}

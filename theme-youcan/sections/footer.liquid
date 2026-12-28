@@ -1,0 +1,26 @@
+<b>{{ store.name }}</b>
+{% if section.settings.text != blank %}<p>{{ section.settings.text | newline_to_br }}</p>{% endif %}
+{% if section.settings.menu.links.size > 0 %}
+  <nav aria-label="{{ 'footer.menu' | t | escape }}">
+    {% for link in section.settings.menu.links %}
+      <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% for child in link.links %}
+        <a href="{{ child.url }}">{{ child.title | escape }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:names.footer",
+  "tag": "footer",
+  "class": "pied",
+  "limit": 1,
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "t:settings.menu", "default": "footer-about" },
+    { "type": "textarea", "id": "text", "label": "t:settings.text" }
+  ]
+}
+{% endschema %}

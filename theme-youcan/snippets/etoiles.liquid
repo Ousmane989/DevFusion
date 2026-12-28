@@ -1,0 +1,6 @@
+{% comment %}
+  Accepts:
+  - note: {Number} Note de 0 à 5
+{% endcomment %}
+{%- assign pleines = note | round -%}
+<div class="etoiles" role="img" aria-label="{{ 'commande.note_sur' | t | escape }} {{ note }}"><span>{% for i in (1..5) %}{% if i <= pleines %}<i style="--i:{{ i }}">★</i>{% endif %}{% endfor %}</span>{% for i in (1..5) %}{% if i > pleines %}★{% endif %}{% endfor %}</div>

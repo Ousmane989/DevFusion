@@ -1,0 +1,24 @@
+{%- comment -%}
+  Nom ou description du produit dans la langue du client : cherche un bloc « Traduction d'un produit »
+  de la section, sinon garde le texte du produit.
+
+  Accepts:
+  - product: {Object} Le produit
+  - blocks: {Array} Les blocs de la section
+  - champ: {String} 'nom' ou 'description'
+{%- endcomment -%}
+{%- liquid
+  assign langue = request.locale.iso_code | default: store.store_locale.iso_code
+  if champ == 'description'
+    assign texte = product.description
+  else
+    assign texte = product.name
+  endif
+  assign cle = champ | append: '_' | append: langue
+  for block in blocks
+    if block.settings.produit != blank and block.settings.produit.id == product.id
+      assign texte = block.settings[cle] | default: texte
+    endif
+  endfor
+-%}
+{{- texte -}}

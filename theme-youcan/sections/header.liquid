@@ -1,0 +1,54 @@
+{%- assign menu = section.settings.menu -%}
+
+<div class="cadre">
+  <button class="icone-entete" id="ouvrir-menu" type="button" aria-label="{{ 'commande.ouvrir_menu' | t | escape }}"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="logo" href="{{ routes.root_url }}">
+    {% if settings.logo != blank %}
+      {{ settings.logo | image_url: width: 400 | image_tag: alt: store.name, widths: '200, 400', sizes: '200px', loading: 'eager' }}
+    {% else %}
+      {{ store.name }}
+    {% endif %}
+  </a>
+  <div class="actions">
+    {% if localization.available_languages.size > 1 %}
+      {% form 'localization', class: 'langue' %}
+        <select name="language_code" aria-label="{{ 'header.language' | t | escape }}" onchange="this.form.requestSubmit()">
+          {% for language in localization.available_languages %}
+            <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+              {%- if language.iso_code == 'ar' %}ع{% else %}{{ language.iso_code | upcase }}{% endif -%}
+            </option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit">OK</button></noscript>
+      {% endform %}
+    {% endif %}
+    {% if template.name == 'product' %}
+      <a class="icone-entete" href="#commande" aria-label="{{ 'commande.voir_commande' | t | escape }}"><svg aria-hidden="true"><use href="#i-panier"/></svg><span class="pastille" data-quantite>1</span></a>
+    {% endif %}
+  </div>
+</div>
+
+<dialog id="menu-lateral" aria-label="{{ 'header.menu' | t | escape }}">
+  <button class="icone-entete" type="button" aria-label="{{ 'commande.fermer_menu' | t | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  {% if template.name == 'product' %}<a href="#commande">{{ 'commande.commander' | t }}</a>{% endif %}
+  <a href="{{ routes.root_url }}">{{ 'commande.accueil' | t }}</a>
+  {% for link in menu.links %}
+    <a href="{{ link.url }}">{{ link.title | escape }}</a>
+    {% for child in link.links %}
+      <a class="sous-menu" href="{{ child.url }}">{{ child.title | escape }}</a>
+    {% endfor %}
+  {% endfor %}
+</dialog>
+
+{% schema %}
+{
+  "name": "t:names.header",
+  "tag": "header",
+  "class": "entete",
+  "limit": 1,
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "t:settings.menu", "default": "main-menu" }
+  ]
+}
+{% endschema %}

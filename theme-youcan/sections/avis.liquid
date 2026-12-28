@@ -1,0 +1,41 @@
+{% if section.blocks.size > 0 %}
+  <div class="avis" id="avis">
+    <div class="cadre">
+      <h2 data-a="gauche">{% assign titre = 'commande.avis' | t %}{{ section.settings.titre | default: titre }}</h2>
+      <div class="cartes">
+        {% for block in section.blocks %}
+          <article class="carte" data-a {{ block.youcan_attributes }}>
+            {% render 'etoiles', note: block.settings.note %}
+            <p dir="auto">{{ block.settings.commentaire | escape }}</p>
+            <footer dir="auto"><b>{{ block.settings.prenom | escape }}</b>, {{ block.settings.ville | escape }}</footer>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Avis clients",
+  "templates": ["product", "index", "page"],
+  "limit": 1,
+  "settings": [
+    { "type": "text", "id": "titre", "label": "Titre", "info": "Vide : « Avis clients », traduit automatiquement." },
+    { "type": "paragraph", "content": "Mettez seulement de vrais avis de vos clients. Supprimez les exemples avant la mise en ligne." }
+  ],
+  "blocks": [
+    {
+      "type": "avis",
+      "name": "Avis",
+      "settings": [
+        { "type": "range", "id": "note", "label": "Note", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "commentaire", "label": "Commentaire", "default": "Avis à remplacer" },
+        { "type": "text", "id": "prenom", "label": "Prénom", "default": "[Prénom]" },
+        { "type": "text", "id": "ville", "label": "Ville", "default": "[Ville]" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Avis clients" }]
+}
+{% endschema %}

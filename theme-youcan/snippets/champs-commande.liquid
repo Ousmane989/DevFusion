@@ -1,0 +1,63 @@
+{% comment %}
+  Champs du formulaire. Ils viennent des réglages YouCan (Paramètres > Paiement et commande) :
+  pour ajouter ou retirer un champ (nom, téléphone, ville, adresse, remarque...), changez-le là-bas.
+
+  Accepts:
+  - form: {Object} Le formulaire de commande
+{% endcomment %}
+
+{% for field in checkout.fields %}
+  {%- liquid
+    assign field_name = field.name
+    assign error_key = field.name
+    assign field_value = form[field.name] | default: field.default_value
+    if field.custom
+      assign field_name = 'extra_fields[' | append: field.name | append: ']'
+      assign error_key = 'extra_fields.' | append: field.name
+      assign field_value = form.extra_fields[field.name] | default: field.default_value
+    endif
+    assign field_error = form.errors.messages[error_key]
+    assign field_id = 'champ-' | append: forloop.index
+    assign icone = ''
+    if field.name contains 'phone' or field.type == 'tel'
+      assign icone = 'appel'
+    elsif field.name contains 'name'
+      assign icone = 'personne'
+    elsif field.name contains 'city'
+      assign icone = 'immeuble'
+    elsif field.name contains 'country'
+      assign icone = 'globe'
+    elsif field.name contains 'address' or field.name contains 'line' or field.name contains 'region' or field.name contains 'zip'
+      assign icone = 'repere'
+    endif
+    assign input_type = field.type
+    if icone == 'appel'
+      assign input_type = 'tel'
+    endif
+  -%}
+
+  {% if field.type == 'hidden' %}
+    <input type="hidden" name="{{ field_name }}" value="{{ field.default_value }}">
+  {% else %}
+    <div class="champ" data-champ data-a="{% cycle 'gauche', 'droite' %}">
+      <label for="{{ field_id }}"><span data-libelle>{{ field.display_name }}</span> {% if field.required %}<i aria-hidden="true">*</i>{% else %}<small>{{ 'commande.facultatif' | t }}</small>{% endif %}</label>
+      <div class="saisie{% if field.type == 'select' %} choix{% endif %}">
+        {% if icone != '' %}<span class="icone"><svg aria-hidden="true"><use href="#i-{{ icone }}"/></svg></span>{% endif %}
+        {% case field.type %}
+          {% when 'textarea' %}
+            <textarea id="{{ field_id }}" name="{{ field_name }}" rows="2" placeholder="{{ field.placeholder }}" aria-describedby="{{ field_id }}-erreur" {% if field_error %}aria-invalid="true"{% endif %} {% if field.required %}required{% endif %}>{{ field_value | escape }}</textarea>
+          {% when 'select' %}
+            <select id="{{ field_id }}" name="{{ field_name }}" aria-describedby="{{ field_id }}-erreur" {% if field_error %}aria-invalid="true"{% endif %} {% if field.required %}required{% endif %}>
+              {% for option in field.options %}
+                <option value="{{ option }}" {% if option == field_value %}selected{% endif %}>{{ option }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input id="{{ field_id }}" type="{{ input_type }}" name="{{ field_name }}" value="{{ field_value | escape }}" placeholder="{{ field.placeholder }}" aria-describedby="{{ field_id }}-erreur" {% if field_error %}aria-invalid="true"{% endif %} {% if field.required %}required{% endif %}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>
+        {% endcase %}
+      </div>
+      <div class="erreur" id="{{ field_id }}-erreur">{{ field_error }}</div>
+    </div>
+  {% endif %}
+{% endfor %}
