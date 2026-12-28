@@ -8,7 +8,7 @@ const { ICON, esc, json, href, asset, btn } = require('./ui');
 // Seul script intégré à la page : il décide, avant le premier affichage, si
 // l'ouverture est jouée (une fois par visite) et libère les textes si les
 // animations n'ont pas démarré après 3 s (réseau lent, script bloqué).
-const EARLY = `(function(d,w){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.rbIntro){sessionStorage.rbIntro=1;if(d.documentElement.dataset.intro)c.add('with-intro')}}catch(e){}w.addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){})}});setTimeout(function(){if(!w.rbAnim)c.remove('js')},3000)})(document,window)`;
+const EARLY = `(function(d,w){var c=d.documentElement.classList;c.add('js');try{if(!sessionStorage.rbIntro){sessionStorage.rbIntro=1;if(d.documentElement.dataset.intro)c.add('with-intro')}}catch(e){}w.addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone.catch(function(){})}});setTimeout(function(){if(!w.rbAnim)c.remove('js')},3000)})(document,window)`;
 const EARLY_HASH = `'sha256-${crypto.createHash('sha256').update(EARLY).digest('base64')}'`;
 
 const NAV = [['/boutique', 'shop'], ['/a-propos', 'about'], ['/livraison-retours', 'shipping'], ['/faq', 'faq'], ['/contact', 'contact']];

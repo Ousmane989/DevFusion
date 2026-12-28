@@ -70,7 +70,7 @@
   document.addEventListener('pointerdown', wet, { passive: true });
 
   // Une transition de page interrompue (clics rapides) n'est pas une erreur.
-  addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.finished.catch(function () {}); });
+  addEventListener('pageswap', function (e) { var v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); });
 
   addEventListener('scroll', function () { $('.top').classList.toggle('is-stuck', scrollY > 8); }, { passive: true });
 
