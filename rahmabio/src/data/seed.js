@@ -123,6 +123,24 @@ exports.RANGE = [
     ingredients: '[LISTE DES HUILES À COMPLÉTER : elle ne figure pas sur le dépliant reçu]',
     usage_fr: 'Versez quelques gouttes dans vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'ضع بضع قطرات في يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
   }),
+  // Huiles de la marque Evoluderm, revendues par la boutique : textes d'après les étiquettes visibles.
+  ...[
+    ['carotte', 'Huile de beauté à la carotte', 'زيت الجمال بالجزر', 'Bonne Mine', 'le visage et le corps', 'للوجه والجسم', 'Ravive l’éclat du teint', 'يمنح البشرة إشراقًا'],
+    ['ricin', 'Huile de ricin', 'زيت الخروع', '', 'les cheveux, les cils, les sourcils et les ongles', 'للشعر والرموش والحواجب والأظافر', 'Fortifie et revitalise', 'يقوّي ويمنح الحيوية'],
+    ['argan', 'Huile de beauté à l’argan', 'زيت الجمال بالأركان', 'Nourrissante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Hydrate et revitalise', 'يرطّب ويمنح الحيوية'],
+    ['coco', 'Huile de coco vierge bio', 'زيت جوز الهند البكر العضوي', '', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Nourrit et sublime', 'يغذّي ويزيد الجمال'],
+    ['karite', 'Huile de beauté au karité', 'زيت الجمال بالشيا', 'Hydratante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Nourrit et protège', 'يغذّي ويحمي'],
+    ['jojoba', 'Huile de beauté au jojoba', 'زيت الجمال بالجوجوبا', 'Régénérante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Équilibre et assouplit', 'يوازن ويليّن'],
+    ['amande', 'Huile de beauté à l’amande douce', 'زيت الجمال باللوز الحلو', 'Apaisante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Protège et adoucit', 'يحمي وينعّم'],
+  ].map(([k, fr, ar, gamme, zone, zoneAr, effet, effetAr]) => real({
+    slug: `evoluderm-huile-${k}`, category: 'huiles', featured: 0, size: '', images: pics(`evoluderm-${k}`),
+    name_fr: `${fr} Evoluderm`, name_ar: `${ar} Evoluderm`,
+    short_fr: `Une huile Evoluderm${gamme ? ` « ${gamme} »` : ''} pour ${zone}. Fabriquée en France.`, short_ar: `زيت من Evoluderm ${zoneAr}. صُنع في فرنسا.`,
+    benefits_fr: `${effet}\nPour ${zone}`, benefits_ar: `${effetAr}\n${zoneAr}`,
+    ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle figure au dos du flacon]',
+    usage_fr: k === 'ricin' ? 'Appliquez une petite quantité sur la zone à soigner.\nMassez doucement.' : 'Versez quelques gouttes dans vos mains.\nMassez doucement jusqu’à absorption.',
+    usage_ar: k === 'ricin' ? 'ضع كمية صغيرة على المنطقة المراد العناية بها.\nدلّك بلطف.' : 'ضع بضع قطرات في يديك.\nدلّك بلطف حتى الامتصاص.',
+  })),
   real({
     slug: 'parfum-10-ml', category: 'parfums', size: '10 ml', images: pics('parfum-10ml-marbre', 'parfum-10ml-flacon'),
     name_fr: 'Parfum Rahmabio', name_ar: 'عطر Rahmabio',
