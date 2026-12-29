@@ -90,9 +90,9 @@ const real = (o) => p({ is_example: 0, featured: 1, price: 0, stock: 0, needs: '
 const pics = (...n) => JSON.stringify(n.map((x) => `/img/produits/${x}`));
 const KARITE = {
   category: 'corps', name_fr: 'Chantilly karité', name_ar: 'كريمة الشيا المخفوقة',
-  short_fr: 'Source de bien-être, le beurre de karité accompagne depuis toujours la tradition africaine. Notre chantilly l’associe au beurre de cacao et aux huiles de coco et d’amande douce, enrichis en extrait de carotte.', short_ar: 'زبدة الشيا مصدر للراحة، ورفيقة التقاليد الإفريقية منذ القدم. نمزجها في هذه الكريمة المخفوقة مع زبدة الكاكاو وزيتي جوز الهند واللوز الحلو، معزّزة بخلاصة الجزر.',
+  short_fr: 'Source de bien-être, le beurre de karité accompagne depuis toujours la tradition africaine. Notre chantilly l’associe au beurre de cacao et aux huiles de coco, de ricin, d’amande douce, de jojoba, de carotte et d’argan.', short_ar: 'زبدة الشيا مصدر للراحة، ورفيقة التقاليد الإفريقية منذ القدم. نمزجها في هذه الكريمة المخفوقة مع زبدة الكاكاو وزيوت جوز الهند والخروع واللوز الحلو والجوجوبا والجزر والأركان.',
   benefits_fr: 'Hydrate, nourrit et adoucit la peau\nLaisse une peau douce et soyeuse\nDonne de l’éclat au teint et de la brillance aux cheveux\nUn seul pot pour le visage, le corps et les cheveux', benefits_ar: 'يرطّب البشرة ويغذّيها وينعّمها\nيترك البشرة ناعمة وحريرية\nيمنح الوجه إشراقًا والشعر لمعانًا\nعلبة واحدة للوجه والجسم والشعر',
-  ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile d’amande douce, extrait de carotte.',
+  ingredients: 'Beurre de karité, beurre de cacao, huile de coco, huile de ricin, huile d’amande douce, huile de jojoba, huile de carotte, huile d’argan.',
   usage_fr: 'Prélevez une petite quantité.\nFaites-la fondre entre vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'خذ كمية صغيرة.\nأذبها بين يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
 };
 const VASELINE = {
