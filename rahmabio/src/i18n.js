@@ -32,7 +32,7 @@ const T = {
   see_all: ['Voir toute la boutique', 'عرض كل المنتجات'],
   bottle_title: ['Nos huiles végétales', 'زيوتنا النباتية'],
   bottle_1_t: ['La générosité des plantes', 'سخاء النبات'], bottle_1: ['Carotte, argan, coco, karité et amande douce.', 'الجزر والأركان وجوز الهند والشيا واللوز الحلو.'],
-  bottle_2_t: ['Cinq huiles à découvrir', 'خمسة زيوت لاكتشافها'], bottle_2: ['Une sélection de la marque Evoluderm, fabriquée en France.', 'مجموعة من علامة Evoluderm، صُنعت في فرنسا.'],
+  bottle_2_t: ['Cinq huiles à découvrir', 'خمسة زيوت لاكتشافها'], bottle_2: ['Des huiles choisies par Rahmabio, fabriquées en France.', 'زيوت اختارتها Rahmabio، صُنعت في فرنسا.'],
   bottle_3_t: ['Pour la peau et les cheveux', 'للبشرة والشعر'], bottle_3: ['Quelques gouttes, un massage doux, un moment pour vous.', 'بضع قطرات وتدليك لطيف ولحظة لنفسك.'],
   bottle_end: ['Découvrir les huiles', 'اكتشف الزيوت'],
   commit_title: ['Nos engagements', 'التزامنا'],

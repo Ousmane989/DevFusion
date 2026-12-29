@@ -34,6 +34,9 @@ site.get(['/boutique', '/boutique/:cat'], wrap(async (req, res, next) => {
 }));
 site.get('/produit/:slug', wrap(async (req, res, next) => {
   const p = await store.getProduct(req.params.slug);
+  // Anciennes adresses « marque-huile-… » déjà partagées.
+  const moved = /^[a-z]+-huile-(carotte|ricin|argan|coco|karite|jojoba|amande)$/.exec(req.params.slug);
+  if (!p && moved) return res.redirect(301, href(req.lang, `/produit/huile-beaute-${moved[1]}`));
   if (!p) return next();
   const all = (await store.listProducts()).filter((x) => x.id !== p.id);
   // Produits similaires : même catégorie d'abord, puis besoins communs.

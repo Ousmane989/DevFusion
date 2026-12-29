@@ -123,7 +123,8 @@ exports.RANGE = [
     ingredients: '[LISTE DES HUILES À COMPLÉTER : elle ne figure pas sur le dépliant reçu]',
     usage_fr: 'Versez quelques gouttes dans vos mains.\nMassez doucement la peau, ou appliquez sur les longueurs des cheveux.', usage_ar: 'ضع بضع قطرات في يديك.\nدلّك البشرة برفق، أو ضعها على أطراف الشعر.',
   }),
-  // Huiles de la marque Evoluderm, revendues par la boutique : textes d'après les étiquettes visibles.
+  // Huiles d'une autre marque, revendues par la boutique. À la demande de la boutique, cette marque
+  // n'est citée nulle part ; ne pas les présenter comme fabriquées par Rahmabio.
   ...[
     ['carotte', 'Huile de beauté à la carotte', 'زيت الجمال بالجزر', 'Bonne Mine', 'le visage et le corps', 'للوجه والجسم', 'Ravive l’éclat du teint', 'يمنح البشرة إشراقًا'],
     ['ricin', 'Huile de ricin', 'زيت الخروع', '', 'les cheveux, les cils, les sourcils et les ongles', 'للشعر والرموش والحواجب والأظافر', 'Fortifie et revitalise', 'يقوّي ويمنح الحيوية'],
@@ -133,9 +134,9 @@ exports.RANGE = [
     ['jojoba', 'Huile de beauté au jojoba', 'زيت الجمال بالجوجوبا', 'Régénérante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Équilibre et assouplit', 'يوازن ويليّن'],
     ['amande', 'Huile de beauté à l’amande douce', 'زيت الجمال باللوز الحلو', 'Apaisante', 'le visage, le corps et les cheveux', 'للوجه والجسم والشعر', 'Protège et adoucit', 'يحمي وينعّم'],
   ].map(([k, fr, ar, gamme, zone, zoneAr, effet, effetAr]) => real({
-    slug: `evoluderm-huile-${k}`, active: ['ricin', 'jojoba'].includes(k) ? 0 : 1, category: 'huiles', featured: k === 'argan' ? 1 : 0, size: '', images: pics(`evoluderm-${k}`),
-    name_fr: `${fr} Evoluderm`, name_ar: `${ar} Evoluderm`,
-    short_fr: `Une huile Evoluderm${gamme ? ` « ${gamme} »` : ''} pour ${zone}. Fabriquée en France.`, short_ar: `زيت من Evoluderm ${zoneAr}. صُنع في فرنسا.`,
+    slug: `huile-beaute-${k}`, active: ['ricin', 'jojoba'].includes(k) ? 0 : 1, category: 'huiles', featured: k === 'argan' ? 1 : 0, size: '', images: pics(`huile-beaute-${k}`),
+    name_fr: fr, name_ar: ar,
+    short_fr: `Une huile${gamme ? ` « ${gamme} »` : ''} pour ${zone}. Fabriquée en France.`, short_ar: `زيت ${zoneAr}. صُنع في فرنسا.`,
     benefits_fr: `${effet}\nPour ${zone}`, benefits_ar: `${effetAr}\n${zoneAr}`,
     ingredients: '[LISTE DES INGRÉDIENTS À COMPLÉTER : elle figure au dos du flacon]',
     usage_fr: k === 'ricin' ? 'Appliquez une petite quantité sur la zone à soigner.\nMassez doucement.' : 'Versez quelques gouttes dans vos mains.\nMassez doucement jusqu’à absorption.',

@@ -90,7 +90,7 @@ function product(ctx, { p, similar }) {
   return layout(ctx, {
     title: n, description: `${short}${p.size ? ` ${p.size}` : ''}${p.price ? `, ${money(lang, p.price)}` : ''}.`, path, page: 'product', body, noindex: !!p.is_example,
     image: p.images[0] || '/img/hero',
-    ld: p.is_example ? [] : [crumbsLd(ctx, crumb), { '@context': 'https://schema.org', '@type': 'Product', name: n, description: short, sku: `RB${p.id}`, image: p.images.map((i) => `${base}${i}-1000.webp`), brand: { '@type': 'Brand', name: 'Rahmabio' }, ...(p.price ? { offers: { '@type': 'Offer', url: base + href(lang, path), price: p.price, priceCurrency: 'MRU', availability: `https://schema.org/${p.stock > 0 ? 'InStock' : 'OutOfStock'}` } } : {}) }],
+    ld: p.is_example ? [] : [crumbsLd(ctx, crumb), { '@context': 'https://schema.org', '@type': 'Product', name: n, description: short, sku: `RB${p.id}`, image: p.images.map((i) => `${base}${i}-1000.webp`), ...(p.slug.startsWith('huile-beaute-') ? {} : { brand: { '@type': 'Brand', name: 'Rahmabio' } }), ...(p.price ? { offers: { '@type': 'Offer', url: base + href(lang, path), price: p.price, priceCurrency: 'MRU', availability: `https://schema.org/${p.stock > 0 ? 'InStock' : 'OutOfStock'}` } } : {}) }],
   });
 }
 

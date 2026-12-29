@@ -2,7 +2,7 @@
 
 // Le « moment fort » : un flacon d'huile au centre, et des plantes, gouttes et
 // graines autour. Ces dessins sont décoratifs : ils n'annoncent pas une composition.
-const bottle = () => '<div class="bottle"><img src="/img/flacon-huile.webp" width="404" height="1100" alt="" loading="lazy" decoding="async"></div>';
+const bottle = () => '<div class="bottle"><img src="/img/flacon-argan.webp" width="404" height="1100" alt="" loading="lazy" decoding="async"></div>';
 
 const veined = (c, vein) => `<svg viewBox="0 0 60 140"><path fill="${c}" d="M30 138C2 108-2 48 30 2c32 46 28 106 0 136Z"/><path fill="#fff" fill-opacity=".1" d="M30 138C2 108-2 48 30 2Z"/><path d="M30 134V20M30 112 14 92M30 112l16-20M30 88 11 66M30 88l19-22M30 64 15 46M30 64l15-18" stroke="${vein}" stroke-opacity=".5" stroke-width="1.4" fill="none"/></svg>`;
 const PETAL = 'M60 62C40 50 28 26 42 10c8-8 16-2 18 2 3-5 12-9 19-1 13 16 1 40-19 51Z';
