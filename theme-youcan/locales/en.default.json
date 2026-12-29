@@ -153,7 +153,7 @@
   "commande": {
     "question": "Hello, I have a question about this product:",
     "poser_question": "Ask a question on WhatsApp",
-    "message_1": "Free delivery",
+    "message_1": "Free delivery in Senegal",
     "message_2": "Cash on delivery",
     "message_3": "Guaranteed quality",
     "bas_1": "Quick and easy ordering",
@@ -187,9 +187,17 @@
     "livraison_gratuite": "Free delivery",
     "paiement": "Cash on delivery",
     "e_requis": "Fill in this field.",
-    "e_telephone": "This number looks wrong. It must have 8 to 15 digits.",
+    "e_telephone": "This number looks wrong. Example: 77 000 00 00",
     "e_email": "This email address looks wrong.",
     "e_champs": "Fix the fields marked in red to continue.",
-    "envoyer": "Send my order on WhatsApp"
+    "envoyer": "Send my order on WhatsApp",
+    "aucun_avis": "No reviews for this product yet. Be the first!",
+    "donner_avis": "Write a review",
+    "votre_note": "Your rating",
+    "votre_prenom": "Your first name",
+    "votre_avis": "Your review",
+    "publier": "Send my review",
+    "avis_recu": "Thank you! Your review will appear once it has been checked.",
+    "client": "Customer"
   }
 }

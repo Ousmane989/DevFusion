@@ -330,3 +330,15 @@ h1 span { display: inline-block; }
 .sous-menu { padding-inline-start: 18px; }
 .achat-seul { display: grid; gap: 17px; }
 .ligne-quantite { display: grid; justify-items: center; }
+
+/* Laisser un avis */
+.aucun-avis { margin-top: 14px; color: var(--doux); }
+.formulaire-avis { margin-top: 22px; max-width: 560px; display: grid; gap: 14px; }
+.formulaire-avis summary { list-style: none; width: fit-content; }
+.formulaire-avis summary::-webkit-details-marker { display: none; }
+.champs-avis { display: grid; gap: 16px; margin-top: 16px; padding: 20px; border-radius: 20px; background: #fff; }
+.choix-note { display: flex; }
+.choix-note label { position: relative; width: 48px; height: 48px; display: grid; place-items: center; font-size: 34px; line-height: 1; color: #e09a00; cursor: pointer; }
+.choix-note input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choix-note:not(:has(:checked)) label, .choix-note label:has(:checked) ~ label { color: #d3ced6; }
+.choix-note label:has(:focus-visible) { outline: 3px solid var(--secondaire); border-radius: 12px; }

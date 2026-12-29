@@ -31,8 +31,10 @@
       assign icone = 'repere'
     endif
     assign input_type = field.type
+    assign indication = field.placeholder
     if icone == 'appel'
       assign input_type = 'tel'
+      assign indication = field.placeholder | default: '77 000 00 00'
     endif
   -%}
 
@@ -53,7 +55,7 @@
               {% endfor %}
             </select>
           {% else %}
-            <input id="{{ field_id }}" type="{{ input_type }}" name="{{ field_name }}" value="{{ field_value | escape }}" placeholder="{{ field.placeholder }}" aria-describedby="{{ field_id }}-erreur" {% if field_error %}aria-invalid="true"{% endif %} {% if field.required %}required{% endif %}>
+            <input id="{{ field_id }}" type="{{ input_type }}" name="{{ field_name }}" value="{{ field_value | escape }}" placeholder="{{ indication }}"{% if icone == 'immeuble' %} list="villes-senegal"{% endif %} aria-describedby="{{ field_id }}-erreur" {% if field_error %}aria-invalid="true"{% endif %} {% if field.required %}required{% endif %}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 6 6L20 6"/></svg>
         {% endcase %}
       </div>
@@ -61,3 +63,8 @@
     </div>
   {% endif %}
 {% endfor %}
+
+<datalist id="villes-senegal">
+  {%- assign villes = 'Dakar,Pikine,Guédiawaye,Rufisque,Keur Massar,Diamniadio,Thiès,Mbour,Saly,Tivaouane,Touba,Mbacké,Diourbel,Kaolack,Fatick,Kaffrine,Saint-Louis,Richard-Toll,Louga,Linguère,Matam,Tambacounda,Kédougou,Kolda,Sédhiou,Ziguinchor' | split: ',' -%}
+  {% for ville in villes %}<option value="{{ ville }}"></option>{% endfor %}
+</datalist>

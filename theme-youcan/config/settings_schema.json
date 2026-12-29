@@ -3,7 +3,7 @@
     "name": "theme_info",
     "theme_name": "Commande WhatsApp",
     "theme_author": "Boutique",
-    "theme_version": "1.0.0",
+    "theme_version": "1.1.0",
     "theme_documentation_url": "https://docs.youcan.shop",
     "theme_support_url": "https://docs.youcan.shop"
   },
@@ -29,7 +29,7 @@
         "type": "text",
         "id": "whatsapp",
         "label": "Numéro WhatsApp",
-        "info": "Avec l'indicatif du pays, chiffres seulement. Exemple : 212600000000"
+        "info": "Exemple : 77 000 00 00 ou 221770000000. L'indicatif 221 du Sénégal est ajouté si besoin."
       },
       {
         "type": "select",

@@ -1,16 +1,57 @@
-{% if section.blocks.size > 0 %}
+{% comment %}
+  Avis clients. Sur une page produit : les avis approuvés dans YouCan (chargés par assets/commande.js)
+  et un formulaire pour en laisser un. Le vendeur peut aussi recopier de vrais avis avec des blocs.
+{% endcomment %}
+{%- assign titre = 'commande.avis' | t -%}
+{%- assign sur_produit = false -%}
+{%- if template.name == 'product' %}{% assign sur_produit = true %}{% endif -%}
+
+{% if sur_produit or section.blocks.size > 0 %}
   <div class="avis" id="avis">
     <div class="cadre">
-      <h2 data-a="gauche">{% assign titre = 'commande.avis' | t %}{{ section.settings.titre | default: titre }}</h2>
-      <div class="cartes">
+      <h2 data-a="gauche">{{ section.settings.titre | default: titre }}</h2>
+      <div class="cartes" {% if sur_produit %}data-avis-produit="{{ product.id }}" data-client="{{ 'commande.client' | t | escape }}" data-note-sur="{{ 'commande.note_sur' | t | escape }}"{% endif %}>
         {% for block in section.blocks %}
-          <article class="carte" data-a {{ block.youcan_attributes }}>
-            {% render 'etoiles', note: block.settings.note %}
-            <p dir="auto">{{ block.settings.commentaire | escape }}</p>
-            <footer dir="auto"><b>{{ block.settings.prenom | escape }}</b>, {{ block.settings.ville | escape }}</footer>
-          </article>
+          {% if block.settings.commentaire != blank %}
+            <article class="carte" data-a {{ block.youcan_attributes }}>
+              {% render 'etoiles', note: block.settings.note %}
+              <p dir="auto">{{ block.settings.commentaire | escape }}</p>
+              <footer dir="auto"><b>{{ block.settings.prenom | escape }}</b>{% if block.settings.ville != blank %}, {{ block.settings.ville | escape }}{% endif %}</footer>
+            </article>
+          {% endif %}
         {% endfor %}
       </div>
+      {% if sur_produit %}
+        <p class="aucun-avis" data-aucun-avis hidden>{{ 'commande.aucun_avis' | t }}</p>
+        {% form 'product_review', product, class: 'formulaire-avis' %}
+          {% if form.posted_successfully %}
+            <p class="confirmation" role="status">{{ 'commande.avis_recu' | t }}</p>
+          {% endif %}
+          <details {% if form.errors %}open{% endif %}>
+            <summary class="button">{{ 'commande.donner_avis' | t }}</summary>
+            <div class="champs-avis">
+              {% if form.errors %}<div class="erreur" role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+              <fieldset>
+                <legend>{{ 'commande.votre_note' | t }}</legend>
+                <div class="choix-note">
+                  {% for i in (1..5) %}
+                    <label><input type="radio" name="ratings" value="{{ i }}" aria-label="{{ i }} / 5" required><span aria-hidden="true">★</span></label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+              <div class="champ">
+                <label for="avis-prenom">{{ 'commande.votre_prenom' | t }}</label>
+                <div class="saisie"><input id="avis-prenom" name="first_name" autocomplete="given-name" maxlength="50" value="{{ form.first_name | escape }}" required></div>
+              </div>
+              <div class="champ">
+                <label for="avis-texte">{{ 'commande.votre_avis' | t }}</label>
+                <div class="saisie"><textarea id="avis-texte" name="content" rows="3" minlength="5" maxlength="2000" required>{{ form.content | escape }}</textarea></div>
+              </div>
+              <button class="button" type="submit">{{ 'commande.publier' | t }}</button>
+            </div>
+          </details>
+        {% endform %}
+      {% endif %}
     </div>
   </div>
 {% endif %}
@@ -22,7 +63,7 @@
   "limit": 1,
   "settings": [
     { "type": "text", "id": "titre", "label": "Titre", "info": "Vide : « Avis clients », traduit automatiquement." },
-    { "type": "paragraph", "content": "Mettez seulement de vrais avis de vos clients. Supprimez les exemples avant la mise en ligne." }
+    { "type": "paragraph", "content": "Sur les pages produit, les avis approuvés dans YouCan s'affichent tout seuls. Vous pouvez aussi recopier ici de vrais avis reçus, par exemple sur WhatsApp." }
   ],
   "blocks": [
     {
@@ -30,9 +71,9 @@
       "name": "Avis",
       "settings": [
         { "type": "range", "id": "note", "label": "Note", "min": 1, "max": 5, "step": 1, "default": 5 },
-        { "type": "textarea", "id": "commentaire", "label": "Commentaire", "default": "Avis à remplacer" },
-        { "type": "text", "id": "prenom", "label": "Prénom", "default": "[Prénom]" },
-        { "type": "text", "id": "ville", "label": "Ville", "default": "[Ville]" }
+        { "type": "textarea", "id": "commentaire", "label": "Commentaire du client" },
+        { "type": "text", "id": "prenom", "label": "Prénom" },
+        { "type": "text", "id": "ville", "label": "Ville", "placeholder": "Dakar" }
       ]
     }
   ],

@@ -46,7 +46,8 @@
 
   // WhatsApp
   const lienWhatsApp = (numero, message) => {
-    const chiffres = String(numero ?? "").replace(/\D/g, "").replace(/^00/, "");
+    let chiffres = String(numero ?? "").replace(/\D/g, "").replace(/^00/, "");
+    if (/^[37]\d{8}$/.test(chiffres)) chiffres = `221${chiffres}`; // numéro sénégalais sans indicatif
     return /^\d{8,15}$/.test(chiffres) ? `https://wa.me/${chiffres}?text=${encodeURIComponent(message)}` : "";
   };
   const flottant = $("flottant");
@@ -230,11 +231,18 @@
     // Vérification des champs
     const champs = tous("[data-champ]", commande).map((bloc) => ({ bloc, saisie: bloc.querySelector("input, select, textarea"), erreur: bloc.querySelector(".erreur"), libelle: bloc.querySelector("[data-libelle]").textContent.trim() }));
     const valeur = (c) => (c.saisie.type === "tel" ? chiffres(c.saisie.value) : c.saisie.value).trim();
+    // Sénégal : 9 chiffres commençant par 7 ou 3, avec ou sans 221. Autres pays : avec + ou 00.
+    const telephoneValide = (v) => {
+      if (!/^[+\d\s().\/-]+$/.test(v)) return false;
+      const n = v.replace(/\D/g, "").replace(/^00/, "");
+      if (/^(221)?[37]\d{8}$/.test(n)) return true;
+      return /^(\+|00)/.test(v) && !n.startsWith("221") && /^\d{8,15}$/.test(n);
+    };
     const probleme = (c) => {
       const v = valeur(c);
       if (c.saisie.type === "checkbox") return c.saisie.required && !c.saisie.checked ? R.requis : "";
       if (!v) return c.saisie.required ? R.requis : "";
-      if (c.saisie.type === "tel" && (!/^[+\d\s().\/-]+$/.test(v) || !/^\d{8,15}$/.test(v.replace(/\D/g, "")))) return R.telephone;
+      if (c.saisie.type === "tel" && !telephoneValide(v)) return R.telephone;
       if (c.saisie.type === "email" && !/^\S+@\S+\.\S+$/.test(v)) return R.email;
       return "";
     };
@@ -356,6 +364,39 @@
     if (flottant && "IntersectionObserver" in window) {
       new IntersectionObserver(([x]) => flottant.classList.toggle("efface", x.isIntersecting), { rootMargin: "-84% 0px 0px 0px" }).observe(bouton);
     }
+  }
+
+  // Avis approuvés dans YouCan pour ce produit
+  const listeAvis = document.querySelector("[data-avis-produit]");
+  if (listeAvis) {
+    const vide = document.querySelector("[data-aucun-avis]");
+    const element = (balise, texte, classe) => Object.assign(document.createElement(balise), { textContent: texte ?? "", className: classe ?? "" });
+    const afficherAvis = (liste) => {
+      for (const a of liste) {
+        if (!a?.content) continue;
+        const note = Math.min(5, Math.max(0, Math.round(Number(a.ratings) || 0)));
+        const carte = element("article", "", "carte"), etoiles = element("div", "", "etoiles"), pleines = element("span");
+        for (let i = 0; i < note; i++) { const e = element("i", "★"); e.style.setProperty("--i", i); pleines.append(e); }
+        etoiles.append(pleines, "★".repeat(5 - note));
+        etoiles.setAttribute("role", "img");
+        etoiles.setAttribute("aria-label", `${listeAvis.dataset.noteSur} ${note}`);
+        const texte = element("p", a.content), pied = element("footer");
+        texte.dir = pied.dir = "auto";
+        pied.append(element("b", a.first_name || listeAvis.dataset.client));
+        carte.dataset.a = "";
+        carte.append(etoiles, texte, pied);
+        listeAvis.append(carte);
+      }
+      vide.hidden = listeAvis.children.length > 0;
+      surveiller();
+    };
+    (async () => {
+      await Promise.resolve(); // laisse la suite du script se charger, même si youcanjs est absent
+      try {
+        const avis = await youcanjs.product.fetchReviews(listeAvis.dataset.avisProduit, { limit: 12 }).data();
+        afficherAvis(Array.isArray(avis) ? avis : avis?.data ?? []);
+      } catch { afficherAvis([]); }
+    })();
   }
 
   // Apparition des blocs au défilement et barre de progression

@@ -153,7 +153,7 @@
   "commande": {
     "question": "Bonjour, j'ai une question sur ce produit :",
     "poser_question": "Poser une question sur WhatsApp",
-    "message_1": "Livraison gratuite",
+    "message_1": "Livraison gratuite au Sénégal",
     "message_2": "Paiement à la livraison",
     "message_3": "Qualité garantie",
     "bas_1": "Commande simple et rapide",
@@ -187,9 +187,17 @@
     "livraison_gratuite": "Livraison gratuite",
     "paiement": "Paiement à la livraison",
     "e_requis": "Remplissez ce champ.",
-    "e_telephone": "Ce numéro semble incorrect. Il doit contenir entre 8 et 15 chiffres.",
+    "e_telephone": "Ce numéro semble incorrect. Exemple : 77 000 00 00",
     "e_email": "Cette adresse e-mail semble incorrecte.",
     "e_champs": "Corrigez les champs signalés en rouge pour continuer.",
-    "envoyer": "Envoyer ma commande sur WhatsApp"
+    "envoyer": "Envoyer ma commande sur WhatsApp",
+    "aucun_avis": "Pas encore d'avis sur ce produit. Donnez le premier !",
+    "donner_avis": "Donner mon avis",
+    "votre_note": "Votre note",
+    "votre_prenom": "Votre prénom",
+    "votre_avis": "Votre avis",
+    "publier": "Envoyer mon avis",
+    "avis_recu": "Merci ! Votre avis sera affiché après vérification.",
+    "client": "Client"
   }
 }
