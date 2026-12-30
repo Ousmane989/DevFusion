@@ -162,7 +162,6 @@
     "fermer_menu": "Close menu",
     "accueil": "Home",
     "tous": "All products",
-    "voir_commande": "View my order",
     "commander": "Order",
     "avis": "Customer reviews",
     "choisir": "Choose your product",
@@ -200,6 +199,9 @@
     "avis_recu": "Thank you! Your review will appear once it has been checked.",
     "client": "Customer",
     "avis_boutique": "Reviews of our shop",
-    "avis_produit": "Reviews of this product"
+    "avis_produit": "Reviews of this product",
+    "ajouter_panier": "Add to cart",
+    "ajoute_panier": "Added to cart",
+    "voir_panier": "View my cart"
   }
 }

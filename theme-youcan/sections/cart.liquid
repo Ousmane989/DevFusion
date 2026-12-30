@@ -81,7 +81,21 @@
       <dd><bdi dir="ltr">{{ cart.discounted_sub_total | default: cart.sub_total | default: 0 | money }}</bdi></dd>
     </dl>
 
-    <a class="button" href="{{ cart.cart_submit_url }}">{{ 'cart.checkout' | t }}</a>
+    {%- assign mode = settings.mode_commande -%}
+    {%- if settings.whatsapp == blank %}{% assign mode = 'youcan' %}{% endif -%}
+    <a class="button" href="{{ cart.cart_submit_url }}" {% if mode != 'youcan' %}data-mode="{{ mode }}" data-panier-whatsapp="{{ settings.whatsapp | escape }}"{% endif %}>{% if mode == 'whatsapp' %}{{ 'commande.bouton_whatsapp' | t }}{% else %}{{ 'cart.checkout' | t }}{% endif %}</a>
+    {% if mode != 'youcan' %}
+      <template data-panier-message>
+        Bonjour {{ store.name | escape }}, je souhaite passer commande.
+
+        {% for item in cart.items %}- {{ item.quantity }} × {{ item.name | escape }}{% unless item.variations == null or item.variations.default %} ({% for variation in item.variations %}{{ variation[1] | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}){% endunless %} : {{ item.price | money }}
+        {% endfor %}{% for type in bundle_types %}{% for bundle in cart.bundles[type] %}- {{ bundle.title | escape }}
+        {% endfor %}{% endfor %}
+        *Total :* {{ cart.discounted_sub_total | default: cart.sub_total | default: 0 | money }}
+        {% if mode == 'whatsapp' %}
+        Mon nom, mon téléphone et mon adresse :{% endif %}
+      </template>
+    {% endif %}
   {% else %}
     <p>{{ 'cart.empty' | t }}</p>
     <a class="button" href="{{ routes.collections_url }}">{{ 'cart.continue_shopping' | t }}</a>
@@ -106,6 +120,10 @@
   .cart__totals { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; font-variant-numeric: tabular-nums; }
   .cart-item { font-variant-numeric: tabular-nums; }
   .cart__totals dt:last-of-type, .cart__totals dd:last-of-type { font-weight: 600; }
+  .cart-item bdi { white-space: nowrap; }
+  @media (max-width: 599px) {
+    .cart-item__actions { grid-column: 1 / -1; justify-content: space-between; }
+  }
 {% endstylesheet %}
 
 {% schema %}

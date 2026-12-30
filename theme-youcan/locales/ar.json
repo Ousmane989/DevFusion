@@ -162,7 +162,6 @@
     "fermer_menu": "إغلاق القائمة",
     "accueil": "الرئيسية",
     "tous": "كل المنتجات",
-    "voir_commande": "عرض طلبي",
     "commander": "اطلب الآن",
     "avis": "آراء الزبائن",
     "choisir": "اختر المنتج",
@@ -200,6 +199,9 @@
     "avis_recu": "شكرًا! سيظهر رأيك بعد مراجعته.",
     "client": "زبون",
     "avis_boutique": "آراء حول متجرنا",
-    "avis_produit": "آراء حول هذا المنتج"
+    "avis_produit": "آراء حول هذا المنتج",
+    "ajouter_panier": "أضف إلى السلة",
+    "ajoute_panier": "تمت الإضافة إلى السلة",
+    "voir_panier": "عرض سلتي"
   }
 }

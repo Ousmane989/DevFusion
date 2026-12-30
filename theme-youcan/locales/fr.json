@@ -162,7 +162,6 @@
     "fermer_menu": "Fermer le menu",
     "accueil": "Accueil",
     "tous": "Tous les produits",
-    "voir_commande": "Voir ma commande",
     "commander": "Commander",
     "avis": "Avis clients",
     "choisir": "Choisissez votre produit",
@@ -200,6 +199,9 @@
     "avis_recu": "Merci ! Votre avis sera affiché après vérification.",
     "client": "Client",
     "avis_boutique": "Avis sur notre boutique",
-    "avis_produit": "Avis sur ce produit"
+    "avis_produit": "Avis sur ce produit",
+    "ajouter_panier": "Ajouter au panier",
+    "ajoute_panier": "Ajouté au panier",
+    "voir_panier": "Voir mon panier"
   }
 }

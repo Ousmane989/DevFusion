@@ -64,6 +64,22 @@
     } catch { /* navigation privée */ }
   }
 
+  // Panier : le compteur reste caché tant que le panier est vide
+  const montrerPanier = (n) => tous("[data-panier]").forEach((e) => { e.textContent = n; e.hidden = !(n > 0); });
+  const lirePanier = async () => {
+    const n = Number((await youcanjs.cart.fetch())?.count ?? NaN);
+    if (!Number.isFinite(n)) throw new Error();
+    return n;
+  };
+  addEventListener("pageshow", (e) => { if (e.persisted) lirePanier().then(montrerPanier, () => {}); });
+  // Page panier : commande par WhatsApp, ou message gardé pour la page de remerciement
+  const validerPanier = document.querySelector("[data-panier-whatsapp]");
+  if (validerPanier) {
+    const lien = lienWhatsApp(validerPanier.dataset.panierWhatsapp, document.querySelector("[data-panier-message]").content.textContent.trim().split("\n").map((l) => l.trim()).join("\n"));
+    if (lien && validerPanier.dataset.mode === "whatsapp") Object.assign(validerPanier, { href: lien, target: "_blank", rel: "noopener" });
+    else if (lien) validerPanier.addEventListener("click", () => { try { sessionStorage.setItem("commande_whatsapp", lien); } catch { /* navigation privée */ } });
+  }
+
   // Galerie
   let allerPhoto = () => {};
   const galerie = () => {
@@ -209,6 +225,7 @@
     const etatBouton = () => {
       const possible = pack() || variante?.available;
       bouton.disabled = !possible;
+      $("ajouter").disabled = !possible;
       $("texte-bouton").textContent = possible ? R.bouton : variante ? R.epuise : R.indisponible;
     };
     commande.addEventListener("change", (e) => {
@@ -332,6 +349,20 @@
         etatBouton();
       });
     });
+    $("ajouter").onclick = async () => {
+      const ajouter = $("ajouter"), n = pack() ? 1 : quantite;
+      ajouter.disabled = true;
+      $("ajoute").hidden = true;
+      erreurGenerale.textContent = "";
+      try {
+        await youcanjs.cart.addItem(pack() ? { bundleId: pack().value, isBundle: true, quantity: 1 } : { productVariantId: variante.id, quantity: n });
+        const avant = Number(document.querySelector("[data-panier]")?.textContent) || 0;
+        montrerPanier(await lirePanier().catch(() => avant + n));
+        $("ajoute").hidden = false;
+        tous("[data-panier]").forEach((e) => animer(e, [{ transform: "scale(1)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 450 }));
+      } catch (x) { erreurGenerale.textContent = x?.message || R.erreur; }
+      etatBouton();
+    };
     // Retour en arrière du navigateur : le bouton redevient utilisable
     addEventListener("pageshow", (e) => { if (e.persisted) etatBouton(); });
 

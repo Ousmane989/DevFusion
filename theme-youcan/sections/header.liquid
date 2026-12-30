@@ -22,9 +22,8 @@
         <noscript><button type="submit">OK</button></noscript>
       {% endform %}
     {% endif %}
-    {% if template.name == 'product' %}
-      <a class="icone-entete" href="#commande" aria-label="{{ 'commande.voir_commande' | t | escape }}"><svg aria-hidden="true"><use href="#i-panier"/></svg><span class="pastille" data-quantite>1</span></a>
-    {% endif %}
+    {%- assign articles = cart.count | default: 0 %}
+    <a class="icone-entete" href="{{ routes.cart_url }}" aria-label="{{ 'commande.voir_panier' | t | escape }}"><svg aria-hidden="true"><use href="#i-panier"/></svg><span class="pastille" data-panier {% unless articles > 0 %}hidden{% endunless %}>{{ articles }}</span></a>
   </div>
 </div>
 

@@ -138,6 +138,8 @@
         {% if mode != 'youcan' %}<svg aria-hidden="true"><use href="#i-whatsapp"/></svg>{% endif %}
         <span><span id="texte-bouton">{% if variant.available == false %}{{ 'product.sold_out' | t }}{% elsif mode == 'youcan' %}{{ 'commande.bouton' | t }}{% else %}{{ 'commande.bouton_whatsapp' | t }}{% endif %}</span> <b dir="ltr" data-total>{{ price | money }}</b></span>
       </button>
+      <button class="ajouter" id="ajouter" type="button" {% unless variant.available %}disabled{% endunless %}><svg aria-hidden="true"><use href="#i-panier"/></svg><span>{{ 'commande.ajouter_panier' | t }}</span></button>
+      <p class="ajoute" id="ajoute" role="status" hidden><span>✓ {{ 'commande.ajoute_panier' | t }}</span> <a href="{{ routes.cart_url }}">{{ 'commande.voir_panier' | t }}</a></p>
       {% if mode != 'youcan' %}<p class="note">{{ 'commande.note' | t }}</p>{% endif %}
     {% endform %}
 

@@ -345,3 +345,11 @@ h1 span { display: inline-block; }
 .carte h3 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .cartes + .titre-avis-produit { margin-top: 40px; }
 .cartes:empty { display: none; }
+
+/* Ajouter au panier */
+.ajouter { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 18px; border: 2px solid var(--texte); border-radius: 99px; background: #fff; color: var(--texte); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.ajouter svg { width: 24px; height: 24px; flex: none; }
+.ajouter:disabled { opacity: .45; cursor: default; }
+.ajoute { text-align: center; color: #0f7a45; font-weight: 600; }
+.ajoute a { color: var(--texte); margin-inline-start: 6px; }
+.pastille[hidden], .ajoute[hidden] { display: none; }
