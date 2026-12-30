@@ -198,6 +198,8 @@
     "votre_avis": "Your review",
     "publier": "Send my review",
     "avis_recu": "Thank you! Your review will appear once it has been checked.",
-    "client": "Customer"
+    "client": "Customer",
+    "avis_boutique": "Reviews of our shop",
+    "avis_produit": "Reviews of this product"
   }
 }

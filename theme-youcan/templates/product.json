@@ -10,6 +10,43 @@
     },
     "avis": {
       "type": "avis",
+      "blocks": {
+        "avis_1": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "titre": "Très satisfait !",
+            "commentaire": "Franchement, je suis très satisfait de mon achat. Le produit est de bonne qualité, conforme aux photos et la livraison a été rapide. Je recommande !",
+            "prenom": "Mouhamed",
+            "ville": "Dakar"
+          }
+        },
+        "avis_2": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "titre": "Excellent service !",
+            "commentaire": "Première commande et certainement pas la dernière. Très bon rapport qualité-prix, service client sérieux et livraison impeccable. Merci !",
+            "prenom": "Fallou",
+            "ville": "Dakar"
+          }
+        },
+        "avis_3": {
+          "type": "avis",
+          "settings": {
+            "note": 5,
+            "titre": "Je recommande !",
+            "commentaire": "J'ai beaucoup apprécié mon expérience d'achat. Le produit répond parfaitement à mes attentes. Tout s'est bien passé du début à la fin. Je recommande vivement !",
+            "prenom": "Ousmane",
+            "ville": "Mbour"
+          }
+        }
+      },
+      "order": [
+        "avis_1",
+        "avis_2",
+        "avis_3"
+      ],
       "settings": {}
     }
   },

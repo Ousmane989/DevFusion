@@ -198,6 +198,8 @@
     "votre_avis": "Votre avis",
     "publier": "Envoyer mon avis",
     "avis_recu": "Merci ! Votre avis sera affiché après vérification.",
-    "client": "Client"
+    "client": "Client",
+    "avis_boutique": "Avis sur notre boutique",
+    "avis_produit": "Avis sur ce produit"
   }
 }
