@@ -46,8 +46,8 @@
             {% endfor %}
           </span>
           <b>
-            {% if bundle.compare_price > bundle.total_price %}<s>{{ bundle.compare_price | money }}</s>{% endif %}
-            {{ bundle.total_price | money }}
+            {% if bundle.compare_price > bundle.total_price %}<s><bdi dir="ltr">{{ bundle.compare_price | money }}</bdi></s>{% endif %}
+            <bdi dir="ltr">{{ bundle.total_price | money }}</bdi>
           </b>
         </label>
       {% endfor %}

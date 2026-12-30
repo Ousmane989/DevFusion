@@ -29,7 +29,7 @@
       {% for item in choix limit: 12 %}
         <a href="{{ item.url }}" {% if item.id == product.id %}aria-current="page"{% endif %}>
           {% if item.thumbnail != blank %}<img src="{{ item.thumbnail | image_url: width: 160 }}" alt="" width="54" height="54" loading="lazy">{% endif %}
-          <span><b dir="auto">{% render 'texte-traduit', product: item, blocks: section.blocks, champ: 'nom' %}</b>{{ item.price | money }}</span>
+          <span><b dir="auto">{% render 'texte-traduit', product: item, blocks: section.blocks, champ: 'nom' %}</b><bdi dir="ltr">{{ item.price | money }}</bdi></span>
         </a>
       {% endfor %}
     </div>
@@ -70,7 +70,7 @@
         {% endif %}
       </div>
       <h1 dir="auto">{% for mot in mots %}<span style="--i:{{ forloop.index0 }}">{{ mot }}</span> {% endfor %}</h1>
-      <p class="prix" data-a="gauche"><span data-prix>{{ price | money }}</span> <s data-ancien-prix {% unless compare_at_price > price %}hidden{% endunless %}>{% if compare_at_price > price %}{{ compare_at_price | money }}{% endif %}</s></p>
+      <p class="prix" data-a="gauche"><span dir="ltr" data-prix>{{ price | money }}</span> <s dir="ltr" data-ancien-prix {% unless compare_at_price > price %}hidden{% endunless %}>{% if compare_at_price > price %}{{ compare_at_price | money }}{% endif %}</s></p>
       <div data-a>
         <div class="description" id="description" dir="auto">{{ description }}</div>
         <button class="lire" id="lire" type="button" aria-controls="description" aria-expanded="false" data-plus="{{ 'commande.lire' | t | escape }}" data-moins="{{ 'commande.reduire' | t | escape }}" hidden>{{ 'commande.lire' | t }}</button>
@@ -106,16 +106,16 @@
           {% if product.thumbnail != blank %}<img src="{{ product.thumbnail | image_url: width: 260 }}" alt="">{% else %}<svg aria-hidden="true"><use href="#i-image"/></svg>{% endif %}
           <span class="pastille" data-quantite>1</span>
         </div>
-        <div><h2 dir="auto">{{ nom }}</h2><p data-prix>{{ price | money }}</p></div>
+        <div><h2 dir="auto">{{ nom }}</h2><p><span dir="ltr" data-prix>{{ price | money }}</span></p></div>
       </div>
       {% if form.errors %}
         <div class="erreur" role="alert">{{ form.errors | default_errors }}</div>
       {% endif %}
       <div class="invisible" id="annonce" aria-live="polite"></div>
       <div class="recap" data-a="zoom">
-        <div class="ligne"><span>{{ 'commande.sous_total' | t }}</span><b data-total>{{ price | money }}</b></div>
+        <div class="ligne"><span>{{ 'commande.sous_total' | t }}</span><b dir="ltr" data-total>{{ price | money }}</b></div>
         {% if settings.livraison_gratuite %}<div class="ligne"><span>{{ 'commande.livraison' | t }}</span><b>{{ 'commande.gratuite' | t }}</b></div>{% endif %}
-        <div class="ligne total"><span>{{ 'commande.total' | t }}</span><b data-total id="total">{{ price | money }}</b></div>
+        <div class="ligne total"><span>{{ 'commande.total' | t }}</span><b dir="ltr" data-total id="total">{{ price | money }}</b></div>
       </div>
 
       {% render 'bundles', product: product %}
@@ -136,7 +136,7 @@
       <div class="erreur" id="erreur-generale" role="alert"></div>
       <button class="commander" id="commander" type="submit" {% unless variant.available %}disabled{% endunless %}>
         {% if mode != 'youcan' %}<svg aria-hidden="true"><use href="#i-whatsapp"/></svg>{% endif %}
-        <span><span id="texte-bouton">{% if variant.available == false %}{{ 'product.sold_out' | t }}{% elsif mode == 'youcan' %}{{ 'commande.bouton' | t }}{% else %}{{ 'commande.bouton_whatsapp' | t }}{% endif %}</span> <b data-total>{{ price | money }}</b></span>
+        <span><span id="texte-bouton">{% if variant.available == false %}{{ 'product.sold_out' | t }}{% elsif mode == 'youcan' %}{{ 'commande.bouton' | t }}{% else %}{{ 'commande.bouton_whatsapp' | t }}{% endif %}</span> <b dir="ltr" data-total>{{ price | money }}</b></span>
       </button>
       {% if mode != 'youcan' %}<p class="note">{{ 'commande.note' | t }}</p>{% endif %}
     {% endform %}

@@ -10,18 +10,18 @@
         {% if item.variations.size > 0 %}
           <small>({% for variation in item.variations %}{{ variation[1] }}{% unless forloop.last %} / {% endunless %}{% endfor %})</small>
         {% endif %}
-        - {{ item.price | money }} × {{ item.quantity }}
+        - <bdi dir="ltr">{{ item.price | money }}</bdi> × {{ item.quantity }}
       </li>
     {% endfor %}
   </ul>
 
   <dl class="cart__totals">
     <dt>{{ 'cart.subtotal' | t }}</dt>
-    <dd>{{ order.sub_total | default: 0 | money }}</dd>
+    <dd><bdi dir="ltr">{{ order.sub_total | default: 0 | money }}</bdi></dd>
     <dt>{{ 'thank_you.shipping' | t }}</dt>
-    <dd>{% if order.shippingCost == 0 or order.shippingCost == blank %}{{ 'thank_you.free' | t }}{% else %}{{ order.shippingCost | money }}{% endif %}</dd>
+    <dd>{% if order.shippingCost == 0 or order.shippingCost == blank %}{{ 'thank_you.free' | t }}{% else %}<bdi dir="ltr">{{ order.shippingCost | money }}</bdi>{% endif %}</dd>
     <dt>{{ 'cart.total' | t }}</dt>
-    <dd>{{ order.total | default: 0 | money }}</dd>
+    <dd><bdi dir="ltr">{{ order.total | default: 0 | money }}</bdi></dd>
   </dl>
 
   {% if order.shipping_address %}

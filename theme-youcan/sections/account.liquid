@@ -22,7 +22,7 @@
             <tr>
               <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
               <td>{{ order.created_at | date: '%d/%m/%Y' }}</td>
-              <td>{{ order.total | money }}</td>
+              <td><bdi dir="ltr">{{ order.total | money }}</bdi></td>
             </tr>
           {% endfor %}
         </tbody>

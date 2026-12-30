@@ -16,8 +16,8 @@
 -%}
 
 <p class="price">
-  <span data-price>{{ price | money }}</span>
-  <s data-compare-price {% unless compare_at_price > price %}hidden{% endunless %}>
-    {%- if compare_at_price > price %}{{ compare_at_price | money }}{% endif -%}
+  <span dir="ltr" data-price>{{ price | money }}</span>
+  <s dir="ltr" data-compare-price {% unless compare_at_price > price %}hidden{% endunless %}>
+    {%- if compare_at_price > price %}<bdi dir="ltr">{{ compare_at_price | money }}</bdi>{% endif -%}
   </s>
 </p>
