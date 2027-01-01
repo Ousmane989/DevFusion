@@ -12,7 +12,6 @@ Chaque texte manquant est entre crochets, entouré de pointillés sur la page et
 | --- | --- |
 | Produits : prix (et noms à confirmer) | `index.html`, `.produit` ; on peut dupliquer un bloc |
 | Photos | écrasez `img/produit-1.webp` à `produit-6.webp` (1200 × 1500 px), puis corrigez les `alt` |
-| WhatsApp | bouton de `#contact` : `href="https://wa.me/NUMERO"`, et numéro affiché dessous |
 | Réseaux sociaux | pied de page : nom et `href` |
 | Nom de domaine | commentaire « À COMPLÉTER » dans le `<head>` (canonical, `og:url`, `og:image`) |
 
