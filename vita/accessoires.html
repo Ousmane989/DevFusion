@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessoires VITA</title>
+<meta name="description" content="Collection Accessoires de VITA : casquette blanche, tote bag blanc.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="VITA">
+<meta property="og:title" content="Accessoires VITA">
+<meta property="og:description" content="Collection Accessoires de VITA : casquette blanche, tote bag blanc.">
+<!-- À COMPLÉTER avant la mise en ligne, dans outils/generer-site.mjs : https://VOTRE-DOMAINE/ devant img/og.jpg, plus og:url et canonical. -->
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="L’arbre de vie VITA, dont les racines forment un cœur">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/feuille.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Sans JavaScript, tout reste visible. Si les scripts ne démarrent pas, on réaffiche tout.
+(function (h) {
+  h.classList.add('js');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('calme');
+  setTimeout(function () { if (!window.VITA_PRET) h.classList.remove('js'); }, 4000);
+  // Retour depuis une fiche : la photo reprend sa place dans la grille.
+  addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return;
+    var f = navigation.activation.from.url.split('/').pop().split(/[?#]/)[0];
+    var i = f && !document.querySelector('.fiche') && document.querySelector('.piece a[href="' + f + '"] img');
+    if (i) { i.style.viewTransitionName = 'piece'; i.parentNode.classList.add('vu'); e.viewTransition.finished.then(function () { i.style.viewTransitionName = ''; }); }
+  });
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <button class="menu-bouton" type="button" aria-haspopup="dialog">Menu</button>
+  <a class="marque" href="index.html" aria-label="VITA, accueil"><img src="img/arbre-noir.svg" width="25" height="40" alt=""><svg class="marque-mot" viewBox="0 0 682 149" aria-hidden="true"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H24L74 123 123 0H147L85 149H61Z"/><path fill-rule="evenodd" transform="translate(226 0)" d="M0 0H22V149H0Z"/><path fill-rule="evenodd" transform="translate(327 0)" d="M0 0H124V20H73V149H51V20H0Z"/><path fill-rule="evenodd" transform="translate(530 0)" d="M65 0H88L152 149H127L114 116H37L24 149H0ZM76 23L45 98H107Z"/></svg></a>
+  <nav class="nav" aria-label="Boutique"><a href="boutique.html">Boutique</a><a href="t-shirts.html">T-shirts</a><a href="sweats.html">Sweats</a><a href="accessoires.html" aria-current="page">Accessoires</a><a href="index.html#histoire">Histoire</a></nav>
+  <button class="panier-bouton" type="button" aria-haspopup="dialog">Panier <span class="compte" aria-hidden="true">0</span><span class="sr"></span></button>
+</header>
+
+<dialog class="tiroir menu" aria-label="Menu">
+  <button class="fermer" type="button">Fermer</button>
+  <nav aria-label="Menu"><a href="boutique.html">Boutique</a><a href="t-shirts.html">T-shirts</a><a href="sweats.html">Sweats</a><a href="accessoires.html" aria-current="page">Accessoires</a><a href="index.html#histoire">Histoire</a><a href="index.html#contact">Contact</a></nav>
+</dialog>
+<dialog class="tiroir panier" aria-labelledby="t-panier">
+  <div class="panier-tete"><h2 id="t-panier">Panier</h2><button class="fermer" type="button">Fermer</button></div>
+  <ul class="lignes"></ul>
+  <div class="panier-vide"><p>Votre panier est vide.</p><a class="bouton" href="boutique.html">Voir la boutique</a></div>
+  <div class="panier-pied"><p class="total"></p><a class="bouton" target="_blank" rel="noopener" href="https://wa.me/22237991431?text=Bonjour%20VITA">Commander sur WhatsApp</a>
+  <p class="note">Votre commande s’ouvre dans WhatsApp, prête à envoyer. Rien n’est payé en ligne.</p></div>
+</dialog>
+
+<main id="contenu">
+  <section class="rayon" aria-labelledby="t-rayon"><h1 class="titre" id="t-rayon">Accessoires</h1><nav class="filtres" aria-label="Collections"><a href="boutique.html">Tout</a><a href="t-shirts.html">T-shirts</a><a href="sweats.html">Sweats</a><a href="accessoires.html" aria-current="page">Accessoires</a></nav>
+    <ul class="grille large" style="--n:2">
+      <li class="piece"><a href="casquette-blanche.html">
+        <div class="cadre"><img src="img/casquette-blanche-1.webp" srcset="img/casquette-blanche-1-s.webp 600w, img/casquette-blanche-1.webp 1200w" sizes="(min-width:900px) 33vw, 50vw" width="1200" height="1500" decoding="async" loading="lazy" alt="Homme tenant la visière d’une casquette blanche ornée de l’arbre VITA"><img src="img/casquette-blanche-2.webp" srcset="img/casquette-blanche-2-s.webp 600w, img/casquette-blanche-2.webp 1200w" sizes="(min-width:900px) 33vw, 50vw" width="1200" height="1500" decoding="async" loading="lazy" class="dessus" alt=""></div>
+        <h2>Casquette blanche</h2><p><span class="a-completer">[Prix]</span></p>
+      </a></li>
+      <li class="piece"><a href="tote-bag-blanc.html">
+        <div class="cadre"><img src="img/tote-bag-blanc-1.webp" srcset="img/tote-bag-blanc-1-s.webp 600w, img/tote-bag-blanc-1.webp 1200w" sizes="(min-width:900px) 33vw, 50vw" width="1200" height="1500" decoding="async" loading="lazy" alt="Sac en toile blanc VITA accroché à une poignée de porte"><img src="img/tote-bag-blanc-2.webp" srcset="img/tote-bag-blanc-2-s.webp 600w, img/tote-bag-blanc-2.webp 1200w" sizes="(min-width:900px) 33vw, 50vw" width="1200" height="1500" decoding="async" loading="lazy" class="dessus" alt=""></div>
+        <h2>Tote bag blanc</h2><p><span class="a-completer">[Prix]</span></p>
+      </a></li>
+    </ul></section>
+  <section class="bloc" aria-labelledby="t-autres"><div class="bloc-tete"><h2 class="titre" id="t-autres">Autres collections</h2></div><ul class="tuiles" style="--n:2">
+      <li class="piece"><a href="t-shirts.html"><div class="cadre"><img src="img/t-shirt-noir-1.webp" srcset="img/t-shirt-noir-1-s.webp 600w, img/t-shirt-noir-1.webp 1200w" sizes="(min-width:900px) 33vw, 100vw" width="1200" height="1500" decoding="async" loading="lazy" alt="T-shirt noir porté, grand logo VITA en blanc"></div><h3>T-shirts</h3></a></li>
+      <li class="piece"><a href="sweats.html"><div class="cadre"><img src="img/hoodie-blanc-2.webp" srcset="img/hoodie-blanc-2-s.webp 600w, img/hoodie-blanc-2.webp 1200w" sizes="(min-width:900px) 33vw, 100vw" width="1200" height="1500" decoding="async" loading="lazy" alt="Homme portant un sweat à capuche blanc VITA"></div><h3>Sweats</h3></a></li>
+    </ul></section>
+</main>
+
+<footer class="pied">
+  <nav aria-label="Boutique, pied de page"><h2>Boutique</h2><a href="boutique.html">Toutes les pièces</a><a href="t-shirts.html">T-shirts</a><a href="sweats.html">Sweats</a><a href="accessoires.html">Accessoires</a></nav>
+  <nav aria-label="La marque"><h2>La marque</h2><a href="index.html#histoire">Notre histoire</a><a href="index.html#valeurs">Valeurs</a><a href="index.html#contact">Contact</a></nav>
+  <div><h2>Commander</h2><a href="https://wa.me/22237991431?text=Bonjour%20VITA" target="_blank" rel="noopener">WhatsApp : +222 37 99 14 31</a><p><span class="a-completer">[Livraison : zones et délais]</span></p></div>
+  <div><h2>Réseaux</h2><p><span class="a-completer">[Réseau 1]</span></p><p><span class="a-completer">[Réseau 2]</span></p></div>
+  <svg class="pied-mot" viewBox="0 0 682 149" aria-hidden="true"><path fill-rule="evenodd" transform="translate(0 0)" d="M0 0H24L74 123 123 0H147L85 149H61Z"/><path fill-rule="evenodd" transform="translate(226 0)" d="M0 0H22V149H0Z"/><path fill-rule="evenodd" transform="translate(327 0)" d="M0 0H124V20H73V149H51V20H0Z"/><path fill-rule="evenodd" transform="translate(530 0)" d="M65 0H88L152 149H127L114 116H37L24 149H0ZM76 23L45 98H107Z"/></svg>
+</footer>
+<script src="js/produits.js" defer></script>
+<script src="js/boutique.js" defer></script>
+</body>
+</html>

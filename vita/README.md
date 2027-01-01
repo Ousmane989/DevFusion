@@ -1,46 +1,57 @@
-# VITA, site vitrine
+# VITA, boutique
 
-Site statique, sans étape de build : publiez le dossier `vita/` tel quel.
+Site statique : publiez le dossier `vita/` tel quel (le dossier `outils/` n'est pas nécessaire en ligne).
 Pour le voir en local : `python3 -m http.server 8000` dans ce dossier, puis http://localhost:8000.
 
-## À compléter
+## Pages
 
-Chaque texte manquant est entre crochets, entouré de pointillés sur la page et marqué
-`<span class="a-completer">` dans `index.html`. Remplacez tout le `<span>` par le vrai texte.
+Accueil, boutique (toutes les pièces), une page par collection (T-shirts, Sweats, Accessoires), une fiche par pièce.
+Le panier est gardé dans le navigateur du client. La commande part sur WhatsApp, déjà rédigée. Rien n'est payé en ligne.
 
-| Élément | Où |
-| --- | --- |
-| Produits : prix (et noms à confirmer) | `index.html`, `.produit` ; on peut dupliquer un bloc |
-| Photos | écrasez `img/produit-1.webp` à `produit-6.webp` (1200 × 1500 px), puis corrigez les `alt` |
-| Réseaux sociaux | pied de page : nom et `href` |
-| Nom de domaine | commentaire « À COMPLÉTER » dans le `<head>` (canonical, `og:url`, `og:image`) |
+## Changer un prix, une taille, une pièce
 
-Vérification : `grep -n "a-completer\|VOTRE-DOMAINE" index.html` ne doit plus rien renvoyer.
+Tout est dans `outils/produits.json`. Modifiez, puis lancez `node outils/generer-site.mjs` : toutes les pages sont
+réécrites (ne modifiez donc pas les `.html` à la main).
 
-## Les photos de la collection
+- `prix` : un nombre, par exemple `500`. Tant qu'il vaut `null`, la page affiche `[Prix]`. La monnaie est `devise`.
+- `tailles` : liste vide = taille unique. Passez `tailles_a_confirmer` à `false` une fois les tailles validées.
+- `photos` : une description par photo. Fichiers `img/<id>-1.webp`, `-2`, `-3` (1200 × 1500 px), plus une copie
+  `-s.webp` (600 × 750 px) de chacune. Il en faut au moins deux par pièce.
+- Nouvelle pièce : ajoutez un bloc avec un `id` nouveau et ses photos.
+
+## Encore à compléter (texte entre crochets, pointillés sur la page)
+
+Prix, tailles, matière et coupe, livraison, réseaux sociaux, nom de domaine. Les textes communs sont dans
+`outils/generer-site.mjs`. Vérification : `grep -l "a-completer\|VOTRE-DOMAINE" *.html`.
+
+## Animations
+
+- Accueil : l'arbre du logo est découpé dans un voile blanc posé sur la photo (`js/accueil.js`). On recule de la photo
+  jusqu'au logo à l'arrivée (une fois par visite, moins de 2,5 s, bouton « Passer »), on y entre au défilement.
+- D'une page à l'autre : la photo touchée grandit jusqu'à sa fiche (View Transitions ; simple changement de page sinon).
+- Les photos poussent du bas vers le haut. Tout est coupé si l'appareil demande moins d'animations.
+
+Bibliothèques : GSAP 3.15.0 et ScrollTrigger (accueil seulement). Police : Montserrat (licence OFL).
+
+## Le logo
+
+`outils/logo-vita.jpg` est le fichier d'origine, vectorisé par `outils/tracer-logo.py` dans `outils/logo.json`.
+
+## Les photos
 
 Ce sont des **maquettes** : de vraies photos de vêtements vierges (licence Unsplash, usage commercial permis),
 sur lesquelles le logo a été ajouté. Remplacez-les par les photos des vrais vêtements avant de vendre.
 
-| Image | Photographe, page d'origine |
+| Images | Photographe, page d'origine |
 | --- | --- |
-| produit-1 | Mediamodifier, https://unsplash.com/photos/bcRtywoae40 |
-| produit-2 | Joshua Rawson-Harris, https://unsplash.com/photos/-4kwwL-iZ2Q |
-| produit-3 | Mediamodifier, https://unsplash.com/photos/Cglj4LP4GTQ |
-| produit-4 | Mediamodifier, https://unsplash.com/photos/DT7ercyDWjs |
-| produit-5 | Ryan Hoffman, https://unsplash.com/photos/Cs4GVbMqKGY |
-| produit-6 | Brando Makes Branding, https://unsplash.com/photos/AFCo5H6rFEE |
-
-## Le logo
-
-`outils/logo-vita.jpg` est le fichier d'origine. `outils/tracer-logo.py` le vectorise et le découpe en
-tronc, souche, cœur, 98 rameaux et racines, 33 feuilles (`outils/logo.json`). Puis
-`node outils/generer-arbre.mjs` réécrit les zones `<!-- gen:… -->` de `index.html` et `img/feuille.svg`.
-Les lettres V, I, T, A sont relevées point par point dans ce second script. Le contour du cœur y figure
-aussi ; il est repris dans `COEUR_D` (`js/main.js`) pour le menu et la section Contact.
-`img/og.jpg` et les maquettes sont des images fixes, à refaire si le logo change.
-Le dossier `outils/` n'est pas nécessaire en ligne.
-
-## Bibliothèques (dans `js/vendor/`)
-
-GSAP 3.15.0 et ScrollTrigger, Lenis 1.3.17. Police : Montserrat (licence OFL).
+| t-shirt-blanc-1, -2, -3 | Mediamodifier, https://unsplash.com/photos/bcRtywoae40, /0UBg7jhsSxs, /PGWXzt21X64 |
+| t-shirt-noir-1, -3 | Luis Quintero, https://unsplash.com/photos/3qqiMT2LdR8 |
+| t-shirt-noir-2, manches-longues-noir | Ryan Hoffman, https://unsplash.com/photos/Cs4GVbMqKGY |
+| sweat-noir, hero | Joshua Rawson-Harris, https://unsplash.com/photos/-4kwwL-iZ2Q |
+| sweat-blanc-1 | Kelli McClintock, https://unsplash.com/photos/sIxousexlrc |
+| sweat-blanc-2 | Mediamodifier, https://unsplash.com/photos/7cERndkOyDw |
+| hoodie-blanc-1, -3 | Mediamodifier, https://unsplash.com/photos/Cglj4LP4GTQ |
+| hoodie-blanc-2 | shohan hridoy, https://unsplash.com/photos/NezSr__TVFQ |
+| casquette-blanche-1, -2 | Mediamodifier, https://unsplash.com/photos/DT7ercyDWjs, /ogmenj2NGho |
+| tote-bag-blanc-1, -3 | Brando Makes Branding, https://unsplash.com/photos/AFCo5H6rFEE |
+| tote-bag-blanc-2 | Mediamodifier, https://unsplash.com/photos/pIWp-tFT0zA |

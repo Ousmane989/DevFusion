@@ -1,0 +1,28 @@
+{
+  "devise": "MRU",
+  "whatsapp": "22237991431",
+  "collections": [
+    { "id": "t-shirts", "nom": "T-shirts", "image": "t-shirt-noir-1", "alt": "T-shirt noir porté, grand logo VITA en blanc" },
+    { "id": "sweats", "nom": "Sweats", "image": "hoodie-blanc-2", "alt": "Homme portant un sweat à capuche blanc VITA" },
+    { "id": "accessoires", "nom": "Accessoires", "image": "tote-bag-blanc-2", "alt": "Personne assise, un sac en toile VITA à l’épaule" }
+  ],
+  "tailles_a_confirmer": true,
+  "produits": [
+    { "id": "t-shirt-blanc", "nom": "T-shirt blanc", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Blanc", "autre_couleur": "t-shirt-noir",
+      "photos": ["Homme portant un t-shirt blanc imprimé du logo VITA", "Femme portant le t-shirt blanc VITA, un sac à l’épaule", "Homme à lunettes noires portant le t-shirt blanc VITA"] },
+    { "id": "t-shirt-noir", "nom": "T-shirt noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "t-shirt-blanc",
+      "photos": ["T-shirt noir porté, grand logo VITA en blanc", "T-shirt noir VITA sur cintre", "Détail du logo VITA blanc sur tissu noir"] },
+    { "id": "manches-longues-noir", "nom": "T-shirt manches longues noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"],
+      "photos": ["T-shirt noir à manches longues VITA sur cintre", "Détail du logo VITA blanc sur tissu noir"] },
+    { "id": "sweat-noir", "nom": "Sweat noir", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "sweat-blanc",
+      "photos": ["Femme portant un sweat ample noir imprimé du logo VITA", "Détail du logo VITA blanc sur le sweat noir"] },
+    { "id": "sweat-blanc", "nom": "Sweat blanc", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Blanc", "autre_couleur": "sweat-noir",
+      "photos": ["Sweat blanc porté, imprimé du logo VITA", "Sweat blanc VITA posé à plat, avec un jean et des baskets"] },
+    { "id": "hoodie-blanc", "nom": "Hoodie blanc", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"],
+      "photos": ["Femme portant un sweat à capuche blanc imprimé du logo VITA", "Homme portant le hoodie blanc VITA, un sac à dos à l’épaule", "Détail du logo VITA noir sur le hoodie blanc"] },
+    { "id": "casquette-blanche", "nom": "Casquette blanche", "collection": "accessoires", "prix": null, "tailles": [],
+      "photos": ["Homme tenant la visière d’une casquette blanche ornée de l’arbre VITA", "Homme de profil portant la casquette blanche VITA"] },
+    { "id": "tote-bag-blanc", "nom": "Tote bag blanc", "collection": "accessoires", "prix": null, "tailles": [],
+      "photos": ["Sac en toile blanc VITA accroché à une poignée de porte", "Personne assise, le tote bag VITA à l’épaule", "Détail du logo VITA noir sur la toile"] }
+  ]
+}
