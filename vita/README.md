@@ -5,7 +5,7 @@ Pour le voir en local : `python3 -m http.server 8000` dans ce dossier, puis http
 
 ## Pages
 
-Accueil, boutique (toutes les pièces), une page par collection (T-shirts et polo, Sweats et veste),
+Accueil, boutique (toutes les pièces), une page par collection (Femme, Homme),
 une page Photos (toutes les images), une fiche par pièce avec photos en plein écran.
 Le panier est gardé dans le navigateur du client. La commande part sur WhatsApp, déjà rédigée. Rien n'est payé en ligne.
 
@@ -47,7 +47,9 @@ racines y sont écrits par `node outils/generer-arbre.mjs`, utile seulement si l
 
 ## Les photos
 
-Les dix vêtements viennent de la planche de modèles VITA (1254 × 1254 px). `-1` : la photo portée, agrandie.
+Les vingt vêtements viennent des deux planches de modèles VITA, femme et homme (1254 × 1254 px). `-1` : la photo portée, agrandie.
 `-2` : le vêtement seul, détouré, agrandi, puis posé sur un fond gris. Le dos des cols et le fond des capuches, cachés par la personne, ont été refermés
-par une teinte unie. `-3` : gros plan du motif. `img/detail-*.webp` : écusson, étiquette, sac et griffe (page Photos, bloc `details` du JSON).
+par une teinte unie. `-3` : gros plan du motif.
+Planche femme : les étiquettes incrustées ont été effacées, et les parties cachées par les cheveux, les mains ou les
+feuilles ont été reconstruites. `accueil` (dans le JSON) : les pièces montrées sur la page d'accueil. `img/detail-*.webp` : écusson, étiquette, sac et griffe (page Photos, bloc `details` du JSON).
 Remplacez-les par les photos des vrais vêtements dès qu'elles existent.

@@ -68,7 +68,7 @@ const pied = (base) => `<footer class="pied" id="pied">
 
 /* ---------- accueil ---------- */
 let accueil = lire('accueil.html');
-const galerie = P.map((p) => `          <li class="produit"><a href="${p.id}.html">
+const galerie = D.accueil.map(de).map((p) => `          <li class="produit"><a href="${p.id}.html">
             <figure>
               <div class="cadre pousse">${image(p.id + '-1', p.photos[0], '(min-width:900px) 36vw, 84vw')}</div>
               <figcaption><h3>${p.nom}</h3><p>${prix(p)}</p></figcaption>
@@ -121,7 +121,7 @@ ${pied('index.html')}
 
 page({
   fichier: 'boutique.html', titre: 'Boutique VITA : toutes les pièces',
-  desc: 'Toutes les pièces VITA : t-shirts, polo, hoodies, sweat et veste teddy à l’arbre aux racines en cœur.',
+  desc: 'Toutes les pièces VITA femme et homme : t-shirts, robe, ensembles, hoodies et vestes à l’arbre aux racines en cœur.',
   corps: `  <section class="rayon" aria-labelledby="t-rayon"><h1 class="titre" id="t-rayon">Toutes les pièces</h1>${filtre('boutique')}
     ${grille(P, 'h2')}</section>`,
 });
@@ -164,7 +164,7 @@ ${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp
       <p class="prix">${prix(p)}</p>
       ${autre ? `<div class="choix"><p>Couleur</p><div class="options"><a aria-current="true">${p.couleur}</a><a href="${autre.id}.html">${autre.couleur}</a></div></div>` : ''}
       <form class="ajout" hidden>
-        ${p.tailles.length ? `<fieldset class="choix"><legend>Taille${D.tailles_a_confirmer ? ` ${trou('[à confirmer]')}` : ''}</legend><div class="options">${p.tailles.map((t) => `<label><input type="radio" name="taille" value="${t}"><span>${t}</span></label>`).join('')}</div><p class="erreur" role="alert"></p></fieldset>` : ''}
+        ${p.tailles.length ? `<fieldset class="choix"><legend>Taille${p.tailles_a_confirmer ? ` ${trou('[à confirmer]')}` : ''}</legend><div class="options">${p.tailles.map((t) => `<label><input type="radio" name="taille" value="${t}"><span>${t}</span></label>`).join('')}</div><p class="erreur" role="alert"></p></fieldset>` : ''}
         <button class="bouton" type="submit"><span>Ajouter au panier</span></button>
       </form>
       <a class="bouton clair" target="_blank" rel="noopener" href="${wa(`Bonjour VITA, je suis intéressé(e) par : ${p.nom}.`)}"><span>Poser une question</span></a>
