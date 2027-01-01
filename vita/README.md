@@ -5,7 +5,7 @@ Pour le voir en local : `python3 -m http.server 8000` dans ce dossier, puis http
 
 ## Pages
 
-Accueil, boutique (toutes les pièces), une page par collection (T-shirts, Sweats, Accessoires),
+Accueil, boutique (toutes les pièces), une page par collection (T-shirts et polo, Sweats et veste),
 une page Photos (toutes les images), une fiche par pièce avec photos en plein écran.
 Le panier est gardé dans le navigateur du client. La commande part sur WhatsApp, déjà rédigée. Rien n'est payé en ligne.
 
@@ -16,7 +16,7 @@ réécrites (ne modifiez donc pas les `.html` à la main).
 
 - `prix` : un nombre, par exemple `500`. Tant qu'il vaut `null`, la page affiche `[Prix]`. La monnaie est `devise`.
 - `tailles` : liste vide = taille unique. Passez `tailles_a_confirmer` à `false` une fois les tailles validées.
-- `photos` : une description par photo. Fichiers `img/<id>-1.webp`, `-2`, `-3` (1800 × 2250 px), plus une copie
+- `photos` : une description par photo. Fichiers `img/<id>-1.webp`, `-2`, `-3` (1440 × 1800 px), plus une copie
   `-s.webp` (900 × 1125 px) de chacune. Il en faut au moins deux par pièce.
 - Nouvelle pièce : ajoutez un bloc avec un `id` nouveau et ses photos.
 
@@ -47,19 +47,7 @@ racines y sont écrits par `node outils/generer-arbre.mjs`, utile seulement si l
 
 ## Les photos
 
-Ce sont des **maquettes** : de vraies photos de vêtements vierges (licence Unsplash, usage commercial permis),
-sur lesquelles le logo a été ajouté. Remplacez-les par les photos des vrais vêtements avant de vendre.
-
-| Images | Photographe, page d'origine |
-| --- | --- |
-| t-shirt-blanc-1, -2, -3 | Mediamodifier, https://unsplash.com/photos/bcRtywoae40, /0UBg7jhsSxs, /PGWXzt21X64 |
-| t-shirt-noir-1, -3 | Luis Quintero, https://unsplash.com/photos/3qqiMT2LdR8 |
-| t-shirt-noir-2, manches-longues-noir | Ryan Hoffman, https://unsplash.com/photos/Cs4GVbMqKGY |
-| sweat-noir | Joshua Rawson-Harris, https://unsplash.com/photos/-4kwwL-iZ2Q |
-| sweat-blanc-1 | Kelli McClintock, https://unsplash.com/photos/sIxousexlrc |
-| sweat-blanc-2 | Mediamodifier, https://unsplash.com/photos/7cERndkOyDw |
-| hoodie-blanc-1, -3 | Mediamodifier, https://unsplash.com/photos/Cglj4LP4GTQ |
-| hoodie-blanc-2 | shohan hridoy, https://unsplash.com/photos/NezSr__TVFQ |
-| casquette-blanche-1, -2 | Mediamodifier, https://unsplash.com/photos/DT7ercyDWjs, /ogmenj2NGho |
-| tote-bag-blanc-1, -3 | Brando Makes Branding, https://unsplash.com/photos/AFCo5H6rFEE |
-| tote-bag-blanc-2 | Mediamodifier, https://unsplash.com/photos/pIWp-tFT0zA |
+Les dix vêtements viennent de la planche de modèles VITA (1254 × 1254 px) : chacun a été détouré sans la personne,
+agrandi, puis posé sur un fond gris. Le dos des cols et le fond des capuches, cachés par la personne, ont été refermés
+par une teinte unie. `img/detail-*.webp` : écusson, étiquette, sac et griffe (page Photos, bloc `details` du JSON).
+Remplacez-les par les photos des vrais vêtements dès qu'elles existent.

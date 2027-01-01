@@ -37,6 +37,7 @@ button.bouton{width:100%}
 .dessus{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 @media(hover:hover){.piece a:hover .dessus{opacity:1;transition:none}}
 .piece a:focus-visible .dessus{opacity:1}
+.tuiles.n1{max-width:620px}
 @media(max-width:899px){.grille.n3 .piece:first-child{grid-column:1/-1}}
 @media(min-width:900px){
   .grille{grid-template-columns:repeat(4,minmax(0,1fr));gap:80px clamp(20px,2.4vw,44px)}
@@ -52,7 +53,7 @@ button.bouton{width:100%}
 .mur li{break-inside:avoid;padding-bottom:12px}
 .mur a{display:block}
 .mur .cadre{aspect-ratio:auto}
-.mur .cadre img{object-position:50% 12%}
+.mur .cadre img{object-position:50% 50%}
 .mur li:nth-child(3n+1) .cadre{aspect-ratio:1}
 .mur li:nth-child(3n+2) .cadre{aspect-ratio:3/4}
 .mur li:nth-child(3n) .cadre{aspect-ratio:4/5}

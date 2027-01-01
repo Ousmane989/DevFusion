@@ -16,7 +16,7 @@ const trou = (t) => `<span class="a-completer">${t}</span>`;
 const prix = (p) => p.prix == null ? trou('[Prix]') : `${p.prix.toLocaleString('fr-FR')} ${D.devise}`;
 const wa = (t) => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(t)}`;
 const image = (nom, alt, sizes, plus = 'loading="lazy"') =>
-  `<img src="img/${nom}.webp" srcset="img/${nom}-s.webp 900w, img/${nom}.webp 1800w" sizes="${sizes}" width="1800" height="2250" decoding="async" ${plus} alt="${alt}">`;
+  `<img src="img/${nom}.webp" srcset="img/${nom}-s.webp 900w, img/${nom}.webp 1440w" sizes="${sizes}" width="1440" height="1800" decoding="async" ${plus} alt="${alt}">`;
 const ici = (a, b) => a === b ? ' aria-current="page"' : '';
 const rayons = [['boutique', 'Tout'], ...C.map((c) => [c.id, c.nom]), ['photos', 'Photos']];
 const filtre = (page) => `<nav class="filtres" aria-label="Collections">${rayons.map(([id, nom]) => `<a class="lien" href="${id}.html"${ici(id, page)}>${nom}</a>`).join('')}</nav>`;
@@ -121,7 +121,7 @@ ${pied('index.html')}
 
 page({
   fichier: 'boutique.html', titre: 'Boutique VITA : toutes les pièces',
-  desc: 'Toutes les pièces VITA : t-shirts, sweats, hoodie, casquette et tote bag, imprimés de l’arbre aux racines en cœur.',
+  desc: 'Toutes les pièces VITA : t-shirts, polo, hoodies, sweat et veste teddy à l’arbre aux racines en cœur.',
   corps: `  <section class="rayon" aria-labelledby="t-rayon"><h1 class="titre" id="t-rayon">Toutes les pièces</h1>${filtre('boutique')}
     ${grille(P, 'h2')}</section>`,
 });
@@ -142,7 +142,8 @@ page({
   fichier: 'photos.html', titre: 'Photos VITA', desc: 'La collection VITA en images : chaque photo mène à sa pièce.',
   corps: `  <section class="rayon" aria-labelledby="t-rayon"><h1 class="titre" id="t-rayon">Photos</h1>${filtre('photos')}
     <ul class="mur">${mur.map(([p, i]) => `
-      <li><a href="${p.id}.html"><div class="cadre pousse">${image(`${p.id}-${i + 1}`, `${p.photos[i]}. Voir la pièce : ${p.nom}`, '(min-width:900px) 25vw, 50vw')}</div></a></li>`).join('')}
+      <li><a href="${p.id}.html"><div class="cadre pousse">${image(`${p.id}-${i + 1}`, `${p.photos[i]}. Voir la pièce : ${p.nom}`, '(min-width:900px) 25vw, 50vw')}</div></a></li>`).join('')}${D.details.map((d) => `
+      <li><div class="cadre pousse">${image(d.image, d.alt, '(min-width:900px) 25vw, 50vw')}</div></li>`).join('')}
     </ul></section>`,
 });
 
@@ -155,7 +156,7 @@ for (const p of P) {
     corps: `  <nav class="fil" aria-label="Fil d’Ariane"><a class="lien" href="boutique.html">Boutique</a> / <a class="lien" href="${col.id}.html">${col.nom}</a> / <span aria-current="page">${p.nom}</span></nav>
   <article class="fiche" data-id="${p.id}">
     <div class="photos n${p.photos.length}">
-      <!-- Maquettes : à remplacer par les photos du vrai vêtement (1800 × 2250 px, et 900 × 1125 px pour les fichiers -s). -->
+      <!-- Visuels détourés : à remplacer par les photos du vrai vêtement dès qu'elles existent (1440 × 1800 px, et 900 × 1125 px pour les fichiers -s). -->
 ${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp" aria-label="Agrandir : ${a}"><div class="cadre${i ? ' pousse' : ''}">${image(`${p.id}-${i + 1}`, a, i || p.photos.length < 3 ? '(min-width:900px) 32vw, 86vw' : '(min-width:900px) 64vw, 86vw', i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></a>`).join('\n')}
     </div>
     <div class="achat">

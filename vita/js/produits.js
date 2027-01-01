@@ -3,16 +3,6 @@ window.VITA = {
  "devise": "MRU",
  "whatsapp": "22237991431",
  "produits": {
-  "t-shirt-blanc": {
-   "nom": "T-shirt blanc",
-   "prix": null,
-   "tailles": [
-    "S",
-    "M",
-    "L",
-    "XL"
-   ]
-  },
   "t-shirt-noir": {
    "nom": "T-shirt noir",
    "prix": null,
@@ -23,8 +13,8 @@ window.VITA = {
     "XL"
    ]
   },
-  "manches-longues-noir": {
-   "nom": "T-shirt manches longues noir",
+  "t-shirt-blanc": {
+   "nom": "T-shirt blanc",
    "prix": null,
    "tailles": [
     "S",
@@ -33,8 +23,8 @@ window.VITA = {
     "XL"
    ]
   },
-  "sweat-noir": {
-   "nom": "Sweat noir",
+  "t-shirt-paysage": {
+   "nom": "T-shirt noir Paysage",
    "prix": null,
    "tailles": [
     "S",
@@ -43,8 +33,8 @@ window.VITA = {
     "XL"
    ]
   },
-  "sweat-blanc": {
-   "nom": "Sweat blanc",
+  "t-shirt-montagne": {
+   "nom": "T-shirt noir Montagne",
    "prix": null,
    "tailles": [
     "S",
@@ -53,8 +43,8 @@ window.VITA = {
     "XL"
    ]
   },
-  "hoodie-blanc": {
-   "nom": "Hoodie blanc",
+  "t-shirt-kaki": {
+   "nom": "T-shirt kaki",
    "prix": null,
    "tailles": [
     "S",
@@ -63,15 +53,55 @@ window.VITA = {
     "XL"
    ]
   },
-  "casquette-blanche": {
-   "nom": "Casquette blanche",
+  "polo-noir": {
+   "nom": "Polo noir",
    "prix": null,
-   "tailles": []
+   "tailles": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
   },
-  "tote-bag-blanc": {
-   "nom": "Tote bag blanc",
+  "hoodie-noir": {
+   "nom": "Hoodie noir",
    "prix": null,
-   "tailles": []
+   "tailles": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  "hoodie-creme": {
+   "nom": "Hoodie crème",
+   "prix": null,
+   "tailles": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  "sweat-creme": {
+   "nom": "Sweat crème",
+   "prix": null,
+   "tailles": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
+  },
+  "teddy-noir": {
+   "nom": "Veste teddy noire",
+   "prix": null,
+   "tailles": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ]
   }
  }
 };

@@ -128,7 +128,7 @@ html.lenis{height:auto}
 .cadre img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--pousse)}
 @media(hover:hover){.produit:hover img{transform:scale(1.06)}}
 .produit{transform-origin:50% -12%}
-.js .produit .cadre img{scale:1.16}
+.js .produit .cadre img{scale:1.07}
 .js .pousse:not(.vu){clip-path:polygon(0 0,0 0,0 0)}
 .ciel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 figcaption{display:flex;justify-content:space-between;gap:20px;padding-top:18px;line-height:1.3}

@@ -304,7 +304,7 @@
     const places = pieces.map((p) => p.el.offsetLeft + p.el.offsetWidth / 2 - x);
     pieces.forEach((p, i) => {
       p.el.style.rotate = angle ? `${angle.toFixed(2)}deg` : '';
-      p.img.style.translate = `${(borne((places[i] - innerWidth / 2) / innerWidth, -1, 1) * -7).toFixed(2)}% 0`;
+      p.img.style.translate = `${(borne((places[i] - innerWidth / 2) / innerWidth, -1, 1) * -3).toFixed(2)}% 0`;
     });
   });
 
