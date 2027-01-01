@@ -47,7 +47,7 @@ racines y sont écrits par `node outils/generer-arbre.mjs`, utile seulement si l
 
 ## Les photos
 
-Les dix vêtements viennent de la planche de modèles VITA (1254 × 1254 px) : chacun a été détouré sans la personne,
-agrandi, puis posé sur un fond gris. Le dos des cols et le fond des capuches, cachés par la personne, ont été refermés
-par une teinte unie. `img/detail-*.webp` : écusson, étiquette, sac et griffe (page Photos, bloc `details` du JSON).
+Les dix vêtements viennent de la planche de modèles VITA (1254 × 1254 px). `-1` : la photo portée, agrandie.
+`-2` : le vêtement seul, détouré, agrandi, puis posé sur un fond gris. Le dos des cols et le fond des capuches, cachés par la personne, ont été refermés
+par une teinte unie. `-3` : gros plan du motif. `img/detail-*.webp` : écusson, étiquette, sac et griffe (page Photos, bloc `details` du JSON).
 Remplacez-les par les photos des vrais vêtements dès qu'elles existent.

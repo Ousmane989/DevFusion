@@ -53,7 +53,7 @@ button.bouton{width:100%}
 .mur li{break-inside:avoid;padding-bottom:12px}
 .mur a{display:block}
 .mur .cadre{aspect-ratio:auto}
-.mur .cadre img{object-position:50% 50%}
+.mur .cadre img{object-position:50% 20%}
 .mur li:nth-child(3n+1) .cadre{aspect-ratio:1}
 .mur li:nth-child(3n+2) .cadre{aspect-ratio:3/4}
 .mur li:nth-child(3n) .cadre{aspect-ratio:4/5}
@@ -88,7 +88,11 @@ button.bouton{width:100%}
 @media(min-width:900px){
   .fiche{grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:0;padding-left:var(--marge);align-items:start}
   .photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:visible}
-  .photos.n3 .photo:first-child{grid-column:1/-1}
+  .photos.n3{grid-template-columns:1.95fr 1fr}
+  .photos.n3 .photo:first-child{grid-row:1/3}
+  .photos.n3 .photo:first-child .cadre{aspect-ratio:auto;height:100%}
+  .photos.n3 .photo:first-child img{position:absolute;inset:0}
+  .photos.n3 .photo:first-child .cadre{position:relative}
   .achat{position:sticky;top:100px;padding-left:clamp(28px,4vw,72px)}
 }
 
@@ -98,7 +102,7 @@ button.bouton{width:100%}
 .visionneuse>div{display:flex;align-items:center;justify-content:space-between;padding:0 var(--marge)}
 .visionneuse img{width:100%;height:100%;object-fit:contain}
 .visionneuse figure{min-height:0;display:grid;place-items:center}
-.visionneuse figure img{width:auto;max-width:100%;height:auto;max-height:100%;aspect-ratio:4/5}
+.visionneuse figure img{width:auto;max-width:100%;height:auto;max-height:100%}
 .visionneuse button{min-height:48px;padding:0 4px}
 
 /* Panier */
@@ -113,7 +117,7 @@ button.bouton{width:100%}
 .panier h2{font-size:19px;font-weight:500}
 .lignes{flex:1;margin-top:12px}
 .ligne{display:grid;grid-template-columns:84px 1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--gris)}
-.ligne img{grid-row:1/4;width:84px;height:105px;object-fit:cover}
+.ligne img{object-position:50% 14%;grid-row:1/4;width:84px;height:105px;object-fit:cover}
 .ligne h3{font-size:16px;font-weight:500;line-height:1.3}
 .ligne .l-prix{text-align:right}
 .ligne>p{grid-column:2/-1}

@@ -157,7 +157,7 @@ for (const p of P) {
   <article class="fiche" data-id="${p.id}">
     <div class="photos n${p.photos.length}">
       <!-- Visuels détourés : à remplacer par les photos du vrai vêtement dès qu'elles existent (1440 × 1800 px, et 900 × 1125 px pour les fichiers -s). -->
-${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp" aria-label="Agrandir : ${a}"><div class="cadre${i ? ' pousse' : ''}">${image(`${p.id}-${i + 1}`, a, i || p.photos.length < 3 ? '(min-width:900px) 32vw, 86vw' : '(min-width:900px) 64vw, 86vw', i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></a>`).join('\n')}
+${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp" aria-label="Agrandir : ${a}"><div class="cadre${i ? ' pousse' : ''}">${image(`${p.id}-${i + 1}`, a, p.photos.length < 3 ? '(min-width:900px) 32vw, 86vw' : `(min-width:900px) ${i ? 22 : 43}vw, 86vw`, i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></a>`).join('\n')}
     </div>
     <div class="achat">
       <h1 class="titre">${p.nom}</h1>

@@ -124,8 +124,8 @@ html.lenis{height:auto}
 .piste{display:flex;width:max-content;gap:clamp(28px,7vw,130px);padding-inline:var(--marge)}
 .produit{flex:none;width:min(72vw,420px);scroll-snap-align:start}
 .produit:nth-child(even){margin-top:56px}
-.cadre{overflow:hidden;aspect-ratio:4/5;background:var(--gris)}
-.cadre img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--pousse)}
+.cadre{overflow:hidden;aspect-ratio:3/4;background:var(--gris)}
+.cadre img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;transition:transform 1.1s var(--pousse)}
 @media(hover:hover){.produit:hover img{transform:scale(1.06)}}
 .produit{transform-origin:50% -12%}
 .js .produit .cadre img{scale:1.07}
@@ -138,7 +138,7 @@ figcaption p{flex:none;font-size:15px}
 .horizontale .collection-vue{position:sticky;top:0;height:var(--vh);overflow:clip}
 .horizontale .galerie{display:flex;align-items:center;width:max-content;height:100%;overflow:visible;padding:0;will-change:transform}
 .horizontale .galerie .titre{position:static;width:auto;margin:0;padding-right:5vw}
-.horizontale .produit{width:min(30vw,calc((var(--vh) - 300px)*.8))}
+.horizontale .produit{width:min(30vw,calc((var(--vh) - 300px)*.75))}
 .horizontale .produit:nth-child(odd){margin-top:-3vh}
 .horizontale .produit:nth-child(even){margin-top:9vh}
 

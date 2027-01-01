@@ -2,8 +2,8 @@
   "devise": "MRU",
   "whatsapp": "22237991431",
   "collections": [
-    {"id": "t-shirts", "nom": "T-shirts et polo", "image": "t-shirt-paysage-1", "alt": "Dos du t-shirt noir, grand logo VITA Beyond Fashion au-dessus d’un paysage d’arbres"},
-    {"id": "sweats", "nom": "Sweats et veste", "image": "hoodie-creme-1", "alt": "Sweat à capuche crème, VITA écrit en arabe, arbre sur la poitrine et grand arbre gris"}
+    {"id": "t-shirts", "nom": "T-shirts et polo", "image": "t-shirt-paysage-1", "alt": "Homme de dos portant le t-shirt noir Paysage VITA"},
+    {"id": "sweats", "nom": "Sweats et veste", "image": "hoodie-creme-1", "alt": "Homme portant le hoodie crème VITA"}
   ],
   "details": [
     {"image": "detail-ecusson", "alt": "Écusson noir VITA cousu sur le tissu"},
@@ -13,15 +13,15 @@
   ],
   "tailles_a_confirmer": true,
   "produits": [
-    {"id": "t-shirt-noir", "nom": "T-shirt noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "t-shirt-blanc", "photos": ["T-shirt noir, petit logo VITA sur la poitrine et grand arbre gris en bas", "Détail du logo VITA blanc sur le t-shirt noir"]},
-    {"id": "t-shirt-blanc", "nom": "T-shirt blanc", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Blanc", "autre_couleur": "t-shirt-noir", "photos": ["T-shirt blanc, VITA écrit en arabe, arbre sur la poitrine et grand arbre gris en bas", "Détail du nom VITA en arabe et de l’arbre sur le t-shirt blanc"]},
-    {"id": "t-shirt-paysage", "nom": "T-shirt noir Paysage", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Dos du t-shirt noir, grand logo VITA Beyond Fashion au-dessus d’un paysage d’arbres", "Détail du paysage d’arbres imprimé au dos"]},
-    {"id": "t-shirt-montagne", "nom": "T-shirt noir Montagne", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Dos du t-shirt noir, grand logo VITA au-dessus d’une montagne enneigée", "Détail de la montagne imprimée au dos"]},
-    {"id": "t-shirt-kaki", "nom": "T-shirt kaki", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Dos du t-shirt kaki, arbre gravé dans un cadre et VITA à la verticale", "Détail de l’arbre gravé au dos du t-shirt kaki"]},
-    {"id": "polo-noir", "nom": "Polo noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Polo noir à liserés blancs, logo VITA sur la poitrine et arbre gris en bas", "Détail du logo VITA sur le polo noir"]},
-    {"id": "hoodie-noir", "nom": "Hoodie noir", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "hoodie-creme", "photos": ["Sweat à capuche noir, logo VITA sur la poitrine et arbre blanc sur la manche", "Détail de l’arbre blanc sur la manche"]},
-    {"id": "hoodie-creme", "nom": "Hoodie crème", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Crème", "autre_couleur": "hoodie-noir", "photos": ["Sweat à capuche crème, VITA écrit en arabe, arbre sur la poitrine et grand arbre gris", "Détail du nom VITA en arabe et de l’arbre sur le hoodie crème"]},
-    {"id": "sweat-creme", "nom": "Sweat crème", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Sweat crème, VITA sur la poitrine et grand arbre noir sur la manche", "Détail de l’arbre noir sur la manche"]},
-    {"id": "teddy-noir", "nom": "Veste teddy noire", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Veste teddy noire à manches crème, lettre V, logo VITA Beyond Fashion et arbre sur la manche", "Détail du logo VITA Beyond Fashion sur la veste"]}
+    {"id": "t-shirt-noir", "nom": "T-shirt noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "t-shirt-blanc", "photos": ["Homme portant le t-shirt noir VITA", "T-shirt noir, petit logo VITA sur la poitrine et grand arbre gris en bas", "Détail du logo VITA blanc sur le t-shirt noir"]},
+    {"id": "t-shirt-blanc", "nom": "T-shirt blanc", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Blanc", "autre_couleur": "t-shirt-noir", "photos": ["Homme portant le t-shirt blanc VITA", "T-shirt blanc, VITA écrit en arabe, arbre sur la poitrine et grand arbre gris en bas", "Détail du nom VITA en arabe et de l’arbre sur le t-shirt blanc"]},
+    {"id": "t-shirt-paysage", "nom": "T-shirt noir Paysage", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme de dos portant le t-shirt noir Paysage VITA", "Dos du t-shirt noir, grand logo VITA Beyond Fashion au-dessus d’un paysage d’arbres", "Détail du paysage d’arbres imprimé au dos"]},
+    {"id": "t-shirt-montagne", "nom": "T-shirt noir Montagne", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme de dos portant le t-shirt noir Montagne VITA", "Dos du t-shirt noir, grand logo VITA au-dessus d’une montagne enneigée", "Détail de la montagne imprimée au dos"]},
+    {"id": "t-shirt-kaki", "nom": "T-shirt kaki", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme de dos portant le t-shirt kaki VITA", "Dos du t-shirt kaki, arbre gravé dans un cadre et VITA à la verticale", "Détail de l’arbre gravé au dos du t-shirt kaki"]},
+    {"id": "polo-noir", "nom": "Polo noir", "collection": "t-shirts", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme portant le polo noir VITA", "Polo noir à liserés blancs, logo VITA sur la poitrine et arbre gris en bas", "Détail du logo VITA sur le polo noir"]},
+    {"id": "hoodie-noir", "nom": "Hoodie noir", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Noir", "autre_couleur": "hoodie-creme", "photos": ["Homme portant le hoodie noir VITA", "Sweat à capuche noir, logo VITA sur la poitrine et arbre blanc sur la manche", "Détail de l’arbre blanc sur la manche"]},
+    {"id": "hoodie-creme", "nom": "Hoodie crème", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "couleur": "Crème", "autre_couleur": "hoodie-noir", "photos": ["Homme portant le hoodie crème VITA", "Sweat à capuche crème, VITA écrit en arabe, arbre sur la poitrine et grand arbre gris", "Détail du nom VITA en arabe et de l’arbre sur le hoodie crème"]},
+    {"id": "sweat-creme", "nom": "Sweat crème", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme portant le sweat crème VITA", "Sweat crème, VITA sur la poitrine et grand arbre noir sur la manche", "Détail de l’arbre noir sur la manche"]},
+    {"id": "teddy-noir", "nom": "Veste teddy noire", "collection": "sweats", "prix": null, "tailles": ["S", "M", "L", "XL"], "photos": ["Homme portant la veste teddy noire VITA", "Veste teddy noire à manches crème, lettre V, logo VITA Beyond Fashion et arbre sur la manche", "Détail du logo VITA Beyond Fashion sur la veste"]}
   ]
 }
