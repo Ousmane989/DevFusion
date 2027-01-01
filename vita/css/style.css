@@ -143,7 +143,7 @@ figcaption p{flex:none;font-size:15px}
 .horizontale .produit:nth-child(even){margin-top:9vh}
 
 /* 5. Valeurs */
-.valeurs{background:var(--gris);padding-block:clamp(100px,18vh,200px);overflow:clip}
+.valeurs{background:var(--gris);padding-block:clamp(80px,13vh,150px) clamp(48px,8vh,90px);overflow:clip}
 .valeurs .titre{padding-inline:var(--marge)}
 .valeur{position:relative;margin-top:clamp(70px,13vh,150px)}
 .valeur svg{width:94vw;height:auto;overflow:visible}
@@ -162,9 +162,9 @@ figcaption p{flex:none;font-size:15px}
 }
 
 /* 6. Bandeau */
-.bandeau{overflow:clip;padding-block:clamp(36px,7vh,90px)}
+.bandeau{overflow:clip;padding-block:clamp(16px,2.6vh,32px)}
 .bandeau-piste{display:flex;width:max-content;will-change:transform}
-.bandeau-mot{display:flex;align-items:center;font-size:clamp(120px,21vw,360px)}
+.bandeau-mot{display:flex;align-items:center;font-size:clamp(54px,7vw,120px)}
 .bandeau-vita{height:.5em;width:2.289em}
 .bandeau-arbre{height:.84em;width:.525em;margin:0 .3em}
 
@@ -176,7 +176,7 @@ figcaption p{flex:none;font-size:15px}
 .contact-texte{position:relative;text-align:center;display:grid;justify-items:center;gap:22px;margin-top:-5vh}
 .contact .titre{font-size:clamp(22px,min(3.2vw,5.4vh),48px)}
 .numero{font-size:16px}
-@media(max-width:699px){.contact{min-height:max(calc(var(--vh)*.9),560px)}.contact-texte{position:static;margin-top:4px;gap:10px}.contact-texte>*{position:relative}.contact .numero{position:absolute;left:0;right:0;top:calc(50% + min(43.5vw,38vh) + 42px)}.contact .bouton{min-height:50px;padding-inline:20px}.contact .titre{font-size:20px}}
+@media(max-width:699px){.contact{min-height:max(calc(var(--vh)*.7),520px)}.contact-texte{position:static;margin-top:4px;gap:10px}.contact-texte>*{position:relative}.contact .numero{position:absolute;left:0;right:0;top:calc(50% + min(43.5vw,38vh) + 42px)}.contact .bouton{min-height:50px;padding-inline:20px}.contact .titre{font-size:20px}}
 
 .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 60px;padding:36px var(--marge) 44px;border-top:1px solid var(--gris)}
 .pied nav{display:flex;flex-wrap:wrap;gap:4px 30px}

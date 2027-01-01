@@ -334,7 +334,7 @@
   /* ---------- 7. contact ---------- */
   let cVisible = false;
   new IntersectionObserver(([e]) => { cVisible = e.isIntersecting; }).observe(contact);
-  gsap.to(chute, { p: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 75%', end: 'top 2%', scrub: 0.8 } });
+  gsap.to(chute, { p: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 98%', end: () => innerWidth < 700 ? 'top 42%' : 'top 15%', scrub: 0.8 } });
   gsap.ticker.add((t) => { if (cVisible) dessineChute(t); });
   gsap.from('.contact-texte p', { opacity: 0, y: 30, duration: 0.9, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: contact, start: 'top 45%' } });
 
