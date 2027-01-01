@@ -10,11 +10,8 @@ Chaque texte manquant est entre crochets, entouré de pointillés sur la page et
 
 | Élément | Où |
 | --- | --- |
-| Slogan | `index.html`, `.slogan` |
-| Histoire (trois temps) | `index.html`, `.temps` ; on peut ajouter ou retirer des paragraphes |
 | Produits : nom, prix | `index.html`, `.produit` ; on peut dupliquer un bloc |
 | Photos | écrasez `img/produit-1.webp` à `produit-5.webp` (1200 × 1500 px), puis corrigez les `alt` |
-| Valeurs et leur phrase | `index.html`, `.valeur` |
 | WhatsApp | bouton de `#contact` : `href="https://wa.me/NUMERO"`, et numéro affiché dessous |
 | Réseaux sociaux | pied de page : nom et `href` |
 | Nom de domaine | commentaire « À COMPLÉTER » dans le `<head>` (canonical, `og:url`, `og:image`) |

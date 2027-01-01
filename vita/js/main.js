@@ -277,7 +277,7 @@
   const temps = $$('.temps');
   temps.forEach((p) => {
     const hote = $('.a-completer', p) || p;
-    hote.innerHTML = hote.textContent.trim().split(/\s+/).map((m) => `<span class="mot">${m.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ');
+    hote.innerHTML = hote.textContent.trim().split(/[ \n]+/).map((m) => `<span class="mot">${m.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ');
   });
   gsap.fromTo(scene, { xPercent: -50, x: 0, y: 0 }, { y: () => vue.clientHeight - scene.getBoundingClientRect().height, ease: 'none', scrollTrigger: { trigger: histoire, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
   const pousse = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: histoire, start: 'top 80%', end: 'bottom bottom', scrub: true } });
