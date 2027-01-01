@@ -204,8 +204,6 @@
     $('.coeur-plein').removeAttribute('mask');      // le masque ne sert qu'au tracé
     html.style.overflow = '';
     if (lenis && !menuOuvert()) lenis.start();
-    // Respiration : deux calques entiers, donc uniquement du transform composité.
-    gsap.to([vif, ombre], { scaleY: 1.014, scaleX: 1.006, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.to(om, { ps: 46, ease: 'none', onUpdate: poseOmbre, scrollTrigger: { trigger: accueil, start: 'top top', end: 'bottom top', scrub: true } });
   };
   const intro = gsap.timeline({ paused: true, onComplete: finIntro });
@@ -286,7 +284,7 @@
     const regle = () => { collection.style.height = `${course() + innerHeight}px`; };
     regle();
     ScrollTrigger.addEventListener('refreshInit', regle);
-    gsap.fromTo(galerie, { x: 0 }, { x: () => -course(), ease: 'none', scrollTrigger: { trigger: collection, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
+    gsap.fromTo(galerie, { x: 0 }, { x: () => -course(), ease: 'none', modifiers: { x: (v) => `${Math.round(parseFloat(v))}px` }, scrollTrigger: { trigger: collection, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
     return () => { ScrollTrigger.removeEventListener('refreshInit', regle); collection.classList.remove('horizontale'); collection.style.height = ''; galerie.tabIndex = 0; };
   });
 
@@ -298,13 +296,14 @@
     if (!gVisible) return;
     const x = collection.classList.contains('horizontale') ? -gsap.getProperty(galerie, 'x') : galerie.scrollLeft;
     const v = gx === null ? 0 : (x - gx) / Math.max(ms, 1);
-    if (gx !== null && !v && Math.abs(angle) + Math.abs(vAngle) < 0.01) return;
+    if (gx !== null && !v && !angle && !vAngle) return;
     gx = x;
     vAngle = (vAngle + (borne(v * 1.5, -4, 4) - angle) * 0.05) * 0.88;
     angle += vAngle;
+    if (!v && Math.abs(angle) + Math.abs(vAngle) < 0.03) angle = vAngle = 0;     // au repos : parfaitement droit, donc net
     const places = pieces.map((p) => p.el.offsetLeft + p.el.offsetWidth / 2 - x);
     pieces.forEach((p, i) => {
-      p.el.style.rotate = `${angle.toFixed(2)}deg`;
+      p.el.style.rotate = angle ? `${angle.toFixed(2)}deg` : '';
       p.img.style.translate = `${(borne((places[i] - innerWidth / 2) / innerWidth, -1, 1) * -7).toFixed(2)}% 0`;
     });
   });

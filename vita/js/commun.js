@@ -247,6 +247,9 @@
   });
   addEventListener('pageshow', (e) => { if (e.persisted) $$('.photo img,.piece img,.produit img,.mur img').forEach((i) => { i.style.viewTransitionName = ''; }); });
 
+  // Transition sautée par le navigateur : la page change simplement.
+  addEventListener('pageswap', (e) => { if (e.viewTransition) for (const p of ['ready', 'finished']) e.viewTransition[p].catch(() => {}); });
+
   /* ---------- curseur feuille et boutons magnétiques ---------- */
   if (souris && !calme && window.gsap) {
     const c = $('.curseur');

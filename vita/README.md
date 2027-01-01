@@ -16,8 +16,8 @@ réécrites (ne modifiez donc pas les `.html` à la main).
 
 - `prix` : un nombre, par exemple `500`. Tant qu'il vaut `null`, la page affiche `[Prix]`. La monnaie est `devise`.
 - `tailles` : liste vide = taille unique. Passez `tailles_a_confirmer` à `false` une fois les tailles validées.
-- `photos` : une description par photo. Fichiers `img/<id>-1.webp`, `-2`, `-3` (1200 × 1500 px), plus une copie
-  `-s.webp` (600 × 750 px) de chacune. Il en faut au moins deux par pièce.
+- `photos` : une description par photo. Fichiers `img/<id>-1.webp`, `-2`, `-3` (1800 × 2250 px), plus une copie
+  `-s.webp` (900 × 1125 px) de chacune. Il en faut au moins deux par pièce.
 - Nouvelle pièce : ajoutez un bloc avec un `id` nouveau et ses photos.
 
 ## Encore à compléter (texte entre crochets, pointillés sur la page)

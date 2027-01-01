@@ -16,7 +16,7 @@ const trou = (t) => `<span class="a-completer">${t}</span>`;
 const prix = (p) => p.prix == null ? trou('[Prix]') : `${p.prix.toLocaleString('fr-FR')} ${D.devise}`;
 const wa = (t) => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(t)}`;
 const image = (nom, alt, sizes, plus = 'loading="lazy"') =>
-  `<img src="img/${nom}.webp" srcset="img/${nom}-s.webp 600w, img/${nom}.webp 1200w" sizes="${sizes}" width="1200" height="1500" decoding="async" ${plus} alt="${alt}">`;
+  `<img src="img/${nom}.webp" srcset="img/${nom}-s.webp 900w, img/${nom}.webp 1800w" sizes="${sizes}" width="1800" height="2250" decoding="async" ${plus} alt="${alt}">`;
 const ici = (a, b) => a === b ? ' aria-current="page"' : '';
 const rayons = [['boutique', 'Tout'], ...C.map((c) => [c.id, c.nom]), ['photos', 'Photos']];
 const filtre = (page) => `<nav class="filtres" aria-label="Collections">${rayons.map(([id, nom]) => `<a class="lien" href="${id}.html"${ici(id, page)}>${nom}</a>`).join('')}</nav>`;
@@ -26,10 +26,10 @@ const carte = (p, sizes, h) => `
         <div class="cadre pousse">${image(p.id + '-1', p.photos[0], sizes)}${image(p.id + '-2', '', sizes, 'loading="lazy" class="dessus"')}</div>
         <${h}>${p.nom}</${h}><p>${prix(p)}</p>
       </a></li>`;
-const grille = (liste, h = 'h3', cl = '') => `<ul class="grille ${cl}">${liste.map((p) => carte(p, `(min-width:900px) ${cl ? 33 : 25}vw, 50vw`, h)).join('')}
+const grille = (liste, h = 'h3', cl = '') => `<ul class="grille ${cl}">${liste.map((p, i) => carte(p, `(min-width:900px) ${cl ? 40 : 25}vw, ${cl === 'n3' && !i ? 100 : 50}vw`, h)).join('')}
     </ul>`;
 const tuiles = (liste) => `<ul class="tuiles n${liste.length}">${liste.map((c) => `
-      <li class="piece"><a href="${c.id}.html"><div class="cadre pousse">${image(c.image, c.alt, '(min-width:900px) 45vw, 100vw')}</div><h3>${c.nom}</h3></a></li>`).join('')}
+      <li class="piece"><a href="${c.id}.html"><div class="cadre pousse">${image(c.image, c.alt, '(min-width:900px) 60vw, 100vw')}</div><h3>${c.nom}</h3></a></li>`).join('')}
     </ul>`;
 
 // « base » : vide sur l'accueil (ancres douces), index.html ailleurs.
@@ -70,7 +70,7 @@ const pied = (base) => `<footer class="pied" id="pied">
 let accueil = lire('accueil.html');
 const galerie = P.map((p) => `          <li class="produit"><a href="${p.id}.html">
             <figure>
-              <div class="cadre pousse">${image(p.id + '-1', p.photos[0], '(min-width:900px) 30vw, 72vw')}</div>
+              <div class="cadre pousse">${image(p.id + '-1', p.photos[0], '(min-width:900px) 36vw, 84vw')}</div>
               <figcaption><h3>${p.nom}</h3><p>${prix(p)}</p></figcaption>
             </figure>
           </a></li>`).join('\n') + '\n          <li class="suite"><a class="bouton" href="boutique.html"><span>Toute la boutique</span></a></li>';
@@ -155,8 +155,8 @@ for (const p of P) {
     corps: `  <nav class="fil" aria-label="Fil d’Ariane"><a class="lien" href="boutique.html">Boutique</a> / <a class="lien" href="${col.id}.html">${col.nom}</a> / <span aria-current="page">${p.nom}</span></nav>
   <article class="fiche" data-id="${p.id}">
     <div class="photos n${p.photos.length}">
-      <!-- Maquettes : à remplacer par les photos du vrai vêtement (1200 × 1500 px, et 600 × 750 px pour les fichiers -s). -->
-${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp" aria-label="Agrandir : ${a}"><div class="cadre${i ? ' pousse' : ''}">${image(`${p.id}-${i + 1}`, a, '(min-width:900px) 32vw, 100vw', i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></a>`).join('\n')}
+      <!-- Maquettes : à remplacer par les photos du vrai vêtement (1800 × 2250 px, et 900 × 1125 px pour les fichiers -s). -->
+${p.photos.map((a, i) => `      <a class="photo" href="img/${p.id}-${i + 1}.webp" aria-label="Agrandir : ${a}"><div class="cadre${i ? ' pousse' : ''}">${image(`${p.id}-${i + 1}`, a, i || p.photos.length < 3 ? '(min-width:900px) 32vw, 86vw' : '(min-width:900px) 64vw, 86vw', i ? 'loading="lazy"' : 'fetchpriority="high"')}</div></a>`).join('\n')}
     </div>
     <div class="achat">
       <h1 class="titre">${p.nom}</h1>
