@@ -117,7 +117,11 @@
   const vaA = (cible, direct) => {
     const y = cible.getBoundingClientRect().top + scrollY;
     if (lenis) lenis.resize();                  // la page a pu s’allonger depuis la dernière mesure
-    if (lenis) lenis.scrollTo(y, direct ? { immediate: true, force: true } : { duration: 1.6, force: true });
+    if (lenis && direct) {                      // saut immédiat : on coupe d'abord l'élan en cours
+      const arrete = lenis.isStopped;
+      lenis.stop(); scrollTo(0, y);
+      if (!arrete) lenis.start();
+    } else if (lenis) lenis.scrollTo(y, { duration: 1.6, force: true });
     else scrollTo({ top: y, behavior: calme || direct ? 'auto' : 'smooth' });
   };
   document.addEventListener('click', (e) => {
