@@ -14,12 +14,12 @@
 
   /* ---------- formes : feuille et cœur échantillonnés depuis les mêmes courbes que le logo ---------- */
   const bezier = (c, t) => [0, 1].map((i) => (1 - t) ** 3 * c[0][i] + 3 * (1 - t) ** 2 * t * c[1][i] + 3 * (1 - t) * t * t * c[2][i] + t ** 3 * c[3][i]);
-  const COEUR_D = [[[0, 672], [30, 578], [196, 570], [196, 704]], [[196, 704], [196, 800], [78, 868], [0, 948]]];
+  const COEUR_D = [[[0, 606], [45, 560], [200, 528], [200, 667]], [[200, 667], [200, 782], [94, 858], [0, 946]]];
   const coeur = (pas) => {                       // points normalisés, centre (0,0), demi-largeur 1
     const d = COEUR_D.flatMap((c) => Array.from({ length: pas }, (_, i) => bezier(c, i / pas)));
-    d.push([0, 948]);
+    d.push([0, 946]);
     const g = d.slice(1, -1).reverse().map(([x, y]) => [-x, y]);
-    return [...d, ...g].map(([x, y]) => [x / 196, (y - 755) / 196]);
+    return [...d, ...g].map(([x, y]) => [x / 200, (y - 738) / 200]);
   };
 
   /* ---------- menu ---------- */
@@ -77,7 +77,7 @@
     const dpr = Math.min(devicePixelRatio || 1, 2);
     toile.width = tW * dpr; toile.height = tH * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const R = Math.min(tW * 0.435, tH * 0.43, 470), pts = coeur(40), N = tW < 700 ? 64 : 104;
+    const R = Math.min(tW * 0.435, tH * 0.4, 470), pts = coeur(40), N = tW < 700 ? 64 : 104;
     const cum = [0];
     for (let i = 1; i <= pts.length; i++) { const a = pts[i - 1], b = pts[i % pts.length]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
     const total = cum[pts.length], h = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -163,12 +163,12 @@
   const accueil = $('#accueil'), vif = $('.arbre-vif'), ombre = $('.arbre-ombre');
   const feuilles = $$('[data-part=feuilles] path').map((el, i) => {
     const [x, y, a, s] = el.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
-    const r = a * Math.PI / 180;
-    return { el, x, y, a, s, mx: x + Math.cos(r) * 14, my: y + Math.sin(r) * 14, k: 0, rot: 0, v: 0, dx: 0, dy: 0, vx: 0, vy: 0, ph: i * 1.7, actif: true };
+    const [mx, my] = el.dataset.c.split(' ').map(Number);
+    return { el, x, y, a, s, mx, my, k: 0, rot: 0, v: 0, dx: 0, dy: 0, vx: 0, vy: 0, ph: i * 1.7, actif: true };
   });
   const pose = (f, extra = 0) => f.el.setAttribute('transform', `translate(${(f.x + f.dx).toFixed(1)} ${(f.y + f.dy).toFixed(1)}) rotate(${(f.a + f.rot + extra).toFixed(1)}) scale(${(f.s * f.k).toFixed(3)})`);
   let pointeur = null, accueilVisible = true, introFinie = false;
-  const RAYON = 120;
+  const RAYON = 170;
   const versArbre = (x, y) => { const m = vif.getScreenCTM(); if (!m) return null; const p = new DOMPoint(x, y).matrixTransform(m.inverse()); return p; };
   const souffle = (t) => {
     if (!accueilVisible || !introFinie) return;
@@ -191,7 +191,8 @@
 
   // Ombre : décalage propre au logo + parallaxe du pointeur et du scroll.
   const om = { x: 0, y: 0, sx: 0, sy: 0, ps: 0, on: 0 };
-  const poseOmbre = () => gsap.set(ombre, { x: om.on * 12 + om.sx, y: om.on * 10 + om.sy + om.ps });
+  // Le décalage du logo (-26, +15) est déjà dans le SVG : l'intro part de zéro, d'où (1 - on).
+  const poseOmbre = () => { const k = Math.min(ombre.clientWidth / 600, ombre.clientHeight / 960); gsap.set(ombre, { x: (1 - om.on) * 26 * k + om.sx, y: (om.on - 1) * 15 * k + om.sy + om.ps }); };
   const ombreX = gsap.quickTo(om, 'sx', { duration: 0.9, ease: 'power3', onUpdate: poseOmbre });
   const ombreY = gsap.quickTo(om, 'sy', { duration: 0.9, ease: 'power3', onUpdate: poseOmbre });
   const suit = (x, y) => {
@@ -217,6 +218,7 @@
     introFinie = true;
     clearTimeout(secours);
     passer.remove();
+    $('.coeur-plein').removeAttribute('mask');      // le masque ne sert qu'au tracé
     html.style.overflow = '';
     if (lenis && !ouvert) lenis.start();
     // Respiration : deux calques entiers, donc uniquement du transform composité.
@@ -227,17 +229,20 @@
   const g = (n) => $(`[data-part=${n}]`);
   intro
     .fromTo($$('path', g('coeur')), { strokeDashoffset: 1020 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
-    .fromTo($$('.r0', g('racines')), { scale: 0, svgOrigin: origine }, { scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.02 }, 0.35)
-    .fromTo($$('.r1', g('racines')), { scale: 0, svgOrigin: origine }, { scale: 1, duration: 0.25, ease: 'power2.out', stagger: 0.006 }, 0.6)
-    .fromTo(g('tronc'), { scaleY: 0, svgOrigin: '300 690' }, { scaleY: 1, duration: 0.45, ease: 'power3.out' }, 0.6)
-    .fromTo($$('.b0', g('branches')), { scale: 0, svgOrigin: origine }, { scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.02 }, 0.85)
-    .fromTo($$('.b1', g('branches')), { scale: 0, svgOrigin: origine }, { scale: 1, duration: 0.3, ease: 'power2.out', stagger: 0.004 }, 1.1)
-    .fromTo($$('.b2', g('branches')), { scale: 0, svgOrigin: origine }, { scale: 1, duration: 0.2, ease: 'power2.out', stagger: 0.002 }, 1.3)
-    .to(feuilles, { k: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.0026, onUpdate: () => feuilles.forEach((f) => pose(f)) }, 1.25)
+    .fromTo(g('tronc'), { scaleY: 0, svgOrigin: '300 612' }, { scaleY: 1, duration: 0.5, ease: 'power2.out' }, 0.45)
+    .to(feuilles, { k: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.02, onUpdate: () => feuilles.forEach((f) => pose(f)) }, 1.25)
     .fromTo(ombre, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'none' }, 1.75)
     .to(om, { on: 1, duration: 0.55, ease: 'power3.out', onUpdate: poseOmbre }, 1.75)
     .fromTo('.nom span', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'power3.out', stagger: 0.11 }, 1.55)
     .fromTo('.slogan,.appel', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 1.95);
+  // Chaque morceau de bois pousse depuis son pied, quand la sève l'atteint.
+  const seve = (part, debut, duree) => $$('path', g(part)).forEach((p) => {
+    const [a, b] = p.dataset.t.split(' ').map(Number);
+    intro.fromTo(p, { scale: 0, svgOrigin: p.dataset.o }, { scale: 1, duration: Math.max(0.1, (b - a) * duree), ease: 'power1.out' }, debut + a * duree);
+  });
+  seve('racines', 0.3, 0.55);
+  seve('branches', 0.95, 0.5);
+  accueil.classList.remove('attente');
   const termine = () => { intro.progress(1); finIntro(); };
   let secours = 0;
   poseOmbre();

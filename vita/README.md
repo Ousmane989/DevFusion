@@ -23,12 +23,14 @@ Vérification : `grep -n "a-completer\|VOTRE-DOMAINE" index.html` ne doit plus r
 
 ## Le logo
 
-L'arbre est produit par `outils/generer-arbre.mjs` : tronc, cœur, branches maîtresses et racines y
-sont des courbes modifiables. Après un réglage : `node outils/generer-arbre.mjs`. Le script réécrit
-uniquement les zones `<!-- gen:… -->` de `index.html` et `img/feuille.svg`.
-Les points du cœur sont repris dans `COEUR_D` (`js/main.js`) pour le menu et la section Contact.
+`outils/logo-vita.jpg` est le fichier d'origine. `outils/tracer-logo.py` le vectorise et le découpe en
+tronc, souche, cœur, 98 rameaux et racines, 33 feuilles (`outils/logo.json`). Puis
+`node outils/generer-arbre.mjs` réécrit les zones `<!-- gen:… -->` de `index.html` et `img/feuille.svg`.
+Les lettres V, I, T, A sont relevées point par point dans ce second script. Le contour du cœur y figure
+aussi ; il est repris dans `COEUR_D` (`js/main.js`) pour le menu et la section Contact.
 `img/og.jpg` et les emplacements photo sont des images fixes, à refaire si le logo change.
+Le dossier `outils/` n'est pas nécessaire en ligne.
 
 ## Bibliothèques (dans `js/vendor/`)
 
-GSAP 3.15.0 et ScrollTrigger, Lenis 1.3.17. Police : Jost (licence OFL).
+GSAP 3.15.0 et ScrollTrigger, Lenis 1.3.17. Police : Montserrat (licence OFL).

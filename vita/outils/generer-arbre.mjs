@@ -1,4 +1,4 @@
-// Génère tous les dessins végétaux du site et les insère dans index.html,
+// Assemble l'arbre du logo (logo.json) et génère tous les dessins végétaux du site, puis les insère dans index.html,
 // entre les repères <!-- gen:nom --> et <!-- /gen:nom -->.
 // Usage : node outils/generer-arbre.mjs
 // Repère de dessin : x = 0 est l'axe du tronc, décalé de CX dans le SVG.
@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const CX = 300;                       // viewBox de l'arbre : 0 0 600 960
+const logo = JSON.parse(readFileSync(new URL('logo.json', import.meta.url), 'utf8'));   // tracé du vrai logo, voir tracer-logo.py
 let graine = 11;
 const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
 const entre = (a, b) => a + (b - a) * alea();
@@ -43,86 +44,33 @@ const rameau = (o, a, l, courbure) => {
   const f = (k, da) => [o[0] + Math.cos(a + da) * l * k, o[1] + Math.sin(a + da) * l * k];
   return [o, f(0.35, 0), f(0.7, courbure * 0.5), f(1, courbure)];
 };
-const miroir = (c, j = 0) => c.map(([x, y], i) => [-x + (i === 3 ? entre(-j, j) : 0), y + (i === 3 ? entre(-j, j) : 0)]);
 
 /* ---------- feuille ---------- */
 const FEUILLE = 'M0 0C6-10 20-11 32 0C20 11 6 10 0 0Z';
-const feuilleEn = (x, y, deg, s) => {   // même feuille, coordonnées absolues (silhouette)
-  const r = (deg * Math.PI) / 180, k = (px, py) => `${n(x + s * (px * Math.cos(r) - py * Math.sin(r)))} ${n(y + s * (px * Math.sin(r) + py * Math.cos(r)))}`;
-  return `M${k(0, 0)}C${k(6, -10)} ${k(20, -11)} ${k(32, 0)}C${k(20, 11)} ${k(6, 10)} ${k(0, 0)}Z`;
-};
 
-/* ---------- ramure ---------- */
-const maitresses = [
-  [[[4, 520], [60, 470], [150, 470], [222, 402]], 17],
-  [[[3, 490], [45, 410], [130, 385], [243, 292]], 17],
-  [[[2, 465], [25, 350], [110, 300], [206, 160]], 16],
-  [[[0, 440], [8, 310], [70, 210], [112, 62]], 14],
-];
-const branches = [], feuilles = [];
-const dansCime = (x, y, m = 0) => Math.hypot(x, (y - 268) * 1.02) < 272 - m;
-const ajouteFeuille = (x, y, a, s) => {
-  const r = a * Math.PI / 180, mx = x + Math.cos(r) * 17 * s, my = y + Math.sin(r) * 17 * s;
-  if (!dansCime(x + Math.cos(r) * 30 * s, y + Math.sin(r) * 30 * s)) return;
-  if (my > 462 || (Math.abs(mx) < 26 && my > 400)) return;
-  if (feuilles.some((f) => Math.hypot(f.mx - mx, f.my - my) < 19)) return;
-  feuilles.push({ x, y, a, s, mx, my });
-};
-const pousse = (c, w, rang, t0) => {
-  branches.push({ c, w, rang });
-  const L = Math.hypot(c[3][0] - c[0][0], c[3][1] - c[0][1]);
-  if (rang < 2) {
-    let cote = alea() > 0.5 ? 1 : -1;
-    for (let t = t0; t < 0.95; t += rang ? 0.24 : 0.115) {
-      const o = pt(c, t), a = angle(c, t) + cote * entre(0.6, 0.95);
-      let l = L * (rang ? 0.42 : 0.36) * (1.15 - t * 0.55);
-      while (l > 12 && !dansCime(o[0] + Math.cos(a - cote * 0.35) * l, o[1] + Math.sin(a - cote * 0.35) * l, 26)) l -= 6;
-      if (l > 24) pousse(rameau(o, a, l, -cote * 0.45), w * (rang ? 0.55 : 0.4) * (1.1 - t * 0.5), rang + 1, 0.4);
-      cote *= -1;
-    }
-  }
-  ajouteFeuille(...pt(c, 1), (angle(c, 1) * 180) / Math.PI, entre(0.92, 1.05));
-  for (let t = 0.94, k = 1; t > (rang ? 0.25 : 0.5); t -= 13 / L, k *= -1)
-    ajouteFeuille(...pt(c, t), (angle(c, t) * 180) / Math.PI + k * entre(38, 56), entre(0.78, 0.98));
-};
-pousse([[0, 450], [-7, 310], [9, 180], [0, 38]], 15, 0, 0.32);
-for (const [c, w] of maitresses) { pousse(c, w, 0, 0.34); pousse(miroir(c, 5), w, 0, 0.34); }
-
-/* ---------- tronc, cœur, racines ---------- */
-const TRONC = 'M289 430C290 500 289 545 278 585C268 612 238 606 202 604C240 622 266 640 285 668L300 690L315 668C334 640 360 622 398 604C362 606 332 612 322 585C311 545 310 500 311 430Z'; // déjà décalé de CX
-const coeurD = [[[0, 672], [30, 578], [196, 570], [196, 704]], [[196, 704], [196, 800], [78, 868], [0, 948]]];
-const coeurG = coeurD.map((c) => miroir(c));
+/* ---------- arbre du logo ---------- */
+const coeurD = [[[0, 606], [45, 560], [200, 528], [200, 667]], [[200, 667], [200, 782], [94, 858], [0, 946]]];
+const coeurG = coeurD.map((c) => c.map(([x, y]) => [-x, y]));
 const trace = (cs, dx = CX) => `M${n(cs[0][0][0] + dx)} ${n(cs[0][0][1])}` + cs.map((c) => 'C' + c.slice(1).map((p) => `${n(p[0] + dx)} ${n(p[1])}`).join(' ')).join('');
-const racinesD = [
-  [[[5, 660], [34, 715], [12, 800], [46, 876]], 10],
-  [[[8, 655], [62, 690], [62, 760], [98, 828]], 10],
-  [[[12, 650], [90, 655], [112, 715], [146, 772]], 9],
-  [[[20, 642], [90, 612], [150, 625], [171, 696]], 8],
-];
-const racines = [{ c: [[0, 660], [-9, 740], [10, 830], [0, 930]], w: 13, rang: 0 }];
-const ajouteRacine = (c, w) => {
-  racines.push({ c, w, rang: 0 });
-  const s = c[3][0] > 0 ? 1 : -1;
-  [[0.36, 1], [0.6, -1], [0.78, 1]].forEach(([t, k]) => racines.push({ c: rameau(pt(c, t), angle(c, t) + s * k * 0.6, 58 - t * 30, -s * k * 0.15), w: w * 0.42, rang: 1 }));
-};
-for (const [c, w] of racinesD) { ajouteRacine(c, w); ajouteRacine(miroir(c, 3), w); }
-
-/* ---------- SVG de l'arbre ---------- */
-const dec = (c) => c.map(([x, y]) => [x + CX, y]);
-const forme = (b, cls) => `<path class="${cls}" data-o="${n(b.c[0][0] + CX)} ${n(b.c[0][1])}" d="${effile(dec(b.c), b.w, b.rang ? 1 : 1.8)}"/>`;
-const ordre = [...feuilles].sort((a, b) => Math.hypot(a.mx, a.my - 440) - Math.hypot(b.mx, b.my - 440));
+const morceau = (p) => `<path data-o="${p.o.join(' ')}" data-t="${p.t0} ${p.t1}" d="${p.d}"/>`;
 const arbre = [
-  `<g data-part="racines">${racines.map((r) => forme(r, 'racine r' + r.rang)).join('')}</g>`,
-  `<g data-part="coeur" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1000" d="${trace(coeurG)}"/><path pathLength="1000" d="${trace(coeurD)}"/></g>`,
-  `<g data-part="tronc"><path d="${TRONC}"/></g>`,
-  `<g data-part="branches">${[0, 1, 2].map((k) => branches.filter((b) => b.rang === k).map((b) => forme(b, 'branche b' + k)).join('')).join('')}</g>`,
-  `<g data-part="feuilles">${ordre.map((f) => `<path d="${FEUILLE}" transform="translate(${n(f.x + CX)} ${n(f.y)}) rotate(${n(f.a)}) scale(${n(f.s * 10) / 10})"/>`).join('')}</g>`,
+  // Le cœur est une forme pleine, dévoilée par un trait qui le parcourt.
+  `<mask id="trace-coeur" maskUnits="userSpaceOnUse" x="0" y="500" width="600" height="460"><g data-part="coeur" fill="none" stroke="#fff" stroke-width="60"><path pathLength="1000" d="${trace(coeurG)}l8 8"/><path pathLength="1000" d="${trace(coeurD)}l-8 8"/></g></mask>`,
+  `<g class="coeur-plein" mask="url(#trace-coeur)"><path d="${logo.coeur}"/></g>`,
+  `<g data-part="racines"><path data-o="300 590" data-t="0 0.1" d="${logo.souche}"/>${logo.pieces.filter((p) => !p.cime).map(morceau).join('')}</g>`,
+  `<g data-part="tronc"><path d="${logo.tronc}"/></g>`,
+  `<g data-part="branches">${logo.pieces.filter((p) => p.cime).map(morceau).join('')}</g>`,
+  `<g data-part="feuilles">${logo.feuilles.map((f) => `<path d="${f.d}" data-c="${f.c.join(' ')}" transform="translate(${f.x} ${f.y}) rotate(0) scale(1)"/>`).join('')}</g>`,
 ].join('\n');
-const silhouette = [...racines, ...branches].map((b) => effile(dec(b.c), b.w, b.rang ? 1 : 1.8, 0, 3)).join('') + TRONC
-  + ordre.map((f) => feuilleEn(f.x + CX, f.y, f.a, f.s)).join('');
-const symboles = `<symbol id="arbre-plein" viewBox="0 0 600 960"><path d="${silhouette}"/><path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="${trace(coeurG)}${trace(coeurD)}"/></symbol>
+// Lettres du logo, relevées point par point (hauteur 149).
+const LETTRES = { V: [147, 'M0 0H24L74 123 123 0H147L85 149H61Z'], I: [22, 'M0 0H22V149H0Z'], T: [124, 'M0 0H124V20H73V149H51V20H0Z'], A: [152, 'M65 0H88L152 149H127L114 116H37L24 149H0ZM76 23L45 98H107Z'] };
+let avance = 0;
+const mot = Object.values(LETTRES).map(([l, d]) => { const g = `<path fill-rule="evenodd" transform="translate(${avance} 0)" d="${d}"/>`; avance += l + 79; return g; }).join('');
+const symboles = `<symbol id="arbre-plein" viewBox="0 0 600 960"><path d="${logo.silhouette}"/></symbol>
 <symbol id="feuille" viewBox="0 -11 32 22"><path d="${FEUILLE}"/></symbol>
-<symbol id="coeur" viewBox="96 590 408 366"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="${trace(coeurG)}${trace(coeurD)}"/></symbol>`;
+<symbol id="vita" viewBox="0 0 ${avance - 79} 149">${mot}</symbol>
+${Object.entries(LETTRES).map(([k, [l, d]]) => `<symbol id="lettre-${k}" viewBox="0 0 ${l} 149"><path fill-rule="evenodd" d="${d}"/></symbol>`).join('')}
+<symbol id="coeur" viewBox="96 555 408 396"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="${trace(coeurG)}${trace(coeurD)}"/></symbol>`;
 
 /* ---------- descente dans les racines (viewBox 0 0 1000 3000) ---------- */
 graine = 29;
@@ -143,7 +91,7 @@ for (let i = 0; i < 9; i++) {
     ligne([0, 0.33, 0.66, 1].map((t) => pt(c, t)), entre(1.2, 3), o[1], o[1] + l, 0.6);
   }
 }
-const grand = (cs) => cs.map((c) => c.map(([x, y]) => [x * 1.02 + 500, (y - 672) * 1.3 + 2520]));
+const grand = (cs) => cs.map((c) => c.map(([x, y]) => [x + 500, (y - 606) * 1.1 + 2520]));
 for (const cs of [coeurG, coeurD]) profondeur.push(`<path pathLength="1000" data-y="2520 2780" stroke-width="9" d="${trace(grand(cs), 0)}"/>`);
 
 /* ---------- branches des valeurs (viewBox 0 0 600 200) ---------- */
@@ -179,4 +127,4 @@ for (const [nom, svg] of Object.entries(sorties)) {
 writeFileSync(fichier, html);
 const coul = '<style>path{fill:#262626}@media(prefers-color-scheme:dark){path{fill:#fff}}</style>';
 writeFileSync(fileURLToPath(new URL('../img/feuille.svg', import.meta.url)), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -18 36 36">${coul}<path transform="rotate(-35 16 0)" d="${FEUILLE}"/></svg>\n`);
-console.log(`${branches.length} branches, ${feuilles.length} feuilles, ${racines.length} racines, ${Math.round(html.length / 1024)} Ko`);
+console.log(`${logo.pieces.length} rameaux et racines, ${logo.feuilles.length} feuilles, ${Math.round(html.length / 1024)} Ko`);
